@@ -8,8 +8,8 @@ A self-contained, single-file interactive **Singing Bowl Sanctuary & Visual Time
 
 ## Quick Start · 快速使用
 
+- **Live Demo (線上試彈網頁版)**: [**https://charlie2k.github.io/singing-bowl-sanctuary/**](https://charlie2k.github.io/singing-bowl-sanctuary/)
 - **Run Offline (本機離線執行)**: Download [`index.html`](./index.html) and open it directly in any modern desktop or mobile browser (Chrome, Edge, Safari, Firefox).
-- **GitHub Pages (線上網頁版)**: Once GitHub Pages is enabled on the `main` branch, visit `https://charlie2k.github.io/singing-bowl-sanctuary/`.
 
 ---
 
