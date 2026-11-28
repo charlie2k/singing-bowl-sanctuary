@@ -4,11 +4,11 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Singing Bowl Sanctuary | Modal Synthesis &amp; Timeline Score Studio</title>
-  <meta name="description" content="Single-file singing bowl interactive sanctuary and auto-following visual timeline score studio with modal physical synthesis, bilingual EN/ZH UI (default English), custom score library, and lossless WAV export." />
+  <meta name="description" content="Single-file singing bowl interactive sanctuary and auto-following visual timeline score studio with modal physical synthesis, AI prompt score composer, bilingual EN/ZH UI, and lossless WAV export." />
   <!--
     Zero Third-Party Assets Notice / 版權聲明:
     100% original handwritten HTML5 / CSS3 / SVG / JavaScript (Web Audio API & Canvas 2D) standalone file.
-    Zero external fonts, CDNs, images, or audio samples; all acoustic synthesis, ambience, and scores are procedurally generated.
+    Zero external fonts, CDNs, images, or audio samples; all acoustic synthesis, ambience, and built-in scores are procedurally generated.
   -->
   <style>
     :root {
@@ -782,6 +782,122 @@
       font-size: 13px;
     }
 
+    .modal-panel.modal-wide {
+      max-width: 620px;
+      max-height: 90vh;
+      overflow-y: auto;
+    }
+
+    .ai-modal-intro {
+      margin: 0;
+      font-size: 12.5px;
+      color: var(--text-secondary);
+      line-height: 1.5;
+    }
+
+    .ai-step-box {
+      background: var(--bg-elevated);
+      border: 1px solid var(--border-subtle);
+      border-radius: var(--radius-md);
+      padding: 12px 14px;
+      display: flex;
+      flex-direction: column;
+      gap: 9px;
+    }
+
+    .ai-step-title {
+      font-size: 12px;
+      font-weight: 600;
+      color: var(--accent-gold-bright);
+      letter-spacing: 0.03em;
+    }
+
+    html[data-theme="light"] .ai-step-title {
+      color: var(--accent-gold);
+    }
+
+    .ai-textarea {
+      width: 100%;
+      resize: vertical;
+      background: var(--bg-input);
+      color: var(--text-primary);
+      border: 1px solid var(--border-subtle);
+      border-radius: var(--radius-sm);
+      padding: 8px 10px;
+      font-family: inherit;
+      font-size: 12.5px;
+      line-height: 1.45;
+    }
+
+    .ai-textarea.mono {
+      font-family: var(--font-mono);
+      font-size: 11.5px;
+    }
+
+    .ai-textarea:focus {
+      outline: none;
+      border-color: var(--accent-gold);
+    }
+
+    .ai-chip-row {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .ai-chip {
+      border: 1px solid var(--border-subtle);
+      background: var(--bg-surface);
+      color: var(--text-secondary);
+      border-radius: 999px;
+      padding: 3px 10px;
+      font-size: 11.5px;
+      cursor: pointer;
+      transition: border-color 0.15s ease, color 0.15s ease, background 0.15s ease;
+    }
+
+    .ai-chip:hover {
+      border-color: var(--accent-gold);
+      color: var(--text-primary);
+      background: var(--accent-gold-soft);
+    }
+
+    .ai-options-row {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      padding-top: 2px;
+    }
+
+    .ai-prompt-details {
+      font-size: 11.5px;
+      color: var(--text-muted);
+    }
+
+    .ai-prompt-details summary {
+      cursor: pointer;
+      user-select: none;
+      padding: 2px 0;
+    }
+
+    .ai-prompt-details summary:hover {
+      color: var(--text-secondary);
+    }
+
+    .ai-error-msg {
+      display: none;
+      font-size: 12px;
+      color: var(--accent-cinnabar);
+      padding: 4px 2px 0;
+    }
+
+    .ai-error-msg.visible {
+      display: block;
+    }
+
     .toast-banner {
       position: fixed;
       bottom: 20px;
@@ -979,8 +1095,9 @@
             <span class="control-label" data-i18n="lblScoreLib">頌缽譜庫</span>
             <select id="scoreLibrarySelect" style="min-width: 220px;"></select>
           </div>
-          <button type="button" class="btn" id="newScoreBtn" data-i18n="btnNewScore">新增空白譜</button>
-          <button type="button" class="btn btn-primary" id="saveScoreBtn" data-i18n="btnSaveScore">儲存樂譜</button>
+          <button type="button" class="btn" id="newScoreBtn" data-i18n="btnNewScore">New Blank</button>
+          <button type="button" class="btn" id="aiPromptScoreBtn" data-i18n="btnAiCompose" data-i18n-title="tipAiCompose" title="Generate a tailored prompt for ChatGPT / Gemini / Claude and paste back the JSON score">✦ AI Compose</button>
+          <button type="button" class="btn btn-primary" id="saveScoreBtn" data-i18n="btnSaveScore">Save Score</button>
           <button type="button" class="btn" id="renameScoreBtn" data-i18n="btnRenameScore">命名 / 備註</button>
           <button type="button" class="btn" id="deleteScoreBtn" data-i18n="btnDeleteScore">刪除</button>
         </div>
@@ -1223,6 +1340,80 @@
     </div>
   </div>
 
+  <!-- Zero-Key AI Prompt Bridge Composer Modal -->
+  <div class="modal-backdrop" id="aiPromptModal" role="dialog" aria-modal="true" aria-labelledby="aiModalTitle">
+    <div class="modal-panel modal-wide">
+      <div class="modal-header">
+        <h2 id="aiModalTitle" data-i18n="modalAiTitle">✦ AI Prompt Score Composer</h2>
+        <button type="button" class="mini-btn" id="closeAiModalBtn" data-i18n="btnClose">Close ✕</button>
+      </div>
+
+      <p class="ai-modal-intro" data-i18n="aiModalIntro">
+        No API key needed: describe the meditation mood, copy the generated prompt into ChatGPT / Gemini / Claude, then paste the JSON reply below to load and play.
+      </p>
+
+      <!-- Step 1: Describe & Copy Prompt -->
+      <div class="ai-step-box">
+        <div class="ai-step-title" data-i18n="aiStep1Title">STEP 1 · Describe Your Session &amp; Copy Prompt</div>
+        <textarea class="ai-textarea" id="aiIntentInput" rows="2" maxlength="400" data-i18n-placeholder="aiIntentPlaceholder" placeholder="e.g. A 90-second deep sleep bath with warm low-frequency bronze fifths, slow breathing space, and soft mountain rain."></textarea>
+
+        <div class="ai-chip-row">
+          <span class="control-label" data-i18n="lblAiExamples">Quick ideas:</span>
+          <button type="button" class="ai-chip" data-ai-preset="sleep" data-i18n="aiChipSleep">Deep Sleep Bronze</button>
+          <button type="button" class="ai-chip" data-ai-preset="crystal" data-i18n="aiChipCrystal">Heart &amp; Throat Crystal</button>
+          <button type="button" class="ai-chip" data-ai-preset="rain" data-i18n="aiChipRain">Rainy Temple Zen</button>
+          <button type="button" class="ai-chip" data-ai-preset="dawn" data-i18n="aiChipDawn">Morning Clarity Bell</button>
+        </div>
+
+        <div class="ai-options-row">
+          <div style="display: flex; flex-wrap: wrap; align-items: center; gap: 8px;">
+            <label style="display: inline-flex; align-items: center; gap: 5px; font-size: 12px; color: var(--text-secondary);">
+              <span data-i18n="lblAiDuration">Length</span>
+              <select id="aiDurationSelect">
+                <option value="auto" data-i18n="aiDurAuto">Auto</option>
+                <option value="45">45s</option>
+                <option value="60">60s</option>
+                <option value="90" selected>90s</option>
+                <option value="120">120s</option>
+                <option value="180">180s</option>
+              </select>
+            </label>
+
+            <label style="display: inline-flex; align-items: center; gap: 5px; font-size: 12px; color: var(--text-secondary);">
+              <span data-i18n="lblAiBowlMode">Bowls</span>
+              <select id="aiBowlModeSelect">
+                <option value="auto" selected data-i18n="aiBowlsAuto">AI-designed ensemble (1–12)</option>
+                <option value="current" data-i18n="aiBowlsCurrent">Use current stage bowls</option>
+              </select>
+            </label>
+          </div>
+
+          <button type="button" class="btn btn-primary" id="copyAiPromptBtn" data-i18n="btnCopyAiPrompt">Copy Prompt for AI</button>
+        </div>
+
+        <details class="ai-prompt-details" id="aiPromptPreviewDetails">
+          <summary data-i18n="lblAiPreviewPrompt">Preview or manually copy full prompt text</summary>
+          <textarea class="ai-textarea mono" id="aiPromptPreviewBox" rows="5" readonly style="margin-top: 6px;"></textarea>
+        </details>
+      </div>
+
+      <!-- Step 2: Paste AI JSON & Load -->
+      <div class="ai-step-box">
+        <div class="ai-step-title" data-i18n="aiStep2Title">STEP 2 · Paste AI JSON Reply &amp; Load Score</div>
+        <textarea class="ai-textarea mono" id="aiJsonPasteInput" rows="5" data-i18n-placeholder="aiPastePlaceholder" placeholder="Paste the JSON reply from ChatGPT / Gemini / Claude here (fenced ```json blocks are supported)..."></textarea>
+        <div class="ai-error-msg" id="aiPasteErrorMsg"></div>
+
+        <div class="ai-options-row">
+          <button type="button" class="btn" id="clearAiPasteBtn" data-i18n="btnClearPaste">Clear</button>
+          <div style="display: flex; gap: 8px;">
+            <button type="button" class="btn" id="loadAiJsonBtn" data-i18n="btnLoadAiScore">Load Score</button>
+            <button type="button" class="btn btn-jade" id="loadAndPlayAiJsonBtn" data-i18n="btnLoadPlayAiScore">Load &amp; Play ▶</button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
   <div class="toast-banner" id="toastBanner" role="status" aria-live="polite"></div>
 
   <script>
@@ -1461,7 +1652,41 @@
           toastScoreDeleted: '已刪除自訂樂譜',
           toastEventsCleared: '已清空目前樂譜的所有時間軸事件',
           toastTxtCopied: '已將文字流程譜複製至剪貼簿！',
-          toastTxtCopyFail: '複製受限，請使用下載 .txt 流程譜按鈕'
+          toastTxtCopyFail: '複製受限，請使用下載 .txt 流程譜按鈕',
+
+          btnAiCompose: '✦ AI 提示詞編譜',
+          tipAiCompose: '產生專屬提示詞貼至 ChatGPT / Gemini / Claude，再將回傳的 JSON 貼回自動載入演奏',
+          modalAiTitle: '✦ AI 提示詞編譜助手',
+          aiModalIntro: '免 API Key 零成本：描述想要的冥想意境，複製專屬提示詞貼給 ChatGPT / Gemini / Claude，再將回傳的 JSON 貼回下方即可直接演奏。',
+          aiStep1Title: '步驟 1 · 描述想要的曲風與設定並複製提示詞',
+          aiIntentPlaceholder: '例如：90 秒睡前深層助眠低頻浴，以溫暖手工大銅缽的完全五度交錯為主，中段加入心輪柔和磨缽，搭配微雨與慢速留白。',
+          lblAiExamples: '靈感範例：',
+          aiChipSleep: '深層助眠低頻銅缽',
+          aiChipCrystal: '心輪喉輪水晶共鳴',
+          aiChipRain: '山寺聽雨五聲靜心',
+          aiChipDawn: '晨間正念寺院清鈴',
+          aiPresetSleep: '深層睡前放鬆低頻浴：選用大圓肚與反口深缽（90–210 Hz），全部使用溫暖羊毛氈槌，慢速完全五度交錯與長磨缽嗡鳴，不用清脆木槌。',
+          aiPresetCrystal: '心輪與喉輪清理：以 432 Hz 磨砂水晶缽為主（C4、F4、G4、A4、C5），安排長段空靈水晶磨缽與柔和泛音重疊，溫柔打開胸口。',
+          aiPresetRain: '雨夜山寺靜坐：五聲音階銅缽（C、D、E、G、A）搭配石窟古寺殘響與輕柔細雨溪流，步調從容留白，讓每一響自然消散。',
+          aiPresetDawn: '晨間清醒專注：以日本寺院鈴磬清脆第一響開場，接著溫暖直壁銅缽應答，尾段以明亮泛音收束提振精神。',
+          lblAiDuration: '單輪長度',
+          aiDurAuto: '由 AI 決定',
+          lblAiBowlMode: '頌缽配置',
+          aiBowlsAuto: '由 AI 自動搭配缽組 (1–12 缽)',
+          aiBowlsCurrent: '固定沿用目前舞台頌缽',
+          btnCopyAiPrompt: '複製 AI 專屬提示詞',
+          btnAiPromptCopied: '✓ 已複製到剪貼簿！',
+          lblAiPreviewPrompt: '檢視或手動複製完整提示詞內容',
+          aiStep2Title: '步驟 2 · 貼上 AI 回覆的 JSON 並載入舞台',
+          aiPastePlaceholder: '在此貼上 ChatGPT / Gemini / Claude 回覆的 JSON 內容（直接貼上整段含 ```json 的回覆亦可自動擷取）...',
+          btnClearPaste: '清空',
+          btnLoadAiScore: '載入樂譜',
+          btnLoadPlayAiScore: '載入並立即播放 ▶',
+          toastAiPromptCopied: '已複製專屬 AI 提示詞！請貼至 ChatGPT / Gemini / Claude 取得 JSON',
+          toastAiPromptCopyFallback: '已展開提示詞內容，請全選複製貼給 AI',
+          errAiPasteEmpty: '請先貼上 AI 回覆的 JSON 樂譜內容。',
+          errAiPasteInvalid: '無法解析有效的樂譜 JSON，請確認貼上內容包含完整的 { ... } 結構與 events 陣列。',
+          toastAiScoreLoaded: '已載入 AI 創作樂譜：「{title}」'
         },
 
         en: {
@@ -1692,7 +1917,41 @@
           toastScoreDeleted: 'Deleted custom score.',
           toastEventsCleared: 'Cleared all events in current score.',
           toastTxtCopied: 'Session script copied to clipboard!',
-          toastTxtCopyFail: 'Clipboard unavailable; please use Download .txt instead.'
+          toastTxtCopyFail: 'Clipboard unavailable; please use Download .txt instead.',
+
+          btnAiCompose: '✦ AI Compose',
+          tipAiCompose: 'Generate a tailored prompt for ChatGPT / Gemini / Claude and paste back the JSON score',
+          modalAiTitle: '✦ AI Prompt Score Composer',
+          aiModalIntro: 'No API key needed: describe your desired mood, copy the tailored prompt into ChatGPT / Gemini / Claude, then paste the JSON reply below to load and play.',
+          aiStep1Title: 'STEP 1 · Describe Your Session & Copy Prompt',
+          aiIntentPlaceholder: 'e.g. A 90-second deep sleep bath with warm low-frequency bronze fifths, slow breathing pauses, and soft mountain rain.',
+          lblAiExamples: 'Quick ideas:',
+          aiChipSleep: 'Deep Sleep Bronze',
+          aiChipCrystal: 'Heart & Throat Crystal',
+          aiChipRain: 'Rainy Temple Zen',
+          aiChipDawn: 'Morning Clarity Bell',
+          aiPresetSleep: 'Deep sleep sub-bass bath: use large Jambati and Ultabati bowls (90–210 Hz), warm wool felt mallets only, slow open fifths, and long grounding rim-singing drones with generous silence.',
+          aiPresetCrystal: 'Heart & Throat chakra healing: use 432 Hz frosted quartz crystal bowls (C4, F4, G4, A4, C5) with luminous sustained rim singing and gentle harmonic overlaps.',
+          aiPresetRain: 'Rainy mountain temple meditation: 5-bowl pentatonic bronze ensemble (C, D, E, G, A) paired with stone cave reverb, gentle mountain rain, and unhurried breathing space.',
+          aiPresetDawn: 'Morning mindful clarity: open with a crisp Japanese temple Rin bell, answered by warm Thadobati bronze bowls, closing with a bright uplifting harmonic chime.',
+          lblAiDuration: 'Length',
+          aiDurAuto: 'Auto',
+          lblAiBowlMode: 'Bowls',
+          aiBowlsAuto: 'AI-designed ensemble (1–12)',
+          aiBowlsCurrent: 'Use current stage bowls',
+          btnCopyAiPrompt: 'Copy Prompt for AI',
+          btnAiPromptCopied: '✓ Copied to Clipboard!',
+          lblAiPreviewPrompt: 'Preview or manually copy full prompt text',
+          aiStep2Title: 'STEP 2 · Paste AI JSON Reply & Load Score',
+          aiPastePlaceholder: 'Paste the JSON reply from ChatGPT / Gemini / Claude here (fenced ```json blocks are supported)...',
+          btnClearPaste: 'Clear',
+          btnLoadAiScore: 'Load Score',
+          btnLoadPlayAiScore: 'Load & Play ▶',
+          toastAiPromptCopied: 'AI prompt copied! Paste it into ChatGPT / Gemini / Claude to generate your JSON score.',
+          toastAiPromptCopyFallback: 'Prompt expanded below — select all and copy to your AI chat.',
+          errAiPasteEmpty: 'Please paste the JSON score reply from your AI first.',
+          errAiPasteInvalid: 'Could not parse a valid score JSON. Make sure the pasted reply contains a complete { ... } object with an events array.',
+          toastAiScoreLoaded: 'Loaded AI-composed score: "{title}"'
         }
       };
 
@@ -2144,6 +2403,7 @@
         syncEventInspectorUI();
         renderScriptTable();
         drawTimeline();
+        refreshAiPromptPreview();
         if (state.score) {
           document.getElementById('scoreDescriptionBanner').textContent = getScoreDesc(state.score);
         }
@@ -4210,51 +4470,157 @@
         showToast(t('toastJsonExported'));
       }
 
+      function extractJsonObjectFromText(rawText) {
+        const trimmed = String(rawText || '').trim();
+        if (!trimmed) throw new Error('EMPTY');
+
+        let candidate = trimmed;
+        const fenceMatch = trimmed.match(/```(?:json)?\s*([\s\S]*?)```/i);
+        if (fenceMatch && fenceMatch[1] && fenceMatch[1].includes('{')) {
+          candidate = fenceMatch[1].trim();
+        }
+
+        const firstBrace = candidate.indexOf('{');
+        const lastBrace = candidate.lastIndexOf('}');
+        if (firstBrace < 0 || lastBrace <= firstBrace) {
+          throw new Error('NO_JSON_OBJECT');
+        }
+
+        const sliced = candidate.slice(firstBrace, lastBrace + 1);
+        try {
+          return JSON.parse(sliced);
+        } catch (firstErr) {
+          const cleaned = sliced
+            .replace(/^\s*\/\/.*$/gm, '')
+            .replace(/,\s*([}\]])/g, '$1');
+          return JSON.parse(cleaned);
+        }
+      }
+
+      function normalizeImportedScoreObject(data) {
+        if (!data || typeof data !== 'object' || !Array.isArray(data.events)) {
+          throw new Error('INVALID_SCHEMA');
+        }
+
+        const tuningRef = data.tuningRef === 440 ? 440 : 432;
+        const sourceBowls = (Array.isArray(data.bowls) && data.bowls.length > 0)
+          ? data.bowls.slice(0, 12)
+          : cloneDeep(state.bowls);
+
+        const bowls = sourceBowls.map((b, idx) => {
+          const noteSpec = String(b.noteSpec || '').trim();
+          let freqNum = Number(b.freq);
+          if ((!Number.isFinite(freqNum) || freqNum <= 0) && noteSpec) {
+            const m = noteSpec.match(/^([A-G]#?)(\d)$/);
+            if (m) freqNum = midiToFreq(noteToMidi(m[1], parseInt(m[2], 10)), tuningRef);
+          }
+          const lbl = String(b.label || `Bowl #${idx + 1}`).slice(0, 28);
+          return {
+            label: lbl,
+            labelZh: String(b.labelZh || lbl),
+            labelEn: String(b.labelEn || lbl),
+            customLabel: String(b.customLabel || lbl),
+            type: BOWL_MODELS[b.type] ? b.type : 'thadobati',
+            noteSpec,
+            freq: +Math.max(55, Math.min(1200, freqNum || 256)).toFixed(2),
+            pan: +Math.max(-1, Math.min(1, Number(b.pan) || 0)).toFixed(2),
+            tint: String(b.tint || '#c89648')
+          };
+        });
+
+        const bowlCount = Math.max(1, bowls.length);
+        let maxEventEnd = 10;
+        const events = data.events.map(ev => {
+          const type = ['strike', 'sing', 'damp'].includes(ev.type) ? ev.type : 'strike';
+          const rawIdx = Number.isFinite(Number(ev.bowlIndex)) ? Math.trunc(Number(ev.bowlIndex)) : 0;
+          const bowlIndex = (type === 'damp' && rawIdx === -1)
+            ? -1
+            : Math.max(0, Math.min(bowlCount - 1, rawIdx));
+          const time = +Math.max(0, Number(ev.time) || 0).toFixed(2);
+          const duration = type === 'sing' ? +Math.max(1.5, Math.min(60, Number(ev.duration) || 8)).toFixed(1) : undefined;
+          const evEnd = time + (type === 'sing' ? (duration || 8) + 2 : 3);
+          if (evEnd > maxEventEnd) maxEventEnd = evEnd;
+          const noteStr = String(ev.note || '').slice(0, 120);
+          return {
+            id: uid('ev'),
+            time,
+            bowlIndex,
+            type,
+            mallet: ['felt', 'leather', 'wood'].includes(ev.mallet) ? ev.mallet : (type === 'sing' ? 'leather' : 'felt'),
+            velocity: +Math.min(1, Math.max(0.1, Number(ev.velocity) || 0.78)).toFixed(2),
+            rim: +Math.min(1, Math.max(0.1, Number(ev.rim) || 0.65)).toFixed(2),
+            duration,
+            note: noteStr,
+            customNote: ev.customNote !== undefined ? String(ev.customNote) : (noteStr || undefined),
+            noteZh: ev.noteZh,
+            noteEn: ev.noteEn
+          };
+        }).sort((a, b) => a.time - b.time);
+
+        const reqDur = Number(data.durationSec) || 60;
+        const durationSec = Math.max(10, Math.min(600, Math.ceil(Math.max(reqDur, maxEventEnd))));
+        const title = String(data.title || 'AI Singing Bowl Score').slice(0, 50);
+        const desc = String(data.description || '').slice(0, 160);
+
+        return {
+          id: uid('score'),
+          builtin: false,
+          title,
+          customTitle: title,
+          description: desc,
+          customDesc: desc,
+          tuningRef,
+          durationSec,
+          bowls,
+          events
+        };
+      }
+
+      function applyOptionalScoreEnvironment(data) {
+        if (!data || typeof data !== 'object') return;
+        if (REVERB_SPACES[data.reverbSpace]) {
+          state.reverbSpace = data.reverbSpace;
+          document.getElementById('reverbSpaceSelect').value = state.reverbSpace;
+          if (audioCtx && reverbConvolver) {
+            reverbConvolver.buffer = buildImpulseBuffer(audioCtx, state.reverbSpace);
+          }
+        }
+        if (Number.isFinite(Number(data.reverbMix))) {
+          const mix = Math.max(0, Math.min(0.85, Number(data.reverbMix)));
+          state.reverbMix = mix;
+          const pct = Math.round(mix * 100);
+          document.getElementById('reverbMixSlider').value = String(pct);
+          document.getElementById('reverbMixVal').textContent = pct + '%';
+          if (reverbSendGain && audioCtx) {
+            reverbSendGain.gain.setTargetAtTime(mix, audioCtx.currentTime, 0.08);
+          }
+        }
+        if (data.ambience && typeof data.ambience === 'object') {
+          const syncAmb = (key, sliderId, valId, scale) => {
+            if (!Number.isFinite(Number(data.ambience[key]))) return;
+            const lv = Math.max(0, Math.min(0.75, Number(data.ambience[key])));
+            state.ambience[key] = lv;
+            const pct = Math.round(lv * 100);
+            document.getElementById(sliderId).value = String(pct);
+            document.getElementById(valId).textContent = pct + '%';
+            if (ambNodes && audioCtx) {
+              const gNode = key === 'rain' ? ambNodes.rainGain : (key === 'stream' ? ambNodes.streamGain : ambNodes.windGain);
+              gNode.gain.setTargetAtTime(lv * scale, audioCtx.currentTime, 0.12);
+            }
+          };
+          syncAmb('rain', 'ambRainSlider', 'ambRainVal', 0.38);
+          syncAmb('stream', 'ambStreamSlider', 'ambStreamVal', 0.55);
+          syncAmb('wind', 'ambWindSlider', 'ambWindVal', 0.52);
+        }
+      }
+
       function importScoreJsonFile(file) {
         const reader = new FileReader();
         reader.onload = () => {
           try {
-            const data = JSON.parse(String(reader.result));
-            if (!Array.isArray(data.events) || !Array.isArray(data.bowls) || data.bowls.length === 0) {
-              throw new Error('Invalid schema');
-            }
-            const title = String(data.title || 'Imported Score').slice(0, 50);
-            const desc = String(data.description || '').slice(0, 160);
-            const imported = {
-              id: uid('score'),
-              builtin: false,
-              title,
-              customTitle: title,
-              description: desc,
-              customDesc: desc,
-              tuningRef: data.tuningRef === 440 ? 440 : 432,
-              durationSec: Math.max(10, Math.min(600, Number(data.durationSec) || 60)),
-              bowls: data.bowls.slice(0, 12).map(b => ({
-                label: String(b.label || 'Bowl'),
-                labelZh: String(b.labelZh || b.label || '頌缽'),
-                labelEn: String(b.labelEn || b.label || 'Bowl'),
-                customLabel: String(b.customLabel || ''),
-                type: BOWL_MODELS[b.type] ? b.type : 'thadobati',
-                noteSpec: String(b.noteSpec || ''),
-                freq: Math.max(55, Math.min(1200, Number(b.freq) || 256)),
-                pan: Math.max(-1, Math.min(1, Number(b.pan) || 0)),
-                tint: String(b.tint || '#c89648')
-              })),
-              events: data.events.map(ev => ({
-                id: uid('ev'),
-                time: Math.max(0, Number(ev.time) || 0),
-                bowlIndex: Number.isInteger(ev.bowlIndex) ? ev.bowlIndex : 0,
-                type: ['strike', 'sing', 'damp'].includes(ev.type) ? ev.type : 'strike',
-                mallet: ['felt', 'leather', 'wood'].includes(ev.mallet) ? ev.mallet : 'felt',
-                velocity: Math.min(1, Math.max(0.1, Number(ev.velocity) || 0.8)),
-                rim: Math.min(1, Math.max(0.1, Number(ev.rim) || 0.68)),
-                duration: ev.type === 'sing' ? Math.max(1.5, Number(ev.duration) || 8) : undefined,
-                note: String(ev.note || ''),
-                customNote: ev.customNote !== undefined ? String(ev.customNote) : undefined,
-                noteZh: ev.noteZh,
-                noteEn: ev.noteEn
-              }))
-            };
+            const data = extractJsonObjectFromText(String(reader.result));
+            const imported = normalizeImportedScoreObject(data);
+            applyOptionalScoreEnvironment(data);
             state.customScores.push(imported);
             persistCustomScores();
             loadScoreById(imported.id, true);
@@ -4264,6 +4630,148 @@
           }
         };
         reader.readAsText(file);
+      }
+
+      function buildAiScorePrompt() {
+        const rawIntent = (document.getElementById('aiIntentInput')?.value || '').trim();
+        const durOpt = document.getElementById('aiDurationSelect')?.value || '90';
+        const bowlMode = document.getElementById('aiBowlModeSelect')?.value || 'auto';
+        const isZh = state.lang === 'zh';
+
+        const defaultIntent = isZh
+          ? '溫潤安定的冥想頌缽序列，包含完全五度共鳴、中段柔和磨缽與從容留白。'
+          : 'A calm, grounding singing bowl meditation weaving open fifths, gentle mid-session rim singing, and spacious silence.';
+        const userIntent = rawIntent || defaultIntent;
+
+        const durInstruction = durOpt === 'auto'
+          ? (isZh ? '請依意境自由設定 45 至 120 秒之間' : 'Choose an appropriate durationSec between 45 and 120')
+          : `${durOpt} ${isZh ? '秒 (durationSec: ' + durOpt + ')' : 'seconds (durationSec: ' + durOpt + ')'}`;
+
+        const currentBowlsJson = JSON.stringify(
+          state.bowls.map((b, idx) => ({
+            bowlIndex: idx,
+            label: getBowlName(b),
+            type: b.type,
+            noteSpec: b.noteSpec || '',
+            freq: b.freq,
+            pan: b.pan,
+            tint: b.tint
+          })),
+          null,
+          2
+        );
+
+        if (isZh) {
+          const bowlSection = bowlMode === 'current'
+            ? `【指定沿用舞台頌缽（請原封不動保留這些 bowls，且 events 的 bowlIndex 對應 0 至 ${state.bowls.length - 1}）】\n${currentBowlsJson}`
+            : `【可用頌缽物理器型 (bowls[].type)，請挑選 3 至 7 顆最契合意境的頌缽（上限 12 顆）】
+- "jambati"：大圓肚手工深腹銅缽（基音深沉渾厚，延音約 22 秒）
+- "thadobati"：直壁平底手工銅缽（中頻溫暖飽滿，歌唱泛音鮮明，延音約 16 秒）
+- "manipuri"：淺口外張銅缽（中高頻清亮靈敏，延音約 13 秒）
+- "ultabati"：反口深邃母缽（極低頻嗡鳴共鳴，延音約 21 秒）
+- "crystal"：純白磨砂石英水晶缽（純淨高 Q 值空靈泛音，延音約 26 秒）
+- "rin"：日本寺院鈴磬（清脆剔透銀鈴泛音，延音約 15 秒）
+
+常用 A=432Hz 自然律參考頻率 (freq)：
+Earth Om=136.10, C3=128.43, D3=144.16, E3=161.82, F3=171.44, G3=192.43, A3=216.00, B3=242.45, C4=256.87, D4=288.33, E4=323.63, F4=342.88, G4=384.87, A4=432.00, B4=484.90
+視覺色澤 (tint) 可選：#c89648, #d47a4a, #948774, #d9e4ec, #c95b5b, #d98245, #d6b247, #5fa378, #5898b8, #6c7eb8, #ab84b8`;
+
+          return `你是一位專業的頌缽音療師與聲學作曲家。請根據以下使用者需求，編排一首「Singing Bowl Sanctuary 頌缽時間軸樂譜」，並**只輸出單一純 JSON 物件**（不要附加多餘解說文字）。
+
+【使用者創作需求】
+${userIntent}
+
+【目標長度】
+${durInstruction}
+
+${bowlSection}
+
+【編曲與物理餘韻準則】
+1. 頌缽擁有 12～26 秒長餘韻，請勿密集連敲；相鄰事件建議留白 4～12 秒，善用完全五度（如 C+G、D+A、F+C）、八度或五聲音階交疊共鳴。
+2. 奏法 (events[].type)：
+   - "strike"（敲缽）：搭配 mallet ("felt" 溫暖羊毛氈 / "leather" 圓潤皮革棒 / "wood" 清脆實木棒)、velocity (0.25–0.92)、rim (0.35 近缽心溫潤 ～ 0.82 近缽緣明亮)。
+   - "sing"（繞缽持續共鳴）：需設定 duration (5–18 秒)，適合搭配 "leather" 或 "felt" 營造溫暖長音襯底。
+   - "damp"（手掌止音，選用）：bowlIndex 設 -1 代表全場止音，或指定單缽索引。
+3. 最後一個事件請留至少 6 秒給餘韻自然消散。每個事件請附上簡短中文引導備註 (note)。
+
+【請嚴格輸出以下 JSON 結構】
+{
+  "format": "singing-bowl-score-v1",
+  "title": "樂譜標題（20字內）",
+  "description": "療癒意境與編制簡述（60字內）",
+  "tuningRef": 432,
+  "durationSec": ${durOpt === 'auto' ? 90 : Number(durOpt)},
+  "reverbSpace": "zen",
+  "reverbMix": 0.38,
+  "ambience": { "rain": 0.0, "stream": 0.0, "wind": 0.0 },
+  "bowls": [
+    { "label": "海底輪 · C3", "type": "jambati", "noteSpec": "C3", "freq": 128.43, "pan": -0.45, "tint": "#c95b5b" }
+  ],
+  "events": [
+    { "time": 0.8, "bowlIndex": 0, "type": "strike", "mallet": "felt", "velocity": 0.82, "rim": 0.58, "note": "開場定靜・緩慢深吸氣" },
+    { "time": 14.0, "bowlIndex": 0, "type": "sing", "mallet": "leather", "velocity": 0.70, "duration": 11.0, "note": "持續繞缽嗡鳴包裹" }
+  ]
+}
+（註：reverbSpace 可選 "tea" | "zen" | "cave"；ambience 的 rain/stream/wind 範圍為 0.0 至 0.5，無需環境音則設 0.0）`;
+        }
+
+        const bowlSectionEn = bowlMode === 'current'
+          ? `[Fixed Stage Bowls — Keep this exact "bowls" array and schedule events using bowlIndex 0 to ${state.bowls.length - 1}]\n${currentBowlsJson}`
+          : `[Available Singing Bowl Shell Models (bowls[].type) — Choose 3 to 7 bowls that fit the mood (max 12)]
+- "jambati": Deep-belly Himalayan bronze bowl (warm sub-bass foundation, ~22s decay)
+- "thadobati": Straight-wall bronze bowl (balanced mid-range & singing harmonic, ~16s decay)
+- "manipuri": Shallow flared bronze bowl (bright, responsive overtones, ~13s decay)
+- "ultabati": Inward-rim large bowl (dark grounding low-frequency drone, ~21s decay)
+- "crystal": Frosted quartz crystal bowl (luminous high-Q pure sustain, ~26s decay)
+- "rin": Japanese temple bell / Dobachi (crisp silver chime overtones, ~15s decay)
+
+Reference frequencies at A=432Hz (freq):
+Earth Om=136.10, C3=128.43, D3=144.16, E3=161.82, F3=171.44, G3=192.43, A3=216.00, B3=242.45, C4=256.87, D4=288.33, E4=323.63, F4=342.88, G4=384.87, A4=432.00, B4=484.90
+Suggested hex colors (tint): #c89648, #d47a4a, #948774, #d9e4ec, #c95b5b, #d98245, #d6b247, #5fa378, #5898b8, #6c7eb8, #ab84b8`;
+
+        return `You are an expert sound-healing practitioner and acoustic singing bowl composer. Design a complete singing bowl timeline score for "Singing Bowl Sanctuary" based on the request below, and output ONLY a single valid JSON object (no extra commentary).
+
+[User Session Request]
+${userIntent}
+
+[Target Cycle Length]
+${durInstruction}
+
+${bowlSectionEn}
+
+[Musical & Acoustic Guidelines]
+1. Singing bowls bloom and decay over 12–26 seconds. Leave generous breathing space (4–12s between strikes) and weave consonant intervals (perfect fifths like C+G or D+A, octaves, pentatonic scales, or gentle chakra ascensions).
+2. Event types (events[].type):
+   - "strike": uses mallet ("felt" warm/deep | "leather" balanced | "wood" bright chime), velocity (0.25–0.92), and rim (0.35 warm center to 0.82 bright rim).
+   - "sing" (sustained circular rim rubbing): requires duration (5–18 seconds), best paired with "leather" or "felt" mallets.
+   - "damp" (optional palm mute): bowlIndex -1 mutes all bowls, or 0..N-1 mutes one bowl.
+3. Leave at least 6 seconds after the final event for natural overtone decay, and include a concise mindfulness cue in "note" for each event.
+
+[Required Output JSON Schema]
+{
+  "format": "singing-bowl-score-v1",
+  "title": "Short Poetic Title",
+  "description": "Brief description of the ensemble and healing mood",
+  "tuningRef": 432,
+  "durationSec": ${durOpt === 'auto' ? 90 : Number(durOpt)},
+  "reverbSpace": "zen",
+  "reverbMix": 0.38,
+  "ambience": { "rain": 0.0, "stream": 0.0, "wind": 0.0 },
+  "bowls": [
+    { "label": "Root · C3", "type": "jambati", "noteSpec": "C3", "freq": 128.43, "pan": -0.45, "tint": "#c95b5b" }
+  ],
+  "events": [
+    { "time": 0.8, "bowlIndex": 0, "type": "strike", "mallet": "felt", "velocity": 0.82, "rim": 0.58, "note": "Opening grounding strike · Slow inhale" },
+    { "time": 14.0, "bowlIndex": 0, "type": "sing", "mallet": "leather", "velocity": 0.70, "duration": 11.0, "note": "Warm sustained rim-singing drone" }
+  ]
+}
+(Note: reverbSpace can be "tea" | "zen" | "cave"; ambience rain/stream/wind range from 0.0 to 0.5.)`;
+      }
+
+      function refreshAiPromptPreview() {
+        const box = document.getElementById('aiPromptPreviewBox');
+        if (!box) return;
+        box.value = buildAiScorePrompt();
       }
 
       /* =========================================================================
@@ -4513,6 +5021,155 @@
       document.getElementById('newScoreBtn').addEventListener('click', createNewBlankScore);
       document.getElementById('saveScoreBtn').addEventListener('click', saveCurrentScoreToLibrary);
 
+      const aiModalEl = document.getElementById('aiPromptModal');
+      const aiPasteErrEl = document.getElementById('aiPasteErrorMsg');
+      const setAiPasteError = (msg) => {
+        if (!msg) {
+          aiPasteErrEl.textContent = '';
+          aiPasteErrEl.classList.remove('visible');
+        } else {
+          aiPasteErrEl.textContent = msg;
+          aiPasteErrEl.classList.add('visible');
+        }
+      };
+
+      document.getElementById('aiPromptScoreBtn').addEventListener('click', () => {
+        setAiPasteError('');
+        refreshAiPromptPreview();
+        aiModalEl.classList.add('open');
+      });
+
+      document.getElementById('closeAiModalBtn').addEventListener('click', () => {
+        aiModalEl.classList.remove('open');
+      });
+
+      aiModalEl.addEventListener('click', (e) => {
+        if (e.target === aiModalEl) aiModalEl.classList.remove('open');
+      });
+
+      document.querySelectorAll('[data-ai-preset]').forEach(chip => {
+        chip.addEventListener('click', () => {
+          const map = {
+            sleep: 'aiPresetSleep',
+            crystal: 'aiPresetCrystal',
+            rain: 'aiPresetRain',
+            dawn: 'aiPresetDawn'
+          };
+          const key = map[chip.dataset.aiPreset];
+          if (key) {
+            document.getElementById('aiIntentInput').value = t(key);
+            refreshAiPromptPreview();
+          }
+        });
+      });
+
+      document.getElementById('aiIntentInput').addEventListener('input', refreshAiPromptPreview);
+      document.getElementById('aiDurationSelect').addEventListener('change', refreshAiPromptPreview);
+      document.getElementById('aiBowlModeSelect').addEventListener('change', refreshAiPromptPreview);
+
+      async function copyTextToClipboard(text, containerEl = document.body) {
+        const str = String(text || '');
+        let copied = false;
+
+        try {
+          const prevFocus = document.activeElement;
+          const ta = document.createElement('textarea');
+          ta.value = str;
+          ta.setAttribute('readonly', '');
+          ta.setAttribute('aria-hidden', 'true');
+          ta.style.position = 'fixed';
+          ta.style.left = '-9999px';
+          ta.style.top = '0';
+          ta.style.opacity = '0';
+          (containerEl || document.body).appendChild(ta);
+          ta.focus({ preventScroll: true });
+          ta.select();
+          ta.setSelectionRange(0, str.length);
+          copied = Boolean(document.execCommand && document.execCommand('copy'));
+          ta.remove();
+          if (prevFocus && typeof prevFocus.focus === 'function') {
+            prevFocus.focus({ preventScroll: true });
+          }
+        } catch (err) {
+          copied = false;
+        }
+
+        if (navigator.clipboard && typeof navigator.clipboard.writeText === 'function') {
+          try {
+            await navigator.clipboard.writeText(str);
+            copied = true;
+          } catch (err) {
+            // Keep copied=true if synchronous execCommand('copy') already succeeded
+          }
+        }
+
+        return copied;
+      }
+
+      let aiCopyResetTimer = null;
+      document.getElementById('copyAiPromptBtn').addEventListener('click', async (e) => {
+        const btn = e.currentTarget;
+        const promptText = buildAiScorePrompt();
+        document.getElementById('aiPromptPreviewBox').value = promptText;
+
+        const ok = await copyTextToClipboard(promptText, aiModalEl);
+        if (ok) {
+          btn.textContent = t('btnAiPromptCopied');
+          btn.classList.remove('btn-primary');
+          btn.classList.add('btn-jade');
+          clearTimeout(aiCopyResetTimer);
+          aiCopyResetTimer = setTimeout(() => {
+            btn.textContent = t('btnCopyAiPrompt');
+            btn.classList.remove('btn-jade');
+            btn.classList.add('btn-primary');
+          }, 1800);
+          showToast(t('toastAiPromptCopied'));
+        } else {
+          const detailsEl = document.getElementById('aiPromptPreviewDetails');
+          detailsEl.open = true;
+          const previewBox = document.getElementById('aiPromptPreviewBox');
+          previewBox.focus();
+          previewBox.select();
+          showToast(t('toastAiPromptCopyFallback'));
+        }
+      });
+
+      document.getElementById('clearAiPasteBtn').addEventListener('click', () => {
+        document.getElementById('aiJsonPasteInput').value = '';
+        setAiPasteError('');
+      });
+
+      document.getElementById('aiJsonPasteInput').addEventListener('input', () => {
+        if (aiPasteErrEl.classList.contains('visible')) setAiPasteError('');
+      });
+
+      const handlePasteLoadAiScore = (autoPlay) => {
+        const raw = document.getElementById('aiJsonPasteInput').value;
+        if (!raw || !raw.trim()) {
+          setAiPasteError(t('errAiPasteEmpty'));
+          return;
+        }
+        try {
+          const data = extractJsonObjectFromText(raw);
+          const imported = normalizeImportedScoreObject(data);
+          applyOptionalScoreEnvironment(data);
+          state.customScores.push(imported);
+          persistCustomScores();
+          loadScoreById(imported.id, true);
+          setAiPasteError('');
+          aiModalEl.classList.remove('open');
+          showToast(t('toastAiScoreLoaded', { title: imported.title }));
+          if (autoPlay && !state.seqPlaying) {
+            toggleSequencerPlay();
+          }
+        } catch (err) {
+          setAiPasteError(t('errAiPasteInvalid'));
+        }
+      };
+
+      document.getElementById('loadAiJsonBtn').addEventListener('click', () => handlePasteLoadAiScore(false));
+      document.getElementById('loadAndPlayAiJsonBtn').addEventListener('click', () => handlePasteLoadAiScore(true));
+
       document.getElementById('renameScoreBtn').addEventListener('click', () => {
         if (!state.score) return;
         document.getElementById('metaScoreTitle').value = getScoreTitle(state.score);
@@ -4665,12 +5322,8 @@
 
       document.getElementById('copyScriptTxtBtn').addEventListener('click', async () => {
         const txt = generateReadableScriptText();
-        try {
-          await navigator.clipboard.writeText(txt);
-          showToast(t('toastTxtCopied'));
-        } catch (err) {
-          showToast(t('toastTxtCopyFail'));
-        }
+        const ok = await copyTextToClipboard(txt);
+        showToast(ok ? t('toastTxtCopied') : t('toastTxtCopyFail'));
       });
 
       document.getElementById('downloadScriptTxtBtn').addEventListener('click', () => {

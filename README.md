@@ -32,6 +32,7 @@ A self-contained, single-file interactive **Singing Bowl Sanctuary & Visual Time
 
 ### 3. Auto-Following Visual Timeline Score & Lossless WAV Export · 時間軸編譜與無損音檔匯出
 - **Visual Sustain-Tail Timeline**: Compose by clicking/dragging on the timeline or recording live stage play (`Record Score`). Playback features **smooth timeline auto-follow** with a pinned bowl-track header column, loop mode, tempo scaling, and a gentle fade-out meditation countdown timer.
+- **Zero-Key AI Prompt Score Composer (`✦ AI Compose`)**: Describe any meditation mood, copy a tailored schema-aware prompt for ChatGPT / Gemini / Claude (with AI-selected or current stage bowls), and paste the JSON reply back to load and play immediately — no API key required.
 - **Dual Views & Portable Formats**: Toggle between the *Visual Sustain Timeline* and a *Sound Healer Script Table* (`.txt` export), save custom scores to `localStorage`, or back up/share `.bowlscore.json` files.
 - **Lossless Stereo `.wav` Recording**:
   - **Fast Offline Score Render**: Render an entire arranged score (including reverb tail and ambience) into a `44.1 kHz / 16-bit` stereo `.wav` file in seconds via `OfflineAudioContext`.
