@@ -1290,6 +1290,12 @@
         <label for="editBowlFreq" data-i18n="lblExactFreq">精準基頻 (Hz)</label>
         <input type="number" class="input-box" id="editBowlFreq" min="55" max="1200" step="0.01" />
 
+        <label for="editBowlVolume" data-i18n="lblBowlVolume">單缽音量</label>
+        <div style="display: flex; align-items: center; gap: 8px;">
+          <input type="range" id="editBowlVolume" min="20" max="140" value="100" style="flex: 1;" />
+          <span class="mono-val" id="editBowlVolumeVal">100%</span>
+        </div>
+
         <label for="editBowlPan" data-i18n="lblStereoPan">立體聲擺位</label>
         <div style="display: flex; align-items: center; gap: 8px;">
           <input type="range" id="editBowlPan" min="-80" max="80" value="0" style="flex: 1;" />
@@ -1583,6 +1589,7 @@
           lblQuickNote: '快速選音階',
           optCustomHz: '-- 自訂頻率 (Hz) --',
           lblExactFreq: '精準基頻 (Hz)',
+          lblBowlVolume: '單缽音量',
           lblStereoPan: '立體聲擺位',
           panCenter: '中央',
           panLeft: '左 {n}%',
@@ -1848,6 +1855,7 @@
           lblQuickNote: 'Musical Note',
           optCustomHz: '-- Custom Frequency (Hz) --',
           lblExactFreq: 'Frequency (Hz)',
+          lblBowlVolume: 'Bowl Volume',
           lblStereoPan: 'Stereo Pan',
           panCenter: 'Center',
           panLeft: 'L {n}%',
@@ -1965,6 +1973,7 @@
           isCrystal: false,
           bloomMs: 38,
           reverbBoost: 1.05,
+          singResponse: 0.74,
           modes: [
             { ratio: 1.0000, splitHz: 0.56, amp: 1.00, decay: 22.0, singWeight: 1.00 },
             { ratio: 2.7140, splitHz: 1.24, amp: 0.58, decay: 15.8, singWeight: 0.50 },
@@ -1979,6 +1988,7 @@
           isCrystal: false,
           bloomMs: 26,
           reverbBoost: 1.0,
+          singResponse: 1.05,
           modes: [
             { ratio: 1.0000, splitHz: 1.42, amp: 0.95, decay: 16.5, singWeight: 0.85 },
             { ratio: 2.7650, splitHz: 2.15, amp: 0.56, decay: 11.8, singWeight: 0.68 },
@@ -1993,6 +2003,7 @@
           isCrystal: false,
           bloomMs: 16,
           reverbBoost: 0.95,
+          singResponse: 1.28,
           modes: [
             { ratio: 1.0000, splitHz: 1.85, amp: 0.88, decay: 13.5, singWeight: 0.76 },
             { ratio: 2.8120, splitHz: 2.55, amp: 0.62, decay: 10.2, singWeight: 0.82 },
@@ -2007,6 +2018,7 @@
           isCrystal: false,
           bloomMs: 44,
           reverbBoost: 1.12,
+          singResponse: 0.80,
           modes: [
             { ratio: 1.0000, splitHz: 0.72, amp: 1.05, decay: 21.0, singWeight: 1.00 },
             { ratio: 2.6680, splitHz: 1.38, amp: 0.44, decay: 14.5, singWeight: 0.42 },
@@ -2021,6 +2033,7 @@
           isCrystal: true,
           bloomMs: 46,
           reverbBoost: 1.22,
+          singResponse: 1.22,
           modes: [
             { ratio: 1.0000, splitHz: 0.36, amp: 1.00, decay: 26.0, singWeight: 1.00 },
             { ratio: 2.7920, splitHz: 0.62, amp: 0.17, decay: 12.5, singWeight: 0.15 },
@@ -2035,6 +2048,7 @@
           isCrystal: false,
           bloomMs: 11,
           reverbBoost: 1.02,
+          singResponse: 0.95,
           modes: [
             { ratio: 1.0000, splitHz: 1.32, amp: 0.88, decay: 15.5, singWeight: 0.70 },
             { ratio: 2.6200, splitHz: 2.25, amp: 0.64, decay: 11.0, singWeight: 0.86 },
@@ -2048,18 +2062,27 @@
       const MALLET_MODELS = {
         felt: {
           i18nKey: 'malletFelt',
-          modeTilt: [1.06, 0.72, 0.32, 0.12, 0.05],
-          clickFreq: 270, clickQ: 1.15, clickGain: 0.22, clickDur: 0.032
+          modeTilt: [1.10, 0.66, 0.24, 0.08, 0.02],
+          atkScale: 1.38,
+          thumpGain: 0.065,
+          clickFreq: 235, clickQ: 0.95, clickGain: 0.19, clickDur: 0.038,
+          rubFreq: 340, rubQ: 1.4, rubGain: 0.013
         },
         leather: {
           i18nKey: 'malletLeather',
-          modeTilt: [0.95, 0.96, 0.68, 0.36, 0.18],
-          clickFreq: 780, clickQ: 1.55, clickGain: 0.18, clickDur: 0.020
+          modeTilt: [0.96, 1.02, 0.68, 0.34, 0.14],
+          atkScale: 1.00,
+          thumpGain: 0.030,
+          clickFreq: 760, clickQ: 1.45, clickGain: 0.18, clickDur: 0.021,
+          rubFreq: 860, rubQ: 1.85, rubGain: 0.021
         },
         wood: {
           i18nKey: 'malletWood',
-          modeTilt: [0.76, 1.14, 1.16, 0.94, 0.72],
-          clickFreq: 2150, clickQ: 2.25, clickGain: 0.21, clickDur: 0.011
+          modeTilt: [0.72, 1.18, 1.20, 0.96, 0.72],
+          atkScale: 0.58,
+          thumpGain: 0.008,
+          clickFreq: 2280, clickQ: 2.35, clickGain: 0.23, clickDur: 0.010,
+          rubFreq: 1920, rubQ: 2.45, rubGain: 0.028
         }
       };
 
@@ -2093,6 +2116,25 @@
         return Math.abs(cents) <= 3 ? `${note}${oct}` : `${note}${oct} (${sign}c)`;
       }
 
+      function getBowlVolume(bowlCfg) {
+        const v = Number(bowlCfg && bowlCfg.volume);
+        return Number.isFinite(v) ? Math.min(1.4, Math.max(0.2, v)) : 1.0;
+      }
+
+      function getBowlForgeTraits(bowlCfg) {
+        const raw = `${bowlCfg.type || 'thadobati'}_${Math.round((bowlCfg.freq || 220) * 100)}_${Math.round((bowlCfg.pan || 0) * 100)}`;
+        let h = 2166136261;
+        for (let i = 0; i < raw.length; i++) {
+          h ^= raw.charCodeAt(i);
+          h = Math.imul(h, 16777619);
+        }
+        const unit = (shift) => ((((h >>> shift) & 0xff) / 127.5) - 1);
+        return {
+          ratioSkew: [0, unit(0) * 0.0032, unit(5) * 0.0036, unit(11) * 0.0042, unit(17) * 0.0046],
+          splitSkew: 1 + unit(21) * 0.075
+        };
+      }
+
       function getEffectiveDecay(bowlCfg) {
         const model = BOWL_MODELS[bowlCfg.type] || BOWL_MODELS.thadobati;
         const freqScale = Math.min(1.35, Math.max(0.70, Math.pow(220 / Math.max(60, bowlCfg.freq), 0.24)));
@@ -2102,8 +2144,8 @@
       /* =========================================================================
        * 2. BILINGUAL ENSEMBLE PRESETS (1 to 12 Bowls)
        * ========================================================================= */
-      function makePresetBowl(labelZh, labelEn, type, noteSpec, freq, pan, tint) {
-        return { label: labelEn, labelZh, labelEn, customLabel: '', type, noteSpec, freq, pan, tint };
+      function makePresetBowl(labelZh, labelEn, type, noteSpec, freq, pan, tint, volume = 1.0) {
+        return { label: labelEn, labelZh, labelEn, customLabel: '', type, noteSpec, freq, pan, tint, volume: +Number(volume).toFixed(2) };
       }
 
       function buildEnsemblePreset(presetId, refA4 = 432) {
@@ -2488,14 +2530,52 @@
         return buf;
       }
 
-      function createPinkNoiseBuffer(ctx, seconds = 6) {
+      const sharedMonoPinkCache = new WeakMap();
+
+      function getSharedMonoPinkBuffer(ctx) {
+        if (sharedMonoPinkCache.has(ctx)) return sharedMonoPinkCache.get(ctx);
+        const sr = ctx.sampleRate;
+        const seconds = 5.3;
+        const len = Math.floor(sr * seconds);
+        const cross = Math.floor(sr * 0.45);
+        const total = len + cross;
+        const raw = new Float32Array(total);
+        let b0 = 0, b1 = 0, b2 = 0, b3 = 0, b4 = 0, b5 = 0, b6 = 0;
+        for (let i = 0; i < total; i++) {
+          const white = Math.random() * 2 - 1;
+          b0 = 0.99886 * b0 + white * 0.0555179;
+          b1 = 0.99332 * b1 + white * 0.0750759;
+          b2 = 0.96900 * b2 + white * 0.1538520;
+          b3 = 0.86650 * b3 + white * 0.3104856;
+          b4 = 0.55000 * b4 + white * 0.5329522;
+          b5 = -0.7616 * b5 - white * 0.0168980;
+          raw[i] = (b0 + b1 + b2 + b3 + b4 + b5 + b6 + white * 0.5362) * 0.04;
+          b6 = white * 0.115926;
+        }
+        const buf = ctx.createBuffer(1, len, sr);
+        const out = buf.getChannelData(0);
+        for (let i = 0; i < len; i++) {
+          if (i < cross) {
+            const theta = (i / cross) * (Math.PI * 0.5);
+            out[i] = raw[len + i] * Math.cos(theta) + raw[i] * Math.sin(theta);
+          } else {
+            out[i] = raw[i];
+          }
+        }
+        sharedMonoPinkCache.set(ctx, buf);
+        return buf;
+      }
+
+      function createPinkNoiseBuffer(ctx, seconds = 17.3) {
         const sr = ctx.sampleRate;
         const len = Math.floor(sr * seconds);
+        const cross = Math.floor(sr * 1.25);
+        const total = len + cross;
         const buf = ctx.createBuffer(2, len, sr);
         for (let ch = 0; ch < 2; ch++) {
-          const out = buf.getChannelData(ch);
+          const raw = new Float32Array(total);
           let b0 = 0, b1 = 0, b2 = 0, b3 = 0, b4 = 0, b5 = 0, b6 = 0;
-          for (let i = 0; i < len; i++) {
+          for (let i = 0; i < total; i++) {
             const white = Math.random() * 2 - 1;
             b0 = 0.99886 * b0 + white * 0.0555179;
             b1 = 0.99332 * b1 + white * 0.0750759;
@@ -2503,84 +2583,217 @@
             b3 = 0.86650 * b3 + white * 0.3104856;
             b4 = 0.55000 * b4 + white * 0.5329522;
             b5 = -0.7616 * b5 - white * 0.0168980;
-            out[i] = (b0 + b1 + b2 + b3 + b4 + b5 + b6 + white * 0.5362) * 0.035;
+            raw[i] = (b0 + b1 + b2 + b3 + b4 + b5 + b6 + white * 0.5362) * 0.032;
             b6 = white * 0.115926;
-            const fadeSamples = Math.floor(sr * 0.05);
-            if (i < fadeSamples) out[i] *= (i / fadeSamples);
-            else if (i > len - fadeSamples) out[i] *= ((len - i) / fadeSamples);
+          }
+          const out = buf.getChannelData(ch);
+          for (let i = 0; i < len; i++) {
+            if (i < cross) {
+              const theta = (i / cross) * (Math.PI * 0.5);
+              out[i] = raw[len + i] * Math.cos(theta) + raw[i] * Math.sin(theta);
+            } else {
+              out[i] = raw[i];
+            }
           }
         }
         return buf;
       }
 
+      function createRainDropletBuffer(ctx, seconds = 13.7) {
+        const sr = ctx.sampleRate;
+        const len = Math.floor(sr * seconds);
+        const buf = ctx.createBuffer(2, len, sr);
+        const outL = buf.getChannelData(0);
+        const outR = buf.getChannelData(1);
+        const dropCount = Math.floor(seconds * 22);
+        for (let d = 0; d < dropCount; d++) {
+          const start = Math.floor(Math.random() * (len - Math.floor(sr * 0.025)));
+          const durSamp = Math.floor(sr * (0.0035 + Math.random() * 0.0065));
+          const amp = (0.012 + Math.random() * 0.024) * (Math.random() < 0.25 ? 1.35 : 0.75);
+          const pan = Math.random() * 0.8 + 0.1;
+          const freq = 1400 + Math.random() * 2200;
+          for (let i = 0; i < durSamp; i++) {
+            const env = Math.sin((i / durSamp) * Math.PI) * Math.exp(-i / (durSamp * 0.36));
+            const sig = (Math.sin((2 * Math.PI * freq * i) / sr) * 0.55 + (Math.random() * 2 - 1) * 0.45) * amp * env;
+            outL[start + i] += sig * (1 - pan * 0.65);
+            outR[start + i] += sig * (0.35 + pan * 0.65);
+          }
+        }
+        return buf;
+      }
+
+      function setKRate(param) {
+        try { if (param && 'automationRate' in param) param.automationRate = 'k-rate'; } catch (e) {}
+      }
+
       function setupAmbienceGraph(ctx, destNode, levels, totalDuration = null) {
-        const noiseBuf = createPinkNoiseBuffer(ctx, 7);
+        const isOffline = totalDuration !== null;
+        const needRain = !isOffline || levels.rain > 0.001;
+        const needStream = !isOffline || levels.stream > 0.001;
+        const needWind = !isOffline || levels.wind > 0.001;
+
+        const noiseBufA = createPinkNoiseBuffer(ctx, 13.7);
+        const noiseBufB = createPinkNoiseBuffer(ctx, 10.9);
         const now = ctx.currentTime;
 
-        const makeLoopSource = (offsetSec) => {
-          const src = ctx.createBufferSource();
-          src.buffer = noiseBuf;
-          src.loop = true;
-          src.start(now, offsetSec % 6);
-          if (totalDuration !== null) src.stop(now + totalDuration);
-          return src;
+        const ambClarityEQ = ctx.createBiquadFilter();
+        ambClarityEQ.type = 'peaking';
+        ambClarityEQ.frequency.value = 260;
+        ambClarityEQ.Q.value = 0.85;
+        ambClarityEQ.gain.value = -2.8;
+        ambClarityEQ.connect(destNode);
+
+        const makeDualBed = (offsetA, offsetB) => {
+          const mix = ctx.createGain();
+          mix.gain.value = 0.72;
+          [
+            { buf: noiseBufA, off: offsetA % 13.0, g: 0.74 },
+            { buf: noiseBufB, off: offsetB % 10.2, g: 0.68 }
+          ].forEach(layer => {
+            const src = ctx.createBufferSource();
+            src.buffer = layer.buf;
+            src.loop = true;
+            const lg = ctx.createGain();
+            lg.gain.value = layer.g;
+            src.connect(lg);
+            lg.connect(mix);
+            src.start(now, layer.off);
+            if (isOffline) src.stop(now + totalDuration);
+          });
+          return mix;
+        };
+
+        const attachSlowModulation = (param, baseVal, terms) => {
+          setKRate(param);
+          if (isOffline && totalDuration > 0.2) {
+            const steps = Math.max(8, Math.ceil(totalDuration * 12));
+            const curve = new Float32Array(steps);
+            for (let i = 0; i < steps; i++) {
+              const tSec = (i / (steps - 1)) * totalDuration;
+              let v = baseVal;
+              for (let k = 0; k < terms.length; k++) {
+                v += terms[k].depth * Math.sin(2 * Math.PI * terms[k].rate * tSec);
+              }
+              curve[i] = v;
+            }
+            param.setValueCurveAtTime(curve, now, totalDuration);
+          } else {
+            param.setValueAtTime(baseVal, now);
+            terms.forEach(cfg => {
+              const lfo = ctx.createOscillator();
+              lfo.type = 'sine';
+              lfo.frequency.value = cfg.rate;
+              const dg = ctx.createGain();
+              dg.gain.value = cfg.depth;
+              lfo.connect(dg);
+              dg.connect(param);
+              lfo.start(now);
+            });
+          }
         };
 
         const rainGain = ctx.createGain();
         rainGain.gain.setValueAtTime(levels.rain * 0.38, now);
-        const rainSrc = makeLoopSource(0.3);
-        const rainLP = ctx.createBiquadFilter();
-        rainLP.type = 'lowpass';
-        rainLP.frequency.value = 2100;
-        const rainHP = ctx.createBiquadFilter();
-        rainHP.type = 'highpass';
-        rainHP.frequency.value = 240;
-        rainSrc.connect(rainHP);
-        rainHP.connect(rainLP);
-        rainLP.connect(rainGain);
-        rainGain.connect(destNode);
+        if (needRain) {
+          const dropBuf = createRainDropletBuffer(ctx, 11.3);
+          const rainBreath = ctx.createGain();
+          attachSlowModulation(rainBreath.gain, 0.88, [
+            { depth: 0.12, rate: 0.041 },
+            { depth: 0.07, rate: 0.107 }
+          ]);
+
+          const rainBed = makeDualBed(0.4, 5.7);
+          const rainHP = ctx.createBiquadFilter();
+          rainHP.type = 'highpass';
+          rainHP.frequency.value = 255;
+          const rainLP = ctx.createBiquadFilter();
+          rainLP.type = 'lowpass';
+          attachSlowModulation(rainLP.frequency, 2050, [
+            { depth: 340, rate: 0.053 },
+            { depth: 180, rate: 0.127 }
+          ]);
+
+          const dropSrc = ctx.createBufferSource();
+          dropSrc.buffer = dropBuf;
+          dropSrc.loop = true;
+          const dropBP = ctx.createBiquadFilter();
+          dropBP.type = 'bandpass';
+          dropBP.frequency.value = 2550;
+          dropBP.Q.value = 1.45;
+          const dropGain = ctx.createGain();
+          dropGain.gain.value = 0.48;
+          dropSrc.connect(dropBP);
+          dropBP.connect(dropGain);
+          dropGain.connect(rainBreath);
+          dropSrc.start(now, 1.3);
+          if (isOffline) dropSrc.stop(now + totalDuration);
+
+          rainBed.connect(rainHP);
+          rainHP.connect(rainLP);
+          rainLP.connect(rainBreath);
+          rainBreath.connect(rainGain);
+          rainGain.connect(ambClarityEQ);
+        }
 
         const streamGain = ctx.createGain();
         streamGain.gain.setValueAtTime(levels.stream * 0.55, now);
-        const streamSrc = makeLoopSource(2.1);
-        [340, 620, 1040, 1560].forEach((freq, idx) => {
-          const bp = ctx.createBiquadFilter();
-          bp.type = 'bandpass';
-          bp.frequency.value = freq;
-          bp.Q.value = 3.2;
-          const lfo = ctx.createOscillator();
-          lfo.type = 'sine';
-          lfo.frequency.value = 0.14 + idx * 0.09;
-          const lfoDepth = ctx.createGain();
-          lfoDepth.gain.value = freq * 0.22;
-          lfo.connect(lfoDepth);
-          lfoDepth.connect(bp.frequency);
-          lfo.start(now);
-          if (totalDuration !== null) lfo.stop(now + totalDuration);
-          streamSrc.connect(bp);
-          bp.connect(streamGain);
-        });
-        streamGain.connect(destNode);
+        if (needStream) {
+          const streamBreath = ctx.createGain();
+          attachSlowModulation(streamBreath.gain, 0.90, [
+            { depth: 0.11, rate: 0.059 },
+            { depth: 0.06, rate: 0.149 }
+          ]);
+
+          const streamBed = makeDualBed(3.1, 7.8);
+          const streamRates = [0.11, 0.19, 0.31, 0.43];
+          [330, 590, 990, 1540].forEach((freq, idx) => {
+            const bp = ctx.createBiquadFilter();
+            bp.type = 'bandpass';
+            bp.Q.value = 3.1;
+            attachSlowModulation(bp.frequency, freq, [{ depth: freq * 0.23, rate: streamRates[idx] }]);
+            streamBed.connect(bp);
+            bp.connect(streamBreath);
+          });
+          streamBreath.connect(streamGain);
+          streamGain.connect(ambClarityEQ);
+        }
 
         const windGain = ctx.createGain();
         windGain.gain.setValueAtTime(levels.wind * 0.52, now);
-        const windSrc = makeLoopSource(4.2);
-        const windBP = ctx.createBiquadFilter();
-        windBP.type = 'bandpass';
-        windBP.frequency.value = 390;
-        windBP.Q.value = 1.9;
-        const windLfo = ctx.createOscillator();
-        windLfo.type = 'sine';
-        windLfo.frequency.value = 0.085;
-        const windLfoGain = ctx.createGain();
-        windLfoGain.gain.value = 175;
-        windLfo.connect(windLfoGain);
-        windLfoGain.connect(windBP.frequency);
-        windLfo.start(now);
-        if (totalDuration !== null) windLfo.stop(now + totalDuration);
-        windSrc.connect(windBP);
-        windBP.connect(windGain);
-        windGain.connect(destNode);
+        if (needWind) {
+          const windBreath = ctx.createGain();
+          attachSlowModulation(windBreath.gain, 0.74, [
+            { depth: 0.24, rate: 0.037 },
+            { depth: 0.13, rate: 0.089 }
+          ]);
+
+          const windBed = makeDualBed(6.2, 2.4);
+          const windLowBP = ctx.createBiquadFilter();
+          windLowBP.type = 'bandpass';
+          windLowBP.Q.value = 1.85;
+          attachSlowModulation(windLowBP.frequency, 320, [
+            { depth: 135, rate: 0.049 },
+            { depth: 65, rate: 0.113 }
+          ]);
+
+          const windHighBP = ctx.createBiquadFilter();
+          windHighBP.type = 'bandpass';
+          windHighBP.Q.value = 2.4;
+          attachSlowModulation(windHighBP.frequency, 690, [
+            { depth: 220, rate: 0.079 },
+            { depth: 95, rate: 0.031 }
+          ]);
+          const windHighGain = ctx.createGain();
+          windHighGain.gain.value = 0.36;
+
+          windBed.connect(windLowBP);
+          windLowBP.connect(windBreath);
+          windBed.connect(windHighBP);
+          windHighBP.connect(windHighGain);
+          windHighGain.connect(windBreath);
+          windBreath.connect(windGain);
+          windGain.connect(ambClarityEQ);
+        }
 
         return { rainGain, streamGain, windGain };
       }
@@ -2627,9 +2840,11 @@
         const mallet = MALLET_MODELS[opts.mallet] || MALLET_MODELS.felt;
         const velocity = Math.min(1, Math.max(0.08, opts.velocity ?? 0.8));
         const rim = Math.min(1, Math.max(0.1, opts.rim ?? 0.68));
+        const bowlVol = getBowlVolume(bowlCfg);
+        const forge = getBowlForgeTraits(bowlCfg);
 
         const voiceGain = ctx.createGain();
-        voiceGain.gain.setValueAtTime(1.0, when);
+        voiceGain.gain.setValueAtTime(bowlVol, when);
 
         const wetSend = ctx.createGain();
         wetSend.gain.setValueAtTime(model.reverbBoost, when);
@@ -2638,22 +2853,28 @@
         voiceGain.connect(wetSend);
         wetSend.connect(wetDest);
 
-        const noiseLen = Math.floor(ctx.sampleRate * 0.065);
+        const noiseLen = Math.floor(ctx.sampleRate * 0.068);
         const noiseBuf = ctx.createBuffer(1, noiseLen, ctx.sampleRate);
         const nd = noiseBuf.getChannelData(0);
+        const clickTau = mallet.clickDur * (1.16 - 0.28 * velocity);
         for (let i = 0; i < noiseLen; i++) {
-          nd[i] = (Math.random() * 2 - 1) * Math.exp(-i / (ctx.sampleRate * mallet.clickDur));
+          nd[i] = (Math.random() * 2 - 1) * Math.exp(-i / (ctx.sampleRate * clickTau));
         }
         const noiseSrc = ctx.createBufferSource();
         noiseSrc.buffer = noiseBuf;
 
+        const clickJitter = 1 + (Math.random() * 2 - 1) * 0.055;
         const bp = ctx.createBiquadFilter();
         bp.type = 'bandpass';
-        bp.frequency.setValueAtTime(mallet.clickFreq * (0.82 + 0.38 * rim), when);
+        bp.frequency.setValueAtTime(
+          Math.min(ctx.sampleRate * 0.42, mallet.clickFreq * (0.76 + 0.44 * rim) * (0.86 + 0.28 * velocity) * clickJitter),
+          when
+        );
         bp.Q.setValueAtTime(mallet.clickQ, when);
 
         const clickGain = ctx.createGain();
-        clickGain.gain.setValueAtTime(mallet.clickGain * velocity, when);
+        const clickAmpJitter = 1 + (Math.random() * 2 - 1) * 0.07;
+        clickGain.gain.setValueAtTime(mallet.clickGain * Math.pow(velocity, 1.08) * clickAmpJitter, when);
         const clickPan = ctx.createStereoPanner();
         clickPan.pan.setValueAtTime(bowlCfg.pan || 0, when);
 
@@ -2661,34 +2882,61 @@
         bp.connect(clickGain);
         clickGain.connect(clickPan);
         clickPan.connect(voiceGain);
+
+        if (mallet.thumpGain > 0.005) {
+          const thumpLP = ctx.createBiquadFilter();
+          thumpLP.type = 'lowpass';
+          thumpLP.frequency.setValueAtTime(Math.min(280, Math.max(95, bowlCfg.freq * 0.92)), when);
+          const thumpGain = ctx.createGain();
+          thumpGain.gain.setValueAtTime(mallet.thumpGain * Math.pow(velocity, 0.92), when);
+          thumpGain.gain.exponentialRampToValueAtTime(0.0001, when + 0.048);
+          noiseSrc.connect(thumpLP);
+          thumpLP.connect(thumpGain);
+          thumpGain.connect(clickPan);
+        }
         noiseSrc.start(when);
 
         const freqScale = Math.min(1.35, Math.max(0.70, Math.pow(220 / Math.max(60, bowlCfg.freq), 0.24)));
+        const velDecayScale = 0.80 + 0.28 * Math.pow(velocity, 0.65);
         let maxDecay = 1;
+        let longestOsc = null;
         const oscList = [];
 
         model.modes.forEach((m, idx) => {
-          const fCenter = bowlCfg.freq * m.ratio;
+          const forgedRatio = m.ratio * (1 + (forge.ratioSkew[idx] || 0));
+          const fCenter = bowlCfg.freq * forgedRatio;
           if (fCenter >= ctx.sampleRate * 0.45) return;
 
-          const rimFactor = idx === 0 ? 1.0 : (0.50 + 0.70 * rim);
-          const amp = m.amp * mallet.modeTilt[idx] * rimFactor * velocity * 0.23;
-          if (amp < 0.0004) return;
+          const rimFactor = idx === 0 ? (1.06 - 0.14 * rim) : (0.42 + 0.78 * Math.pow(rim, 0.9 + idx * 0.12));
+          const velNonlinear = idx === 0
+            ? Math.pow(velocity, 0.86)
+            : Math.pow(velocity, 0.90 + idx * 0.28);
+          const humanVar = 1 + (Math.random() * 2 - 1) * 0.045;
+          const amp = m.amp * mallet.modeTilt[idx] * rimFactor * velNonlinear * humanVar * 0.235;
+          if (amp < 0.00035) return;
 
-          const decay = m.decay * freqScale;
-          if (decay > maxDecay) maxDecay = decay;
+          const decay = m.decay * freqScale * velDecayScale * (1 + (Math.random() * 2 - 1) * 0.03);
+          const split = m.splitHz * forge.splitSkew;
+          const pair = [fCenter - split * 0.5, fCenter + split * 0.5];
+          const basePhase = Math.random();
+          const spatialOffset = Math.random() * 0.35;
+          const splitBal = 0.515 + (Math.random() * 2 - 1) * 0.025;
 
-          const pair = [fCenter - m.splitHz * 0.5, fCenter + m.splitHz * 0.5];
           pair.forEach((freq, pIdx) => {
             const osc = ctx.createOscillator();
             osc.type = 'sine';
-            const bloomCents = velocity * (idx === 0 ? 4.2 : 2.2);
+            const phaseFrac = (basePhase + (pIdx === 0 ? 0 : spatialOffset)) % 1;
+            const phaseDelay = phaseFrac / Math.max(55, freq);
+            const bloomCents = Math.pow(velocity, 1.25) * (idx === 0 ? 4.5 : 2.3);
             osc.frequency.setValueAtTime(freq * Math.pow(2, bloomCents / 1200), when);
-            osc.frequency.exponentialRampToValueAtTime(freq, when + 0.065);
+            osc.frequency.exponentialRampToValueAtTime(freq, when + 0.068);
 
             const g = ctx.createGain();
-            const peak = amp * (pIdx === 0 ? 0.53 : 0.47);
-            const atk = Math.max(0.006, (model.bloomMs / 1000) * (idx === 1 ? 1.35 : 0.78));
+            const peak = amp * (pIdx === 0 ? splitBal : (1 - splitBal));
+            const atk = Math.max(
+              0.004,
+              (model.bloomMs / 1000) * mallet.atkScale * (1.24 - 0.32 * velocity) * (idx === 1 ? 1.32 : 0.78)
+            );
             g.gain.setValueAtTime(0.00008, when);
             g.gain.linearRampToValueAtTime(peak, when + atk);
             g.gain.exponentialRampToValueAtTime(0.00008, when + decay);
@@ -2701,11 +2949,21 @@
             g.connect(panNode);
             panNode.connect(voiceGain);
 
-            osc.start(when);
-            osc.stop(when + decay + 0.06);
+            osc.start(when + phaseDelay);
+            osc.stop(when + decay + 0.08);
             oscList.push(osc);
+            if (decay >= maxDecay) {
+              maxDecay = decay;
+              longestOsc = osc;
+            }
           });
         });
+
+        if (longestOsc) {
+          longestOsc.onended = () => {
+            try { voiceGain.disconnect(); wetSend.disconnect(); } catch (e) {}
+          };
+        }
 
         return { voiceGain, endTime: when + maxDecay, oscList };
       }
@@ -2714,24 +2972,41 @@
         const model = BOWL_MODELS[bowlCfg.type] || BOWL_MODELS.thadobati;
         const mallet = MALLET_MODELS[opts.mallet] || MALLET_MODELS.leather;
         const velocity = Math.min(1, Math.max(0.15, opts.velocity ?? 0.72));
+        const bowlVol = getBowlVolume(bowlCfg);
+        const forge = getBowlForgeTraits(bowlCfg);
         const dur = Math.max(1.2, durationSec || 8.0);
-        const fadeIn = Math.min(2.2, dur * 0.35);
-        const releaseTail = Math.min(9.5, getEffectiveDecay(bowlCfg) * 0.45);
-        const stopAt = when + dur + releaseTail + 0.2;
+        const singResp = model.singResponse || 1.0;
+        const fadeIn = Math.min(dur * 0.42, Math.max(0.85, 1.95 / singResp));
+        const effDecay = getEffectiveDecay(bowlCfg);
+        const releaseTail = Math.min(18.0, effDecay * 0.82);
+        const stopAt = when + dur + releaseTail + 0.25;
 
         const voiceGain = ctx.createGain();
+        const targetGain = 0.25 * Math.pow(velocity, 0.95) * bowlVol;
         voiceGain.gain.setValueAtTime(0.00008, when);
-        voiceGain.gain.linearRampToValueAtTime(0.25 * velocity, when + fadeIn);
-        voiceGain.gain.setValueAtTime(0.25 * velocity, when + dur);
+        voiceGain.gain.linearRampToValueAtTime(targetGain, when + fadeIn);
+        voiceGain.gain.setValueAtTime(targetGain, when + dur);
         voiceGain.gain.exponentialRampToValueAtTime(0.00008, when + dur + releaseTail);
+
+        const breathGain = ctx.createGain();
+        breathGain.gain.setValueAtTime(0.94, when);
+        const breathLfo = ctx.createOscillator();
+        breathLfo.type = 'sine';
+        breathLfo.frequency.setValueAtTime(0.22, when);
+        const breathDepth = ctx.createGain();
+        breathDepth.gain.value = 0.075;
+        breathLfo.connect(breathDepth);
+        breathDepth.connect(breathGain.gain);
+        breathLfo.start(when);
+        breathLfo.stop(stopAt);
 
         const panNode = ctx.createStereoPanner();
         panNode.pan.setValueAtTime(bowlCfg.pan || 0, when);
         const panLfo = ctx.createOscillator();
         panLfo.type = 'sine';
-        panLfo.frequency.setValueAtTime(0.65, when);
+        panLfo.frequency.setValueAtTime(0.62, when);
         const panDepth = ctx.createGain();
-        panDepth.gain.value = 0.26;
+        panDepth.gain.value = 0.25;
         panLfo.connect(panDepth);
         panDepth.connect(panNode.pan);
         panLfo.start(when);
@@ -2740,35 +3015,86 @@
         const wetSend = ctx.createGain();
         wetSend.gain.setValueAtTime(model.reverbBoost * 1.15, when);
 
-        voiceGain.connect(panNode);
+        voiceGain.connect(breathGain);
+        breathGain.connect(panNode);
         panNode.connect(dryDest);
         panNode.connect(wetSend);
         wetSend.connect(wetDest);
 
-        const oscList = [panLfo];
+        const fricSrc = ctx.createBufferSource();
+        fricSrc.buffer = getSharedMonoPinkBuffer(ctx);
+        fricSrc.loop = true;
+        const fricBP = ctx.createBiquadFilter();
+        fricBP.type = 'bandpass';
+        fricBP.frequency.setValueAtTime(mallet.rubFreq, when);
+        fricBP.Q.setValueAtTime(mallet.rubQ, when);
+        const fricRes = ctx.createBiquadFilter();
+        fricRes.type = 'peaking';
+        fricRes.frequency.setValueAtTime(Math.min(ctx.sampleRate * 0.4, bowlCfg.freq * model.modes[1].ratio), when);
+        fricRes.Q.setValueAtTime(3.2, when);
+        fricRes.gain.setValueAtTime(5.5, when);
+        const fricGain = ctx.createGain();
+        const peakFric = mallet.rubGain * velocity * bowlVol;
+        fricGain.gain.setValueAtTime(0.00001, when);
+        fricGain.gain.linearRampToValueAtTime(peakFric, when + Math.min(0.45, fadeIn * 0.35));
+        fricGain.gain.setValueAtTime(peakFric, when + dur);
+        fricGain.gain.linearRampToValueAtTime(0.00001, when + dur + 0.05);
+        fricSrc.connect(fricBP);
+        fricBP.connect(fricRes);
+        fricRes.connect(fricGain);
+        fricGain.connect(panNode);
+        fricSrc.start(when, Math.random() * 4.0);
+        fricSrc.stop(when + dur + 0.08);
+
+        const oscList = [panLfo, breathLfo];
+        let longestOsc = panLfo;
         model.modes.forEach((m, idx) => {
           if (m.singWeight <= 0.005) return;
-          const fCenter = bowlCfg.freq * m.ratio;
+          const fCenter = bowlCfg.freq * m.ratio * (1 + (forge.ratioSkew[idx] || 0));
           if (fCenter >= ctx.sampleRate * 0.45) return;
 
-          const woodHarmonicBoost = (opts.mallet === 'wood' && idx === 1) ? 1.45 : 1.0;
+          const woodHarmonicBoost = (opts.mallet === 'wood' && idx === 1) ? 1.48 : 1.0;
           const weight = m.singWeight * mallet.modeTilt[idx] * woodHarmonicBoost;
+          const modeDecayRatio = m.decay / model.modes[0].decay;
+          const modeTail = Math.max(0.9, releaseTail * modeDecayRatio);
+          const split = m.splitHz * forge.splitSkew;
+          const phaseBase = Math.random();
 
-          [fCenter - m.splitHz * 0.5, fCenter + m.splitHz * 0.5].forEach((freq, pIdx) => {
+          [fCenter - split * 0.5, fCenter + split * 0.5].forEach((freq, pIdx) => {
             const osc = ctx.createOscillator();
             osc.type = 'sine';
+            const phaseDelay = ((phaseBase + pIdx * 0.22) % 1) / Math.max(55, freq);
             osc.frequency.setValueAtTime(freq, when);
             const g = ctx.createGain();
-            g.gain.setValueAtTime(weight * (pIdx === 0 ? 0.52 : 0.48), when);
+            const baseW = weight * (pIdx === 0 ? 0.52 : 0.48);
+            g.gain.setValueAtTime(baseW, when);
+            if (idx >= 1) {
+              g.gain.setValueAtTime(baseW, when + dur);
+              g.gain.exponentialRampToValueAtTime(Math.max(0.0001, baseW * 0.06), when + dur + modeTail);
+            }
             osc.connect(g);
             g.connect(voiceGain);
-            osc.start(when);
+            osc.start(when + phaseDelay);
             osc.stop(stopAt);
             oscList.push(osc);
+            longestOsc = osc;
           });
         });
 
-        return { voiceGain, endTime: stopAt, oscList };
+        if (longestOsc) {
+          longestOsc.onended = () => {
+            try { voiceGain.disconnect(); breathGain.disconnect(); panNode.disconnect(); wetSend.disconnect(); } catch (e) {}
+          };
+        }
+
+        return {
+          voiceGain,
+          fricGain,
+          endTime: stopAt,
+          singEndAt: when + dur,
+          naturalTau: Math.max(0.9, effDecay / 9.4),
+          oscList
+        };
       }
 
       /* =========================================================================
@@ -2819,7 +3145,15 @@
           { mallet: mallet || state.globalMallet, velocity: velocity ?? 0.72 },
           now, durationSec
         );
-        liveVoices.push({ bowlIndex, voiceGain: scheduled.voiceGain, endTime: scheduled.endTime });
+        liveVoices.push({
+          bowlIndex,
+          voiceGain: scheduled.voiceGain,
+          fricGain: scheduled.fricGain,
+          endTime: scheduled.endTime,
+          isSing: true,
+          singEndAt: scheduled.singEndAt,
+          naturalTau: scheduled.naturalTau
+        });
         const vis = bowlVisuals[bowlIndex];
         if (vis) vis.seqSingUntil = performance.now() + durationSec * 1000;
       }
@@ -2830,6 +3164,9 @@
             autoSing: false,
             pointerRubbing: false,
             rubEnergy: 0,
+            contactLevel: 0,
+            angularSpeed: 0,
+            upperRelease: 1,
             wandAngle: -Math.PI / 2,
             bank: null,
             recStartSec: null
@@ -2843,12 +3180,16 @@
         const sess = getOrCreateRimSession(bowlIndex);
         const bowlCfg = state.bowls[bowlIndex];
         if (!bowlCfg) return;
-        const sig = `${bowlCfg.type}_${bowlCfg.freq}_${bowlCfg.pan}`;
+        const bowlVol = getBowlVolume(bowlCfg);
+        const sig = `${bowlCfg.type}_${bowlCfg.freq}_${bowlCfg.pan}_${bowlVol}`;
         if (sess.bank && sess.bank.sig === sig) return;
         destroyInteractiveSingBank(bowlIndex);
 
         const model = BOWL_MODELS[bowlCfg.type] || BOWL_MODELS.thadobati;
+        const forge = getBowlForgeTraits(bowlCfg);
+        const mallet = MALLET_MODELS[state.globalMallet] || MALLET_MODELS.leather;
         const now = audioCtx.currentTime;
+
         const master = audioCtx.createGain();
         master.gain.setValueAtTime(0.00008, now);
 
@@ -2863,22 +3204,43 @@
         pan.connect(wet);
         wet.connect(reverbConvolver);
 
+        const fricSrc = audioCtx.createBufferSource();
+        fricSrc.buffer = getSharedMonoPinkBuffer(audioCtx);
+        fricSrc.loop = true;
+        const fricBP = audioCtx.createBiquadFilter();
+        fricBP.type = 'bandpass';
+        fricBP.frequency.setValueAtTime(mallet.rubFreq, now);
+        fricBP.Q.setValueAtTime(mallet.rubQ, now);
+        const fricRes = audioCtx.createBiquadFilter();
+        fricRes.type = 'peaking';
+        fricRes.frequency.setValueAtTime(Math.min(audioCtx.sampleRate * 0.4, bowlCfg.freq * model.modes[1].ratio), now);
+        fricRes.Q.setValueAtTime(3.2, now);
+        fricRes.gain.setValueAtTime(5.5, now);
+        const fricGain = audioCtx.createGain();
+        fricGain.gain.setValueAtTime(0.00001, now);
+        fricSrc.connect(fricBP);
+        fricBP.connect(fricRes);
+        fricRes.connect(fricGain);
+        fricGain.connect(pan);
+        fricSrc.start(now, Math.random() * 4.0);
+
         const modeNodes = [];
         model.modes.forEach((m, idx) => {
           if (m.singWeight <= 0.005) return;
-          const fCenter = bowlCfg.freq * m.ratio;
+          const fCenter = bowlCfg.freq * m.ratio * (1 + (forge.ratioSkew[idx] || 0));
           if (fCenter >= audioCtx.sampleRate * 0.45) return;
 
           const mg = audioCtx.createGain();
           mg.gain.setValueAtTime(m.singWeight, now);
           mg.connect(master);
 
+          const split = m.splitHz * forge.splitSkew;
           const oscA = audioCtx.createOscillator();
           const oscB = audioCtx.createOscillator();
           oscA.type = 'sine';
           oscB.type = 'sine';
-          oscA.frequency.setValueAtTime(fCenter - m.splitHz * 0.5, now);
-          oscB.frequency.setValueAtTime(fCenter + m.splitHz * 0.5, now);
+          oscA.frequency.setValueAtTime(fCenter - split * 0.5, now);
+          oscB.frequency.setValueAtTime(fCenter + split * 0.5, now);
 
           const gA = audioCtx.createGain();
           const gB = audioCtx.createGain();
@@ -2889,10 +3251,17 @@
           oscA.start(now);
           oscB.start(now);
 
-          modeNodes.push({ idx, weight: m.singWeight, mg, oscA, oscB });
+          modeNodes.push({
+            idx,
+            weight: m.singWeight,
+            decayRatio: m.decay / model.modes[0].decay,
+            mg,
+            oscA,
+            oscB
+          });
         });
 
-        sess.bank = { sig, master, pan, modeNodes };
+        sess.bank = { sig, master, pan, wet, fricSrc, fricBP, fricGain, modeNodes, bowlVol };
       }
 
       function destroyInteractiveSingBank(bowlIndex) {
@@ -2902,13 +3271,16 @@
         sess.bank = null;
         const now = audioCtx.currentTime;
         bank.master.gain.cancelScheduledValues(now);
-        bank.master.gain.setTargetAtTime(0.00008, now, 0.14);
+        bank.master.gain.setTargetAtTime(0.00008, now, 0.11);
+        bank.fricGain.gain.cancelScheduledValues(now);
+        bank.fricGain.gain.setTargetAtTime(0.00001, now, 0.025);
         setTimeout(() => {
+          try { bank.fricSrc.stop(); } catch (e) {}
           bank.modeNodes.forEach(n => {
             try { n.oscA.stop(); n.oscB.stop(); } catch (e) {}
           });
-          try { bank.master.disconnect(); } catch (e) {}
-        }, 650);
+          try { bank.master.disconnect(); bank.fricGain.disconnect(); bank.pan.disconnect(); bank.wet.disconnect(); } catch (e) {}
+        }, 550);
       }
 
       function toggleBowlAutoSing(bowlIndex) {
@@ -3233,6 +3605,9 @@
           const sess = rimSessions.get(idx);
           const isSingActive = !!(sess && sess.autoSing);
 
+          const volPct = Math.round(getBowlVolume(bowl) * 100);
+          const volTag = volPct !== 100 ? ` · ${volPct}%` : '';
+
           const card = document.createElement('div');
           card.className = 'bowl-card' + (isSingActive ? ' singing-active' : '');
           card.id = `bowlCard_${idx}`;
@@ -3242,7 +3617,7 @@
               <span class="bowl-title" title="${escapeHtml(dispName)}">${escapeHtml(dispName)}</span>
               ${keyLabel ? `<span class="key-badge" title="${escapeHtml(t('keyTip', { k: keyLabel }))}">${escapeHtml(t('keyBadge', { k: keyLabel }))}</span>` : ''}
             </div>
-            <div class="bowl-meta">${bowl.freq.toFixed(2)} Hz · ${escapeHtml(noteHint)}</div>
+            <div class="bowl-meta">${bowl.freq.toFixed(2)} Hz · ${escapeHtml(noteHint)}${volTag}</div>
             <div class="bowl-type-tag">${escapeHtml(shortTag)}</div>
             <div class="bowl-canvas-wrap">
               <canvas class="bowl-canvas" id="bowlCanvas_${idx}" width="${canvasPx}" height="${canvasPx}" data-size="${canvasPx}"></canvas>
@@ -3283,6 +3658,7 @@
         let downPos = null;
         let movedDist = 0;
         let lastAngle = null;
+        let lastMoveTs = 0;
 
         const relPos = (e) => {
           const rect = canvas.getBoundingClientRect();
@@ -3299,10 +3675,12 @@
           downPos = p;
           movedDist = 0;
           lastAngle = p.angle;
+          lastMoveTs = performance.now();
           const sess = getOrCreateRimSession(idx);
           sess.wandAngle = p.angle;
-          if (p.r >= 0.44 && p.r <= 1.06) {
+          if (p.r >= 0.42 && p.r <= 1.08) {
             sess.pointerRubbing = true;
+            sess.angularSpeed = 0;
             ensureInteractiveSingBank(idx);
             if (state.seqRecording && sess.recStartSec === null) {
               sess.recStartSec = state.seqTime;
@@ -3313,6 +3691,9 @@
         canvas.addEventListener('pointermove', (e) => {
           if (!downPos) return;
           const p = relPos(e);
+          const nowTs = performance.now();
+          const dtMove = Math.max(0.006, (nowTs - lastMoveTs) / 1000);
+          lastMoveTs = nowTs;
           movedDist += Math.hypot(p.x - downPos.x, p.y - downPos.y);
           downPos = p;
 
@@ -3323,9 +3704,20 @@
             while (dA < -Math.PI) dA += Math.PI * 2;
             sess.wandAngle = p.angle;
             lastAngle = p.angle;
-            const speed = Math.min(0.26, Math.abs(dA));
-            if (speed > 0.007) {
-              sess.rubEnergy = Math.min(1.0, sess.rubEnergy + speed * 0.58);
+            const deltaRad = Math.min(0.32, Math.abs(dA));
+            if (deltaRad > 0.004) {
+              const omega = Math.min(14, deltaRad / dtMove);
+              const bowlCfg = state.bowls[idx];
+              const model = BOWL_MODELS[bowlCfg && bowlCfg.type] || BOWL_MODELS.thadobati;
+              const singResp = model.singResponse || 1.0;
+              const forceFactor = 0.58 + 0.56 * state.globalVelocity;
+              const sweetEff = omega < 6.5 ? 1.0 : Math.max(0.55, 1.0 - (omega - 6.5) * 0.045);
+              const maxEnergy = Math.min(1.0, 0.42 + 0.62 * state.globalVelocity);
+
+              sess.angularSpeed = sess.angularSpeed * 0.45 + omega * 0.55;
+              sess.contactLevel = Math.min(1.0, (0.32 + Math.min(0.68, sess.angularSpeed / 4.2)) * forceFactor);
+              sess.rubEnergy = Math.min(maxEnergy, sess.rubEnergy + deltaRad * 0.44 * singResp * forceFactor * sweetEff);
+              sess.upperRelease = 1.0;
               if (bowlVisuals[idx]) bowlVisuals[idx].wandAngle = p.angle;
             }
           }
@@ -3361,6 +3753,7 @@
           downPos = null;
           lastAngle = null;
           sess.pointerRubbing = false;
+          sess.angularSpeed = 0;
         };
 
         canvas.addEventListener('pointerup', finishPointer);
@@ -3606,14 +3999,40 @@
         syncTimelineAutoFollow(true);
       }
 
-      function stopSequencer() {
+      function stopSequencer(dampActive = false) {
         state.seqPlaying = false;
         state.seqRecording = false;
         state.seqTime = 0;
         state.fadingOutMeditation = false;
         manualScrollPauseUntil = 0;
         firedSeqEvents.clear();
-        dampAllBowls(true);
+        if (dampActive) {
+          dampAllBowls(true);
+        } else {
+          state.bowls.forEach((_, idx) => {
+            const sess = rimSessions.get(idx);
+            if (sess && sess.autoSing) {
+              sess.autoSing = false;
+              sess.recStartSec = null;
+              updateBowlCardSingUI(idx);
+            }
+            const vis = bowlVisuals[idx];
+            if (vis) vis.seqSingUntil = 0;
+          });
+          if (audioCtx) {
+            const now = audioCtx.currentTime;
+            liveVoices.forEach(v => {
+              if (v.isSing && now < v.singEndAt) {
+                v.voiceGain.gain.cancelScheduledValues(now);
+                v.voiceGain.gain.setTargetAtTime(0.00008, now, v.naturalTau || 1.6);
+                if (v.fricGain) {
+                  v.fricGain.gain.cancelScheduledValues(now);
+                  v.fricGain.gain.setTargetAtTime(0.00001, now, 0.025);
+                }
+              }
+            });
+          }
+        }
         if (masterGain && audioCtx) {
           masterGain.gain.cancelScheduledValues(audioCtx.currentTime);
           masterGain.gain.setValueAtTime(0.76, audioCtx.currentTime);
@@ -4523,6 +4942,7 @@
             type: BOWL_MODELS[b.type] ? b.type : 'thadobati',
             noteSpec,
             freq: +Math.max(55, Math.min(1200, freqNum || 256)).toFixed(2),
+            volume: Number.isFinite(Number(b.volume)) ? +Math.min(1.4, Math.max(0.2, Number(b.volume))).toFixed(2) : 1.0,
             pan: +Math.max(-1, Math.min(1, Number(b.pan) || 0)).toFixed(2),
             tint: String(b.tint || '#c89648')
           };
@@ -4654,6 +5074,7 @@
             type: b.type,
             noteSpec: b.noteSpec || '',
             freq: b.freq,
+            volume: getBowlVolume(b),
             pan: b.pan,
             tint: b.tint
           })),
@@ -4705,7 +5126,7 @@ ${bowlSection}
   "reverbMix": 0.38,
   "ambience": { "rain": 0.0, "stream": 0.0, "wind": 0.0 },
   "bowls": [
-    { "label": "海底輪 · C3", "type": "jambati", "noteSpec": "C3", "freq": 128.43, "pan": -0.45, "tint": "#c95b5b" }
+    { "label": "海底輪 · C3", "type": "jambati", "noteSpec": "C3", "freq": 128.43, "volume": 1.0, "pan": -0.45, "tint": "#c95b5b" }
   ],
   "events": [
     { "time": 0.8, "bowlIndex": 0, "type": "strike", "mallet": "felt", "velocity": 0.82, "rim": 0.58, "note": "開場定靜・緩慢深吸氣" },
@@ -4758,7 +5179,7 @@ ${bowlSectionEn}
   "reverbMix": 0.38,
   "ambience": { "rain": 0.0, "stream": 0.0, "wind": 0.0 },
   "bowls": [
-    { "label": "Root · C3", "type": "jambati", "noteSpec": "C3", "freq": 128.43, "pan": -0.45, "tint": "#c95b5b" }
+    { "label": "Root · C3", "type": "jambati", "noteSpec": "C3", "freq": 128.43, "volume": 1.0, "pan": -0.45, "tint": "#c95b5b" }
   ],
   "events": [
     { "time": 0.8, "bowlIndex": 0, "type": "strike", "mallet": "felt", "velocity": 0.82, "rim": 0.58, "note": "Opening grounding strike · Slow inhale" },
@@ -4803,6 +5224,9 @@ ${bowlSectionEn}
         document.getElementById('editBowlType').value = b.type;
         document.getElementById('editBowlNoteSelect').value = b.noteSpec || '';
         document.getElementById('editBowlFreq').value = b.freq;
+        const volPct = Math.round(getBowlVolume(b) * 100);
+        document.getElementById('editBowlVolume').value = String(volPct);
+        document.getElementById('editBowlVolumeVal').textContent = `${volPct}%`;
         document.getElementById('editBowlPan').value = Math.round((b.pan || 0) * 100);
         updatePanReadout(b.pan || 0);
         document.getElementById('editBowlTint').value = b.tint || '#c89648';
@@ -4826,6 +5250,10 @@ ${bowlSectionEn}
         }
       });
 
+      document.getElementById('editBowlVolume').addEventListener('input', (e) => {
+        document.getElementById('editBowlVolumeVal').textContent = `${parseInt(e.target.value, 10)}%`;
+      });
+
       document.getElementById('editBowlPan').addEventListener('input', (e) => {
         updatePanReadout(parseInt(e.target.value, 10) / 100);
       });
@@ -4835,6 +5263,7 @@ ${bowlSectionEn}
         const tempBowl = {
           type: document.getElementById('editBowlType').value,
           freq: Math.max(55, Math.min(1200, parseFloat(document.getElementById('editBowlFreq').value) || 256)),
+          volume: Math.max(0.2, Math.min(1.4, (parseInt(document.getElementById('editBowlVolume').value, 10) || 100) / 100)),
           pan: parseInt(document.getElementById('editBowlPan').value, 10) / 100
         };
         scheduleModalStrike(audioCtx, dryBus, reverbConvolver, tempBowl, {
@@ -4858,6 +5287,7 @@ ${bowlSectionEn}
         b.type = document.getElementById('editBowlType').value;
         b.noteSpec = document.getElementById('editBowlNoteSelect').value;
         b.freq = +Math.max(55, Math.min(1200, parseFloat(document.getElementById('editBowlFreq').value) || 256)).toFixed(2);
+        b.volume = +Math.max(0.2, Math.min(1.4, (parseInt(document.getElementById('editBowlVolume').value, 10) || 100) / 100)).toFixed(2);
         b.pan = +(parseInt(document.getElementById('editBowlPan').value, 10) / 100).toFixed(2);
         b.tint = document.getElementById('editBowlTint').value;
         document.getElementById('bowlEditModal').classList.remove('open');
@@ -5370,28 +5800,79 @@ ${bowlSectionEn}
           const sess = rimSessions.get(idx);
           const vis = bowlVisuals[idx];
           if (sess) {
+            const effDecay = getEffectiveDecay(bowl);
+            const model = BOWL_MODELS[bowl.type] || BOWL_MODELS.thadobati;
+            const singResp = model.singResponse || 1.0;
+
             if (sess.autoSing) {
+              const forceCap = Math.min(1.0, 0.42 + 0.62 * state.globalVelocity);
+              const targetContact = 0.42 + 0.48 * state.globalVelocity;
               sess.wandAngle += dt * 2.25;
-              sess.rubEnergy = Math.min(1.0, sess.rubEnergy + dt * 0.42);
-            } else if (!sess.pointerRubbing) {
-              sess.rubEnergy = Math.max(0, sess.rubEnergy - dt * 0.28);
+              sess.angularSpeed = 2.25;
+              sess.contactLevel += (targetContact - sess.contactLevel) * Math.min(1, dt * 4.5);
+              sess.rubEnergy = Math.min(
+                forceCap,
+                sess.rubEnergy + dt * 0.36 * singResp * (0.65 + 0.45 * state.globalVelocity)
+              );
+              sess.upperRelease = 1.0;
+            } else if (sess.pointerRubbing) {
+              sess.angularSpeed *= Math.exp(-dt / 0.11);
+              sess.contactLevel *= Math.exp(-dt / 0.09);
+              const tauHeld = sess.angularSpeed < 0.35
+                ? Math.max(2.2, effDecay / 16.0)
+                : Math.max(4.5, effDecay / 8.5);
+              sess.rubEnergy *= Math.exp(-dt / tauHeld);
             } else {
-              sess.rubEnergy = Math.max(0, sess.rubEnergy - dt * 0.10);
+              sess.angularSpeed = 0;
+              sess.contactLevel *= Math.exp(-dt / 0.032);
+              const tauFree = Math.max(1.2, effDecay / 8.8);
+              sess.rubEnergy *= Math.exp(-dt / tauFree);
+              sess.upperRelease *= Math.exp(-dt / (tauFree * 0.58));
+              if (sess.bank && sess.rubEnergy < 0.00025 && sess.contactLevel < 0.002) {
+                sess.rubEnergy = 0;
+                sess.contactLevel = 0;
+                destroyInteractiveSingBank(idx);
+              }
             }
 
             if (sess.bank && audioCtx) {
               const t = audioCtx.currentTime;
               const mallet = MALLET_MODELS[state.globalMallet] || MALLET_MODELS.leather;
-              const targetMaster = sess.rubEnergy > 0.005 ? (0.25 * Math.pow(sess.rubEnergy, 1.15)) : 0.00008;
-              sess.bank.master.gain.setTargetAtTime(targetMaster, t, 0.08);
-              const panVal = Math.max(-1, Math.min(1, (bowl.pan || 0) + Math.cos(sess.wandAngle * 2) * 0.26));
+              const bowlVol = getBowlVolume(bowl);
+              const targetMaster = sess.rubEnergy > 0.00025
+                ? (0.255 * Math.pow(sess.rubEnergy, 1.05) * bowlVol)
+                : 0.00008;
+              sess.bank.master.gain.setTargetAtTime(targetMaster, t, 0.065);
+
+              const isActivelyRubbing = sess.autoSing || sess.pointerRubbing;
+              const panSwing = isActivelyRubbing ? 0.26 : 0.26 * Math.min(1, sess.rubEnergy * 1.4);
+              const panVal = Math.max(-1, Math.min(1, (bowl.pan || 0) + Math.cos(sess.wandAngle * 2) * panSwing));
               sess.bank.pan.pan.setTargetAtTime(panVal, t, 0.06);
 
+              const speedTone = 0.84 + Math.min(0.48, sess.angularSpeed * 0.085);
+              const stickSlipPulse = 0.78 + 0.22 * Math.sin(sess.wandAngle * 6);
+              sess.bank.fricBP.frequency.setTargetAtTime(
+                Math.min(audioCtx.sampleRate * 0.42, mallet.rubFreq * speedTone),
+                t,
+                0.045
+              );
+              sess.bank.fricBP.Q.setTargetAtTime(mallet.rubQ, t, 0.06);
+              const targetFric = sess.contactLevel > 0.01
+                ? (mallet.rubGain * sess.contactLevel * stickSlipPulse * bowlVol)
+                : 0.00001;
+              sess.bank.fricGain.gain.setTargetAtTime(targetFric, t, sess.contactLevel > 0.01 ? 0.04 : 0.028);
+
               sess.bank.modeNodes.forEach(n => {
-                const woodBoost = (state.globalMallet === 'wood' && n.idx === 1) ? 1.45 : 1.0;
-                const quad = 0.85 + 0.15 * Math.sin(sess.wandAngle * (n.idx + 2));
-                const g = Math.max(0.0001, n.weight * mallet.modeTilt[n.idx] * woodBoost * quad);
-                n.mg.gain.setTargetAtTime(g, t, 0.08);
+                const woodBoost = (state.globalMallet === 'wood' && n.idx === 1) ? 1.48 : 1.0;
+                const quad = 0.86 + 0.14 * Math.sin(sess.wandAngle * (n.idx + 2));
+                const speedHarm = n.idx === 0
+                  ? 1.0
+                  : (isActivelyRubbing ? (0.80 + Math.min(0.42, sess.angularSpeed * 0.10)) : 1.0);
+                const relFactor = n.idx === 0
+                  ? 1.0
+                  : Math.pow(Math.max(0.02, sess.upperRelease), 0.7 / Math.max(0.25, n.decayRatio || 0.5));
+                const g = Math.max(0.00008, n.weight * mallet.modeTilt[n.idx] * woodBoost * quad * speedHarm * relFactor);
+                n.mg.gain.setTargetAtTime(g, t, 0.075);
               });
             }
           }

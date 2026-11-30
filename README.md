@@ -23,12 +23,12 @@ A self-contained, single-file interactive **Singing Bowl Sanctuary & Visual Time
   - **Ultabati** (Inward-rim sub-bass bowl · 反口深邃低頻母缽)
   - **Frosted Quartz Crystal** (High-Q pure crystal singing bowl · 純白磨砂水晶缽)
   - **Rin / Dobachi** (Japanese temple bell · 日本寺院鈴磬)
-- Each model simulates **non-integer elastic shell overtone ratios `(2,0)`–`(6,0)`**, **paired mode-splitting natural acoustic beating**, **nonlinear strike pitch bloom**, and **3 mallet materials** (*Wool Felt*, *Leather*, *Hardwood*).
-- **Acoustic Space & Procedural Nature Ambience**: Built-in algorithmic stereo convolution reverb (*Quiet Tea Room*, *Wooden Zen Hall*, *Stone Cave Temple*) plus procedural *Mountain Rain*, *Valley Stream*, and *Pine Wind* soundscapes.
+- Each model simulates **non-integer elastic shell overtone ratios `(2,0)`–`(6,0)`**, **paired mode-splitting natural acoustic beating**, **velocity-nonlinear timbre & subtle hand-forged / per-strike organic micro-variation**, **pitch bloom**, and **3 mallet materials** (*Wool Felt*, *Leather*, *Hardwood*).
+- **Acoustic Space & De-looped Organic Ambience**: Built-in algorithmic stereo convolution reverb (*Quiet Tea Room*, *Wooden Zen Hall*, *Stone Cave Temple*) plus seamless, dual-bed breathing *Mountain Rain*, *Valley Stream*, and *Pine Wind* soundscapes.
 
 ### 2. Interactive Stage & Cymatics Visualization · 互動缽陣與駐波水紋
-- **Flexible 1–12 Bowl Ensembles**: Switch between *Solo Earth Om (136.1 Hz)*, *Harmony Triad (3)*, *Pentatonic Zen (5)*, *7 Chakras Bronze / Crystal (7)*, *Planetary Cosmos (9)*, and *12-Note Chromatic Master (12)*, with `A = 432 Hz` or `A = 440 Hz` reference tuning and per-bowl frequency/pan customization.
-- **Strike & Circular Rim Singing (敲缽與繞缽共鳴)**: Click/tap near the rim or center to strike, or press and drag in circles along a bowl's rim to build continuous singing resonance with real-time `(2,0)` & `(3,0)` standing-wave Cymatics visualization.
+- **Flexible 1–12 Bowl Ensembles**: Switch between *Solo Earth Om (136.1 Hz)*, *Harmony Triad (3)*, *Pentatonic Zen (5)*, *7 Chakras Bronze / Crystal (7)*, *Planetary Cosmos (9)*, and *12-Note Chromatic Master (12)*, with `A = 432 Hz` or `A = 440 Hz` reference tuning and per-bowl **frequency, volume (20%–140%), and stereo pan** customization.
+- **Strike & Two-State Rim Singing (敲缽與雙態繞缽物理共鳴)**: Click/tap near the rim or center to strike, or circle along a bowl's rim for tactile stick-slip wand friction and bowl-specific resonance buildup — lifting the wand silences friction immediately (`~40 ms`) while the excited bowl rings out naturally for 13–26 seconds alongside `(2,0)` & `(3,0)` Cymatics visualization.
 
 ### 3. Auto-Following Visual Timeline Score & Lossless WAV Export · 時間軸編譜與無損音檔匯出
 - **Visual Sustain-Tail Timeline**: Compose by clicking/dragging on the timeline or recording live stage play (`Record Score`). Playback features **smooth timeline auto-follow** with a pinned bowl-track header column, loop mode, tempo scaling, and a gentle fade-out meditation countdown timer.
