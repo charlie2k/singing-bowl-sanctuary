@@ -26,20 +26,23 @@ A self-contained, single-file interactive **Singing Bowl Sanctuary & Visual Time
 - Each model simulates **non-integer elastic shell overtone ratios `(2,0)`–`(6,0)`**, **paired mode-splitting natural acoustic beating**, **velocity-nonlinear timbre & subtle hand-forged / per-strike organic micro-variation**, **pitch bloom**, and **3 mallet materials** (*Wool Felt*, *Leather*, *Hardwood*).
 - **Acoustic Space & Physical Foley Nature Ambience**: Built-in algorithmic stereo convolution reverb (*Quiet Tea Room*, *Wooden Zen Hall*, *Stone Cave Temple*) plus procedural physical Foley stereo soundscapes — *Mountain Rain* (shower mist, wet-leaf patter & eaves drips), *Valley Stream* (5 stationary 3D stone-riffle zones with splash-excited sweeping water cavities), and *Pine Wind* (sample-rate-invariant Kolmogorov valley gusts & Aeolian pine-needle sigh).
 
-### 2. Interactive Stage & Cymatics Visualization · 互動缽陣與駐波水紋
-- **Flexible 1–12 Bowl Ensembles**: Switch between *Solo Earth Om (136.1 Hz)*, *Harmony Triad (3)*, *Pentatonic Zen (5)*, *7 Chakras Bronze / Crystal (7)*, *Planetary Cosmos (9)*, and *12-Note Chromatic Master (12)*, with `A = 432 Hz` or `A = 440 Hz` reference tuning and per-bowl **frequency, volume (20%–140%), and stereo pan** customization.
+### 2. Dual-Mode UX: Pure Listening Mode (Default) & Full Studio · 主畫面雙模式設計
+- **Pure Listening Mode (`純聆聽模式`, Default on Open)**: Designed for effortless mobile & bedside meditation — hides the interactive stage and authoring controls, presenting only **Score Library selection**, **playback & duration controls**, **standalone Meditation / Sleep Timer**, and a **view-only, non-striking Bowl Resonance Timeline** (touching/swiping scrolls smoothly without triggering accidental strikes; tapping the top time ruler seeks silently).
+- **Full Studio Mode (`完整模式`)**: One tap unlocks the **1–12 bowl interactive Cymatics stage**, mallet/force controls, **Natural Fade (`自然收韻`) vs. Palm Damp (`手掌止音`)** silence modes, objective **A4 Tuning Reference** (`432 / 440 / 444 Hz` presets + custom `415–466 Hz` input), per-bowl **frequency, volume (20%–140%), and stereo pan**, live WAV recording, AI composer, and timeline/script editing.
 - **Strike & Two-State Rim Singing (敲缽與雙態繞缽物理共鳴)**: Click/tap near the rim or center to strike, or circle along a bowl's rim for tactile stick-slip wand friction and bowl-specific resonance buildup — lifting the wand silences friction immediately (`~40 ms`) while the excited bowl rings out naturally for 13–26 seconds alongside `(2,0)` & `(3,0)` Cymatics visualization.
 
-### 3. Auto-Following Visual Timeline Score & Lossless WAV Export · 時間軸編譜與無損音檔匯出
-- **Visual Sustain-Tail Timeline**: Compose by clicking/dragging on the timeline or recording live stage play (`Record Score`). Playback features **smooth timeline auto-follow** with a pinned bowl-track header column, loop mode, tempo scaling, and a gentle fade-out meditation countdown timer.
+### 3. Auto-Following Timeline, Standalone Sleep Timer & Lossless WAV · 時間軸、助眠倒數與無損匯出
+- **Visual Sustain-Tail Timeline**: Compose by clicking/dragging on the timeline or recording live stage play (`Record Score`). Playback features **smooth timeline auto-follow** with a responsive pinned bowl-track column, cycle duration (`s`), loop mode, and pace scaling (`0.75x / 1.0x / 1.25x`).
+- **Standalone Meditation / Sleep Timer (`5–90 min`) & 3 Finish Modes**: Counts down independently for scores, manual rim drones, or nature-ambience-only sessions, concluding with *Fade All to Silence (`漸弱靜音`)*, *Closing Bell + Ring (`收攝一磬`)*, or *Stop Bowls & Keep Ambience (`僅停缽音留環境音`)*.
 - **Zero-Key AI Prompt Score Composer (`✦ AI Compose`)**: Describe any meditation mood, copy a tailored schema-aware prompt for ChatGPT / Gemini / Claude (with AI-selected or current stage bowls), and paste the JSON reply back to load and play immediately — no API key required.
 - **Dual Views & Portable Formats**: Toggle between the *Visual Sustain Timeline* and a *Sound Healer Script Table* (`.txt` export), save custom scores to `localStorage`, or back up/share `.bowlscore.json` files.
 - **Lossless Stereo `.wav` Recording**:
   - **Fast Offline Score Render**: Render an entire arranged score (including reverb tail and ambience) into a `44.1 kHz / 16-bit` stereo `.wav` file in seconds via `OfflineAudioContext`.
   - **Live Stage Recording**: Record spontaneous hand-played sessions directly to a lossless `.wav` file.
 
-### 4. Instant Bilingual UI & Zen Aesthetics · 英／中雙語與禪意主題
-- Instant **`EN | 中文`** language switching (default English) and compact icon-based **Obsidian Bronze (Dark) / Warm Sandstone (Light)** theme switching in the top-right header, plus **Zen Dim Mode** for undisturbed meditation.
+### 4. Mobile Wake Lock, Smart Bilingual UI & Zen Aesthetics · 行動防休眠、雙語與禪意主題
+- **Mobile Screen Wake Lock (`螢幕常亮 / Keep Awake`)**: Prevents phone and tablet screens from auto-sleeping and interrupting audio during meditation playback or countdown sessions.
+- **Smart Bilingual UI (`EN | 中文`) & Themes**: Auto-detects Traditional Chinese or English from browser locale with instant one-tap switching, paired with **Obsidian Bronze (Dark) / Warm Sandstone (Light)** themes and **Zen Dim Mode**.
 
 ---
 

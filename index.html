@@ -1,10 +1,10 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="en" data-app-mode="listen">
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Singing Bowl Sanctuary | Modal Synthesis &amp; Timeline Score Studio</title>
-  <meta name="description" content="Single-file singing bowl interactive sanctuary and auto-following visual timeline score studio with modal synthesis, physical Foley rain/stream/wind soundscapes, AI prompt score composer, bilingual EN/ZH UI, and lossless WAV export." />
+  <meta name="description" content="Single-file singing bowl player &amp; studio with main-screen Pure Listening Mode (default) and Full Studio Mode, modal synthesis, Foley rain/stream/wind soundscapes, AI prompt composer, bilingual ZH/EN UI, and lossless WAV export." />
   <!--
     Zero Third-Party Assets Notice / 版權聲明:
     100% original handwritten HTML5 / CSS3 / SVG / JavaScript (Web Audio API & Canvas 2D) standalone file.
@@ -190,8 +190,11 @@
 
     .control-group {
       display: inline-flex;
+      flex-wrap: wrap;
       align-items: center;
       gap: 6px;
+      max-width: 100%;
+      min-width: 0;
       background: var(--bg-elevated);
       border: 1px solid var(--border-subtle);
       border-radius: var(--radius-md);
@@ -303,6 +306,8 @@
 
     .seg-group {
       display: inline-flex;
+      flex-wrap: wrap;
+      max-width: 100%;
       background: var(--bg-input);
       border-radius: var(--radius-sm);
       padding: 2px;
@@ -340,7 +345,14 @@
       border: 1px solid var(--border-subtle);
       border-radius: var(--radius-sm);
       padding: 5px 8px;
+      max-width: 100%;
+      min-width: 0;
       outline: none;
+    }
+
+    .control-group select {
+      flex: 1 1 auto;
+      text-overflow: ellipsis;
     }
 
     select:focus, .input-box:focus {
@@ -527,6 +539,9 @@
     .bowl-canvas {
       cursor: pointer;
       touch-action: none;
+      -webkit-user-select: none;
+      user-select: none;
+      -webkit-touch-callout: none;
       border-radius: 50%;
       max-width: 100%;
     }
@@ -661,7 +676,10 @@
     #timelineCanvas {
       display: block;
       cursor: crosshair;
+      -webkit-user-select: none;
       user-select: none;
+      -webkit-touch-callout: none;
+      touch-action: pan-y;
     }
 
     .event-inspector {
@@ -753,6 +771,9 @@
       border-radius: var(--radius-lg);
       width: 100%;
       max-width: 480px;
+      max-height: 90vh;
+      max-height: 90dvh;
+      overflow-y: auto;
       padding: 18px 20px;
       box-shadow: var(--shadow-soft);
       display: flex;
@@ -921,12 +942,188 @@
       transform: translateY(0);
     }
 
+    .bowl-card {
+      -webkit-user-select: none;
+      user-select: none;
+      -webkit-touch-callout: none;
+    }
+
+    .app-mode-bar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      padding-top: 10px;
+      border-top: 1px solid var(--border-subtle);
+    }
+
+    .mode-switch-pill {
+      display: inline-flex;
+      background: var(--bg-input);
+      border-radius: 999px;
+      padding: 3px;
+      border: 1px solid var(--accent-gold);
+      box-shadow: inset 0 1px 3px rgba(0, 0, 0, 0.22);
+      max-width: 100%;
+    }
+
+    .mode-tab-btn {
+      border: none;
+      background: transparent;
+      color: var(--text-secondary);
+      padding: 6px 15px;
+      border-radius: 999px;
+      cursor: pointer;
+      font-size: 13px;
+      font-weight: 600;
+      letter-spacing: 0.02em;
+      white-space: nowrap;
+      transition: background 0.16s ease, color 0.16s ease;
+    }
+
+    .mode-tab-btn:hover {
+      color: var(--text-primary);
+    }
+
+    .mode-tab-btn.active {
+      background: var(--accent-gold);
+      color: hsl(30, 20%, 8%);
+      box-shadow: 0 1px 6px rgba(0, 0, 0, 0.28);
+    }
+
+    html[data-theme="light"] .mode-tab-btn.active {
+      color: #fffaf2;
+    }
+
+    html[data-app-mode="listen"] .studio-only {
+      display: none !important;
+    }
+
+    html[data-app-mode="studio"] .listen-only {
+      display: none !important;
+    }
+
+    html[data-app-mode="listen"] .timeline-view-wrap.hidden {
+      display: block !important;
+    }
+
+    html[data-app-mode="listen"] #timelineZoomGroup {
+      display: flex !important;
+    }
+
+    html[data-app-mode="listen"] .script-view-wrap {
+      display: none !important;
+    }
+
+    html[data-app-mode="listen"] #timelineCanvas {
+      cursor: default;
+      touch-action: pan-x pan-y;
+    }
+
+    .listen-score-desc {
+      font-size: 12.5px;
+      color: var(--text-secondary);
+      line-height: 1.45;
+      width: 100%;
+      padding-top: 2px;
+    }
+
+    .section-fold-bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      width: 100%;
+      padding-bottom: 8px;
+      border-bottom: 1px solid var(--border-subtle);
+    }
+
+    .stage-section.stage-tools-collapsed .stage-toolbar {
+      display: none !important;
+    }
+
+    .section-fold-title {
+      font-size: 12.5px;
+      font-weight: 600;
+      color: var(--text-secondary);
+      letter-spacing: 0.02em;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      flex-wrap: wrap;
+      min-width: 0;
+    }
+
+    .collapse-pill {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 4px;
+      padding: 5px 11px;
+      border-radius: 999px;
+      border: 1px solid var(--accent-gold);
+      background: var(--accent-gold-soft);
+      color: var(--accent-gold-bright);
+      font-size: 12px;
+      font-weight: 600;
+      cursor: pointer;
+      white-space: nowrap;
+      flex-shrink: 0;
+      user-select: none;
+      transition: background 0.16s ease, border-color 0.16s ease, transform 0.08s ease;
+    }
+
+    html[data-theme="light"] .collapse-pill {
+      color: var(--accent-gold);
+    }
+
+    .collapse-pill:hover {
+      background: var(--bg-hover);
+    }
+
+    .collapse-pill.is-folded {
+      border-color: var(--accent-jade);
+      background: var(--accent-jade-soft);
+      color: var(--text-primary);
+    }
+
     @media (max-width: 768px) {
       .app-shell {
         padding: 10px 10px 28px;
+        gap: 10px;
+      }
+      .top-header, .stage-section, .sequencer-section {
+        padding: 11px 12px 13px;
       }
       .bowls-grid {
         grid-template-columns: repeat(auto-fit, minmax(146px, 1fr));
+        gap: 10px;
+      }
+      #scoreLibrarySelect {
+        min-width: 140px !important;
+        max-width: 100%;
+      }
+      .key-badge {
+        display: none;
+      }
+      .mode-tab-btn {
+        padding: 6px 13px;
+        font-size: 12.5px;
+      }
+      .brand-subtitle {
+        font-size: 11px;
+        line-height: 1.36;
+      }
+    }
+
+    @media (max-width: 520px) {
+      .form-grid {
+        grid-template-columns: 1fr;
+        gap: 6px;
+      }
+      .modal-panel {
+        padding: 14px 15px;
       }
     }
   </style>
@@ -969,7 +1166,26 @@
         </div>
       </div>
 
-      <div class="header-studio-row">
+      <!-- Main Screen Top-Level Mode Switcher (Default: Pure Listening Mode) -->
+      <div class="app-mode-bar">
+        <div class="mode-switch-pill" id="appModeGroup" role="tablist" aria-label="Application Mode">
+          <button type="button" class="mode-tab-btn active" data-mode="listen" id="modeListenBtn" data-i18n="modeListen" data-i18n-title="tipModeListen" title="純聆聽模式：選譜、設定播放與倒數時間，並靜觀各缽共鳴時間軸">純聆聽模式</button>
+          <button type="button" class="mode-tab-btn" data-mode="studio" id="modeStudioBtn" data-i18n="modeStudio" data-i18n-title="tipModeStudio" title="完整模式：開啟互動敲缽舞台、AI 編譜、時間軸編輯與無損 WAV 匯出">完整模式</button>
+        </div>
+
+        <div class="header-controls">
+          <!-- Ambience & Reverb Toggle -->
+          <button type="button" class="btn" id="toggleMixerBtn" data-i18n="btnMixer">空間殘響 ＆ 環境音</button>
+
+          <!-- Screen Wake Lock (Mobile / Tablet Anti-Sleep) -->
+          <button type="button" class="btn" id="wakeLockBtn" data-i18n="btnWakeLock" data-i18n-title="tipWakeLock" title="冥想與播放期間防止手機或平板螢幕自動休眠中斷聲音">螢幕常亮</button>
+
+          <!-- Zen Dim Mode -->
+          <button type="button" class="btn" id="zenDimBtn" data-i18n="btnZenDim" data-i18n-title="tipZenDim" title="降低介面亮度，專注於缽音與水紋共鳴">微光專注</button>
+        </div>
+      </div>
+
+      <div class="header-studio-row studio-only">
         <div class="header-controls">
           <!-- Mallet Selector -->
           <div class="control-group" data-i18n-title="tipMallet" title="選擇敲擊與磨缽使用的槌頭材質">
@@ -987,15 +1203,9 @@
             <input type="range" id="globalVelocitySlider" min="20" max="100" value="82" style="width: 68px;" />
             <span class="mono-val" id="globalVelocityVal">82%</span>
           </div>
-
-          <!-- Ambience & Reverb Toggle -->
-          <button type="button" class="btn" id="toggleMixerBtn" data-i18n="btnMixer">空間殘響 ＆ 環境音</button>
         </div>
 
         <div class="header-controls">
-          <!-- Zen Dim Mode -->
-          <button type="button" class="btn" id="zenDimBtn" data-i18n="btnZenDim" data-i18n-title="tipZenDim" title="降低介面亮度，專注於缽音與水紋共鳴">微光專注</button>
-
           <!-- Live Stage WAV Recording -->
           <button type="button" class="btn btn-record" id="liveWavRecordBtn" data-i18n-title="tipLiveWav" title="將舞台現場演奏與播放即時錄製為無損 WAV 音檔">
             <span id="liveWavRecordLabel">現場錄音 WAV</span>
@@ -1050,8 +1260,17 @@
       </div>
     </section>
 
-    <!-- Main Interactive Singing Bowl Sanctuary -->
-    <main class="stage-section" id="stageSection">
+    <!-- Main Interactive Singing Bowl Sanctuary (Full Studio Mode Only) -->
+    <main class="stage-section studio-only" id="stageSection">
+      <div class="section-fold-bar stage-fold-bar">
+        <div class="section-fold-title">
+          <span data-i18n="hdrStageTitle">舞台頌缽</span>
+          <button type="button" class="btn" id="releaseAllBtn" data-i18n="btnReleaseAll" data-i18n-title="tipReleaseAll" title="停止持續磨缽摩擦，讓全場頌缽依物理餘韻自然消散">自然收韻</button>
+          <button type="button" class="btn" id="dampAllBtn" data-i18n="btnDampAll" data-i18n-title="tipDampAll" title="手掌輕觸全場頌缽立即柔和止音 (Esc)">手掌止音</button>
+        </div>
+        <button type="button" class="collapse-pill" id="toggleStageToolsBtn" data-i18n-title="tipToggleStageTools" title="折疊或展開舞台缽陣編制與調律設定">▴ 折疊設定</button>
+      </div>
+
       <div class="stage-toolbar">
         <div class="stage-toolbar-left">
           <div class="control-group">
@@ -1067,42 +1286,44 @@
             </select>
           </div>
 
-          <div class="control-group" data-i18n-title="tipTuningRef" title="調整音階型缽組的基準調律頻率">
-            <span class="control-label" data-i18n="lblTuningRef">基準律</span>
+          <div class="control-group" data-i18n-title="tipTuningRef" title="設定音階型缽組的 A4 調律基準頻率（可快選或輸入 415–466 Hz）">
+            <span class="control-label" data-i18n="lblTuningRef">調律基準</span>
             <div class="seg-group" id="tuningRefGroup">
-              <button type="button" class="seg-btn active" data-ref="432" id="ref432Btn" data-i18n="ref432">432 Hz 自然律</button>
-              <button type="button" class="seg-btn" data-ref="440" id="ref440Btn" data-i18n="ref440">440 Hz 標準律</button>
+              <button type="button" class="seg-btn active" data-ref="432" id="ref432Btn" data-i18n="ref432">432 Hz</button>
+              <button type="button" class="seg-btn" data-ref="440" id="ref440Btn" data-i18n="ref440">440 Hz</button>
+              <button type="button" class="seg-btn" data-ref="444" id="ref444Btn" data-i18n="ref444">444 Hz</button>
             </div>
+            <input type="number" class="input-box" id="customTuningRefInput" min="415" max="466" step="0.1" value="432" style="width: 68px;" data-i18n-title="tipCustomTuningHz" title="自訂 A4 調律基準頻率 (415–466 Hz)" aria-label="A4 Reference Hz" />
           </div>
 
           <button type="button" class="btn" id="addBowlBtn" data-i18n="btnAddBowl" data-i18n-title="tipAddBowl" title="在舞台新增一顆自訂頌缽（上限 12 顆）">+ 新增頌缽</button>
         </div>
 
         <div class="stage-toolbar-right">
-          <span class="hint-text" data-i18n="stageHint">點擊缽面敲擊（靠外緣泛音更亮）· 按住沿缽口畫圈磨缽 · 鍵盤 1–9 敲缽、Shift+數字 持續磨缽</span>
-          <button type="button" class="btn" id="dampAllBtn" data-i18n="btnDampAll" data-i18n-title="tipDampAll" title="手掌輕觸全場頌缽溫柔收音 (Esc)">全場止音 (Esc)</button>
+          <span class="hint-text" data-i18n="stageHint">點擊缽面敲擊（靠外緣泛音更亮）· 按住沿缽口畫圈磨缽</span>
         </div>
       </div>
 
       <div class="bowls-grid" id="bowlsGrid" data-count="7"></div>
     </main>
 
-    <!-- Singing Bowl Visual Timeline Score & Sequencer -->
+    <!-- Singing Bowl Score Player & Visual Timeline -->
     <section class="sequencer-section" id="sequencerSection">
       <div class="seq-header-row">
-        <div class="transport-left">
+        <div class="transport-left" style="flex: 1 1 auto;">
           <div class="control-group">
             <span class="control-label" data-i18n="lblScoreLib">頌缽譜庫</span>
             <select id="scoreLibrarySelect" style="min-width: 220px;"></select>
           </div>
-          <button type="button" class="btn" id="newScoreBtn" data-i18n="btnNewScore">New Blank</button>
-          <button type="button" class="btn" id="aiPromptScoreBtn" data-i18n="btnAiCompose" data-i18n-title="tipAiCompose" title="Generate a tailored prompt for ChatGPT / Gemini / Claude and paste back the JSON score">✦ AI Compose</button>
-          <button type="button" class="btn btn-primary" id="saveScoreBtn" data-i18n="btnSaveScore">Save Score</button>
-          <button type="button" class="btn" id="renameScoreBtn" data-i18n="btnRenameScore">命名 / 備註</button>
-          <button type="button" class="btn" id="deleteScoreBtn" data-i18n="btnDeleteScore">刪除</button>
+          <button type="button" class="btn studio-only" id="newScoreBtn" data-i18n="btnNewScore">New Blank</button>
+          <button type="button" class="btn studio-only" id="aiPromptScoreBtn" data-i18n="btnAiCompose" data-i18n-title="tipAiCompose" title="Generate a tailored prompt for ChatGPT / Gemini / Claude and paste back the JSON score">✦ AI Compose</button>
+          <button type="button" class="btn btn-primary studio-only" id="saveScoreBtn" data-i18n="btnSaveScore">Save Score</button>
+          <button type="button" class="btn studio-only" id="renameScoreBtn" data-i18n="btnRenameScore">命名 / 備註</button>
+          <button type="button" class="btn studio-only" id="deleteScoreBtn" data-i18n="btnDeleteScore">刪除</button>
+          <div class="listen-score-desc listen-only" id="listenScoreDesc"></div>
         </div>
 
-        <div class="transport-right">
+        <div class="transport-right studio-only">
           <button type="button" class="btn btn-jade" id="exportScoreWavBtn" data-i18n="btnRenderWav" data-i18n-title="tipRenderWav" title="使用離線高速算繪將整首頌缽譜直接輸出為無損 16-bit 立體聲 WAV 音檔">
             算繪此譜為 WAV 音檔
           </button>
@@ -1115,9 +1336,9 @@
       <!-- Sequencer Transport & Meditation Timer Bar -->
       <div class="seq-transport-row">
         <div class="transport-left">
-          <button type="button" class="btn btn-primary" id="seqPlayBtn">▶ 播放樂譜 (Space)</button>
+          <button type="button" class="btn btn-primary" id="seqPlayBtn" data-i18n-title="tipPlay" title="播放或暫停目前樂譜 (快捷鍵 Space)">▶ 播放樂譜</button>
           <button type="button" class="btn" id="seqStopBtn" data-i18n="btnStop">■ 停止回頭</button>
-          <button type="button" class="btn btn-record" id="seqRecordBtn" data-i18n-title="tipSeqRec" title="按下後直接在上方舞台敲缽或繞缽，自動轉錄為時間軸事件">
+          <button type="button" class="btn btn-record studio-only" id="seqRecordBtn" data-i18n-title="tipSeqRec" title="按下後直接在上方舞台敲缽或繞缽，自動轉錄為時間軸事件">
             ● 即時錄譜
           </button>
 
@@ -1132,7 +1353,7 @@
           </label>
 
           <div class="control-group">
-            <span class="control-label" data-i18n="lblCycleSec">單輪秒數</span>
+            <span class="control-label" data-i18n="lblCycleSec">單輪時長(秒)</span>
             <input type="number" class="input-box" id="scoreDurationInput" min="10" max="600" step="5" value="60" style="width: 64px;" />
           </div>
 
@@ -1145,16 +1366,27 @@
             </select>
           </div>
 
-          <div class="control-group" data-i18n-title="tipMedTimer" title="設定總冥想時間，時間到達時自動將缽音與背景音溫柔漸弱收尾">
+          <div class="control-group" data-i18n-title="tipMedTimer" title="設定總冥想或睡前聆聽時間（不需播放樂譜，單純磨缽或聽雨聲溪流亦會自動倒數收尾）">
             <span class="control-label" data-i18n="lblMedTimer">冥想倒數</span>
             <select id="meditationTimerSelect">
-              <option value="0" selected data-i18n="timerOff">不限（依單輪或循環）</option>
+              <option value="0" selected data-i18n="timerOff">關閉</option>
               <option value="300" data-i18n="timer5m">5 分鐘</option>
               <option value="600" data-i18n="timer10m">10 分鐘</option>
               <option value="900" data-i18n="timer15m">15 分鐘</option>
               <option value="1200" data-i18n="timer20m">20 分鐘</option>
               <option value="1800" data-i18n="timer30m">30 分鐘</option>
+              <option value="2700" data-i18n="timer45m">45 分鐘</option>
               <option value="3600" data-i18n="timer60m">60 分鐘</option>
+              <option value="5400" data-i18n="timer90m">90 分鐘</option>
+            </select>
+          </div>
+
+          <div class="control-group" data-i18n-title="tipMedFinish" title="選擇冥想或助眠倒數結束時的收尾方式">
+            <span class="control-label" data-i18n="lblMedFinish">收尾</span>
+            <select id="meditationFinishSelect">
+              <option value="fade_all" selected data-i18n="finishFadeAll">漸弱靜音（含環境音）</option>
+              <option value="bell_chime" data-i18n="finishBellChime">收攝一磬（自然餘韻）</option>
+              <option value="keep_ambience" data-i18n="finishKeepAmb">僅停缽音（留環境音）</option>
             </select>
           </div>
         </div>
@@ -1163,12 +1395,14 @@
       <!-- View Switcher & Timeline Editing Tools -->
       <div class="timeline-toolbar">
         <div class="transport-left">
-          <div class="seg-group" id="scoreViewTabs">
+          <span class="section-fold-title listen-only" data-i18n="lblListenTimeline">各缽共鳴時間軸（唯讀預覽 · 點擊頂部時間尺可跳轉）</span>
+
+          <div class="seg-group studio-only" id="scoreViewTabs">
             <button type="button" class="seg-btn active" data-view="timeline" id="tabTimelineBtn" data-i18n="tabTimeline">視覺化餘韻時間軸</button>
             <button type="button" class="seg-btn" data-view="script" id="tabScriptBtn" data-i18n="tabScript">音療師文字流程譜</button>
           </div>
 
-          <div class="control-group" id="timelineEditTools">
+          <div class="control-group studio-only" id="timelineEditTools">
             <span class="control-label" data-i18n="lblClickTool">點擊時間軸動作：</span>
             <div class="seg-group" id="editToolGroup">
               <button type="button" class="seg-btn active" data-tool="strike" data-i18n="toolStrike">＋ ● 敲缽</button>
@@ -1186,7 +1420,7 @@
           </label>
           <span class="control-label" data-i18n="lblZoom">時間軸縮放</span>
           <input type="range" id="timelineZoomSlider" min="10" max="56" value="24" style="width: 90px;" />
-          <button type="button" class="btn" id="clearEventsBtn" data-i18n="btnClearEvents">清空事件</button>
+          <button type="button" class="btn studio-only" id="clearEventsBtn" data-i18n="btnClearEvents">清空事件</button>
         </div>
       </div>
 
@@ -1196,7 +1430,7 @@
           <canvas id="timelineCanvas" width="1100" height="260"></canvas>
         </div>
 
-        <div class="event-inspector" id="eventInspector">
+        <div class="event-inspector studio-only" id="eventInspector">
           <span class="hint-text" id="inspectorEmptyHint" data-i18n="inspectorHint">
             提示：在時間軸空白處點擊可新增「● 敲缽（含漸淡餘韻尾巴）」或「∿ 磨缽持續段」；點擊既有事件可試聽、左右拖曳改秒數，或在此微調參數。
           </span>
@@ -1234,7 +1468,7 @@
       </div>
 
       <!-- View 2: Sound Healer Readable Script Table -->
-      <div class="script-view-wrap" id="scriptViewWrap">
+      <div class="script-view-wrap studio-only" id="scriptViewWrap">
         <div class="timeline-toolbar">
           <div id="scoreDescriptionBanner" class="hint-text"></div>
           <div class="transport-right">
@@ -1434,6 +1668,10 @@
           docTitle: '靜心頌缽工作坊｜物理建模演奏與時間軸編譜系統',
           appTitle: '靜心頌缽工作坊',
           appSubtitle: '模態物理聲學合成 · 互動繞缽 · 時間軸頌缽譜與無損 WAV 錄製',
+          modeListen: '純聆聽模式',
+          modeStudio: '完整模式',
+          tipModeListen: '純聆聽模式：選譜、設定播放與冥想時間，並靜觀各缽共鳴時間軸（不敲擊）',
+          tipModeStudio: '完整模式：開啟互動敲缽舞台、AI 編譜、時間軸編輯與無損 WAV 匯出',
           lblMallet: '槌頭',
           malletFelt: '羊毛氈',
           malletLeather: '皮革棒',
@@ -1445,6 +1683,8 @@
           liveWavIdle: '現場錄音 WAV',
           liveWavRec: '錄音中 {mm}:{ss} (點擊下載)',
           tipLiveWav: '將舞台現場演奏與播放即時錄製為無損 WAV 音檔',
+          btnWakeLock: '螢幕常亮',
+          tipWakeLock: '冥想與播放期間防止手機或平板螢幕自動休眠中斷聲音',
           btnZenDim: '微光專注',
           tipZenDim: '降低介面亮度，專注於缽音與水紋共鳴',
           themeToLight: '切換為淺色主題',
@@ -1463,6 +1703,10 @@
           lblWind: '松間微風（物理擬音）',
           hintWind: '物理擬音：山谷陣風推移與松針沙沙松濤',
 
+          hdrStageTitle: '舞台頌缽',
+          btnFoldStage: '▴ 折疊設定',
+          btnExpandStage: '▾ 展開設定',
+          tipToggleStageTools: '折疊或展開舞台缽陣編制與調律基準設定',
           lblEnsemble: '舞台缽陣編制',
           ensChakraBronze: '七脈輪標準組（7 缽 · 手工銅缽混搭）',
           ensChakraCrystal: '七脈輪水晶組（7 缽 · 純白磨砂水晶缽）',
@@ -1471,15 +1715,19 @@
           ensPenta: '五聲無憂缽陣（5 缽 · C-D-E-G-A 隨敲皆和諧）',
           ensPlanet: '宇宙行星九缽陣（9 缽 · 天體週期頻率）',
           ensChromatic: '十二半音大師全陣（12 缽 · C4–B4 全音階）',
-          lblTuningRef: '基準律',
-          tipTuningRef: '調整音階型缽組的基準調律頻率',
-          ref432: '432 Hz 自然律',
-          ref440: '440 Hz 標準律',
+          lblTuningRef: '調律基準',
+          tipTuningRef: '設定音階型缽組的 A4 調律基準頻率（支援 415–466 Hz 自訂）',
+          tipCustomTuningHz: '自訂 A4 調律基準頻率 (415–466 Hz)',
+          ref432: '432 Hz',
+          ref440: '440 Hz',
+          ref444: '444 Hz',
           btnAddBowl: '+ 新增頌缽',
           tipAddBowl: '在舞台新增一顆自訂頌缽（上限 12 顆）',
-          stageHint: '點擊缽面敲擊（靠外緣泛音更亮）· 按住沿缽口畫圈磨缽 · 鍵盤 1–9 敲缽、Shift+數字 持續磨缽',
-          btnDampAll: '全場止音 (Esc)',
-          tipDampAll: '手掌輕觸全場頌缽溫柔收音 (Esc)',
+          stageHint: '點擊缽面敲擊（靠外緣泛音更亮）· 按住沿缽口畫圈磨缽',
+          btnReleaseAll: '自然收韻',
+          tipReleaseAll: '停止持續磨缽摩擦，讓全場頌缽依物理餘韻自然消散',
+          btnDampAll: '手掌止音',
+          tipDampAll: '手掌輕觸全場頌缽立即柔和止音 (Esc)',
 
           keyBadge: '鍵 {k}',
           keyTip: '鍵盤快捷鍵 {k}',
@@ -1504,29 +1752,38 @@
           btnExportJson: '匯出 .json 譜檔',
           btnImportJson: '匯入 .json 譜檔',
 
-          btnPlay: '▶ 播放樂譜 (Space)',
-          btnPause: '⏸ 暫停 (Space)',
+          btnPlay: '▶ 播放樂譜',
+          btnPause: '⏸ 暫停',
+          tipPlay: '播放或暫停目前樂譜 (快捷鍵 Space)',
           btnStop: '■ 停止回頭',
           btnRecScore: '● 即時錄譜',
           btnRecScoreActive: '● 錄譜中 (點擊完成)',
           tipSeqRec: '按下後直接在上方舞台敲缽或繞缽，自動轉錄為時間軸事件',
           medRemaining: '冥想剩餘 {mm}:{ss}',
           lblLoop: '循環播放',
-          lblCycleSec: '單輪秒數',
+          lblCycleSec: '單輪時長(秒)',
           lblSpeed: '語速留白',
           speedSlow: '0.75x (舒緩深長)',
           speedNormal: '1.0x (原速)',
           speedFast: '1.25x (輕快)',
           lblMedTimer: '冥想倒數',
-          tipMedTimer: '設定總冥想時間，時間到達時自動將缽音與背景音溫柔漸弱收尾',
-          timerOff: '不限（依單輪或循環）',
+          tipMedTimer: '設定總冥想或睡前聆聽時間（單純磨缽或聽自然環境音亦會獨立倒數）',
+          timerOff: '關閉',
           timer5m: '5 分鐘',
           timer10m: '10 分鐘',
           timer15m: '15 分鐘',
           timer20m: '20 分鐘',
           timer30m: '30 分鐘',
+          timer45m: '45 分鐘',
           timer60m: '60 分鐘',
+          timer90m: '90 分鐘',
+          lblMedFinish: '收尾',
+          tipMedFinish: '選擇冥想或助眠倒數結束時的聲音收尾方式',
+          finishFadeAll: '漸弱靜音（含環境音）',
+          finishBellChime: '收攝一磬（自然餘韻）',
+          finishKeepAmb: '僅停缽音（留環境音）',
 
+          lblListenTimeline: '各缽共鳴時間軸（唯讀預覽 · 點擊頂部時間尺可跳轉）',
           tabTimeline: '視覺化餘韻時間軸',
           tabScript: '音療師文字流程譜',
           lblClickTool: '點擊時間軸動作：',
@@ -1606,18 +1863,18 @@
           tintThroat: '喉輪天青 (Throat G)',
           tintThirdEye: '眉心輪靛藍 (Third Eye A)',
           tintCrown: '頂輪蓮紫 (Crown B)',
-          btnRemoveBowl: '移除此缽',
+          btnRemoveBowl: '刪除此缽',
           btnPreviewBowl: '試聽音色',
           btnApplyBowl: '套用設定',
 
-          modalMetaTitle: '樂譜名稱與引導說明',
+          modalMetaTitle: '樂譜命名與音療備註',
           lblScoreTitle: '樂譜標題',
-          lblScoreDesc: '療癒說明',
+          lblScoreDesc: '療癒意境備註',
           btnConfirmSave: '確認儲存',
 
           txtHeaderTitle: '【頌缽時間軸流程譜】',
           txtDescPrefix: '說明：',
-          txtMetaLine: '單輪總長：{dur} ｜ 基準律：A={ref} Hz',
+          txtMetaLine: '單輪總長：{dur} ｜ 調律基準：A4={ref} Hz',
           txtStageHeader: '── 舞台頌缽配置 ──',
           txtStepsHeader: '── 演奏時間軸步驟 ──',
           txtAllBowls: '全場頌缽',
@@ -1644,16 +1901,24 @@
           toastRecScoreStart: '即時錄譜中：請直接在上方舞台敲缽、繞缽或按鍵盤 1–9',
           toastRecScoreDone: '已結束即時錄譜，可點擊「儲存樂譜」保存您的創作',
           toastMeditationDone: '冥想計時圓滿結束，願您身心安頓平靜',
+          toastMedTimerSet: '已啟動 {min} 分鐘冥想／助眠倒數計時',
+          toastMedTimerOff: '已關閉冥想倒數計時',
           toastSavedCopy: '已另存為自訂譜：「{title}」',
           toastSavedScore: '已儲存樂譜：「{title}」',
           toastNewBlank: '已建立空白頌缽譜',
           toastJsonExported: '已匯出 .bowlscore.json 樂譜檔案',
           toastJsonImported: '成功匯入樂譜：「{title}」',
           toastJsonError: '匯入失敗：請確認為有效的 .bowlscore.json 檔案',
+          toastWakeOn: '已開啟螢幕常亮（冥想與播放期間防止手機休眠）',
+          toastWakeOff: '已關閉螢幕常亮鎖定',
+          toastWakeUnsupported: '已啟用偏好（此環境或瀏覽器限制直接螢幕鎖定）',
           toastZenOn: '已開啟微光專注模式（滑鼠移近控制列即可顯現）',
           toastZenOff: '已關閉微光專注模式',
+          toastModeListen: '已切換為純聆聽模式（選譜、設定播放與冥想時間、靜觀時間軸）',
+          toastModeStudio: '已切換為完整模式（開啟敲缽舞台、AI 編譜與時間軸編輯）',
+          toastReleaseAll: '已停止持續磨缽，讓全場頌缽依物理餘韻自然消散',
           toastEnsembleChanged: '已切換舞台缽陣編制',
-          toastTuningChanged: '已切換基準調律為 A = {ref} Hz',
+          toastTuningChanged: '已設定調律基準為 A4 = {ref} Hz',
           toastMaxBowls: '同台最多支援 12 顆頌缽',
           toastCannotDelBuiltin: '內建經典範本譜無法刪除，可另存修改自訂譜',
           toastScoreDeleted: '已刪除自訂樂譜',
@@ -1700,6 +1965,10 @@
           docTitle: 'Singing Bowl Sanctuary | Modal Synthesis & Timeline Score Studio',
           appTitle: 'Singing Bowl Sanctuary',
           appSubtitle: 'Modal Physical Synthesis · Interactive Rim Singing · Visual Score & Lossless WAV',
+          modeListen: 'Listen Mode',
+          modeStudio: 'Full Studio',
+          tipModeListen: 'Pure Listening Mode: pick a score, set playback & timer, and watch the read-only bowl timeline',
+          tipModeStudio: 'Full Studio Mode: interactive bowl stage, AI composer, timeline editor & lossless WAV export',
           lblMallet: 'Mallet',
           malletFelt: 'Wool Felt',
           malletLeather: 'Leather',
@@ -1711,6 +1980,8 @@
           liveWavIdle: 'Live Rec WAV',
           liveWavRec: 'Rec {mm}:{ss} (Click to Save)',
           tipLiveWav: 'Record live stage performance directly to a lossless stereo WAV file',
+          btnWakeLock: 'Keep Awake',
+          tipWakeLock: 'Prevent phone or tablet screen from sleeping during meditation or playback',
           btnZenDim: 'Zen Dim',
           tipZenDim: 'Dim surrounding UI controls for undisturbed meditation',
           themeToLight: 'Switch to Light Theme',
@@ -1729,6 +2000,10 @@
           lblWind: 'Pine Wind (Foley)',
           hintWind: 'Turbulent valley gusts & pine-needle sigh',
 
+          hdrStageTitle: 'Stage Bowls',
+          btnFoldStage: '▴ Fold Settings',
+          btnExpandStage: '▾ Bowl & Tuning',
+          tipToggleStageTools: 'Fold or expand ensemble and tuning reference settings',
           lblEnsemble: 'Ensemble',
           ensChakraBronze: '7 Chakras Standard (7 Handmade Bronze Bowls)',
           ensChakraCrystal: '7 Chakras Crystal (7 Frosted Quartz Bowls)',
@@ -1737,15 +2012,19 @@
           ensPenta: 'Pentatonic Zen (5 Bowls · C-D-E-G-A)',
           ensPlanet: 'Planetary Cosmos (9 Bowls · Cosmic Octave)',
           ensChromatic: '12-Note Chromatic Master (12 Bowls · C4–B4)',
-          lblTuningRef: 'Tuning',
-          tipTuningRef: 'Switch reference pitch for note-based bowl sets',
-          ref432: '432 Hz Natural',
-          ref440: '440 Hz Standard',
+          lblTuningRef: 'Tuning Ref',
+          tipTuningRef: 'Set A4 reference pitch for note-based bowls (presets or custom 415–466 Hz)',
+          tipCustomTuningHz: 'Custom A4 reference frequency (415–466 Hz)',
+          ref432: '432 Hz',
+          ref440: '440 Hz',
+          ref444: '444 Hz',
           btnAddBowl: '+ Add Bowl',
           tipAddBowl: 'Add a custom singing bowl to the stage (up to 12)',
-          stageHint: 'Click bowl to strike (near rim = brighter) · Drag around rim to sing · Keys 1–9 strike, Shift+Key sustain',
-          btnDampAll: 'Damp All (Esc)',
-          tipDampAll: 'Gently mute all ringing bowls on stage (Esc)',
+          stageHint: 'Tap bowl to strike (near rim = brighter) · Drag around rim to sing',
+          btnReleaseAll: 'Natural Fade',
+          tipReleaseAll: 'Stop active rim friction and let all bowls decay along their natural sustain',
+          btnDampAll: 'Palm Damp (Esc)',
+          tipDampAll: 'Gently palm-mute all ringing bowls immediately (Esc)',
 
           keyBadge: 'Key {k}',
           keyTip: 'Keyboard shortcut {k}',
@@ -1770,29 +2049,38 @@
           btnExportJson: 'Export .json',
           btnImportJson: 'Import .json',
 
-          btnPlay: '▶ Play Score (Space)',
-          btnPause: '⏸ Pause (Space)',
+          btnPlay: '▶ Play Score',
+          btnPause: '⏸ Pause',
+          tipPlay: 'Play or pause current score (Shortcut: Space)',
           btnStop: '■ Stop',
           btnRecScore: '● Record Score',
           btnRecScoreActive: '● Recording (Click Done)',
           tipSeqRec: 'Play bowls on stage above to transcribe strikes & rim-singing onto the timeline',
           medRemaining: 'Meditation {mm}:{ss}',
           lblLoop: 'Loop',
-          lblCycleSec: 'Cycle (s)',
+          lblCycleSec: 'Duration (s)',
           lblSpeed: 'Pace',
           speedSlow: '0.75x (Spacious)',
           speedNormal: '1.0x (Normal)',
           speedFast: '1.25x (Brisk)',
           lblMedTimer: 'Timer',
-          tipMedTimer: 'Overall meditation countdown; gently fades out audio when time is up',
-          timerOff: 'Off (Cycle / Loop)',
+          tipMedTimer: 'Meditation / sleep countdown (counts down independently for scores, drones, or nature ambience)',
+          timerOff: 'Off',
           timer5m: '5 min',
           timer10m: '10 min',
           timer15m: '15 min',
           timer20m: '20 min',
           timer30m: '30 min',
+          timer45m: '45 min',
           timer60m: '60 min',
+          timer90m: '90 min',
+          lblMedFinish: 'Finish',
+          tipMedFinish: 'Choose how audio concludes when the meditation or sleep timer finishes',
+          finishFadeAll: 'Fade All to Silence',
+          finishBellChime: 'Closing Bell + Ring',
+          finishKeepAmb: 'Stop Bowls (Keep Ambience)',
 
+          lblListenTimeline: 'Bowl Resonance Timeline (View Only · Tap top ruler to seek)',
           tabTimeline: 'Visual Sustain Timeline',
           tabScript: 'Readable Session Script',
           lblClickTool: 'Click Action:',
@@ -1883,7 +2171,7 @@
 
           txtHeaderTitle: '[Singing Bowl Session Score] ',
           txtDescPrefix: 'Notes: ',
-          txtMetaLine: 'Cycle Length: {dur} | Reference Pitch: A={ref} Hz',
+          txtMetaLine: 'Cycle Length: {dur} | Tuning Ref: A4={ref} Hz',
           txtStageHeader: '-- Stage Bowl Configuration --',
           txtStepsHeader: '-- Timeline Sequence --',
           txtAllBowls: 'All Stage Bowls',
@@ -1910,16 +2198,24 @@
           toastRecScoreStart: 'Recording score: strike or rim-sing bowls on stage (or press keys 1–9).',
           toastRecScoreDone: 'Score recording finished. Click "Save Score" to keep your piece.',
           toastMeditationDone: 'Meditation timer complete. May you rest in calm stillness.',
+          toastMedTimerSet: 'Started {min}-minute meditation / sleep timer.',
+          toastMedTimerOff: 'Meditation timer turned off.',
           toastSavedCopy: 'Saved custom copy: "{title}"',
           toastSavedScore: 'Saved score: "{title}"',
           toastNewBlank: 'Created new blank score.',
           toastJsonExported: 'Exported .bowlscore.json file.',
           toastJsonImported: 'Imported score: "{title}"',
           toastJsonError: 'Import failed: please select a valid .bowlscore.json file.',
+          toastWakeOn: 'Keep Awake enabled — screen will stay on during meditation & playback.',
+          toastWakeOff: 'Keep Awake turned off.',
+          toastWakeUnsupported: 'Keep Awake preference noted (screen lock control restricted by browser).',
           toastZenOn: 'Zen Dim mode enabled (hover controls to reveal).',
           toastZenOff: 'Zen Dim mode disabled.',
+          toastModeListen: 'Switched to Pure Listening Mode (select score, timer & read-only timeline).',
+          toastModeStudio: 'Switched to Full Studio Mode (interactive bowls, AI composer & score editor).',
+          toastReleaseAll: 'Stopped active rim friction; bowls are decaying naturally.',
           toastEnsembleChanged: 'Updated stage bowl ensemble.',
-          toastTuningChanged: 'Reference tuning set to A = {ref} Hz.',
+          toastTuningChanged: 'Tuning reference set to A4 = {ref} Hz.',
           toastMaxBowls: 'Maximum of 12 bowls supported on stage.',
           toastCannotDelBuiltin: 'Built-in scores cannot be deleted (save a custom copy to edit).',
           toastScoreDeleted: 'Deleted custom score.',
@@ -2322,11 +2618,15 @@
        * ========================================================================= */
       const STORAGE_KEY_SCORES = 'singing_bowl_studio_custom_scores_v1';
       const STORAGE_KEY_LANG = 'singing_bowl_studio_lang_v2';
+      const STORAGE_KEY_STG_COLLAPSED = 'singing_bowl_studio_stg_collapsed_v1';
 
       const state = {
-        lang: 'en',
+        lang: (typeof navigator !== 'undefined' && /^zh/i.test(navigator.language || '')) ? 'zh' : 'en',
+        appMode: 'listen', // Default to Pure Listening Mode on main screen
         theme: 'dark',
         zenDim: false,
+        keepAwake: false,
+        stageCollapsed: false,
         tuningRef: 432,
         globalMallet: 'felt',
         globalVelocity: 0.82,
@@ -2352,11 +2652,129 @@
         seqLoop: true,
         meditationLimitSec: 0,
         meditationRemainingSec: 0,
+        meditationTimerRunning: false,
+        meditationFinishMode: 'fade_all',
         fadingOutMeditation: false,
 
         liveWavRecording: false,
         liveWavStartTime: 0
       };
+
+      let wakeLockSentinel = null;
+
+      function shouldHoldWakeLock() {
+        return Boolean(
+          state.keepAwake ||
+          state.seqPlaying ||
+          state.meditationTimerRunning ||
+          state.liveWavRecording
+        );
+      }
+
+      async function syncScreenWakeLock(fromUserToggle = false) {
+        const wakeBtn = document.getElementById('wakeLockBtn');
+        if (wakeBtn) {
+          wakeBtn.classList.toggle('btn-jade', state.keepAwake);
+        }
+
+        const needLock = shouldHoldWakeLock();
+        if (!needLock) {
+          if (wakeLockSentinel) {
+            try { await wakeLockSentinel.release(); } catch (e) {}
+            wakeLockSentinel = null;
+          }
+          if (fromUserToggle) showToast(t('toastWakeOff'));
+          return;
+        }
+
+        if (document.visibilityState !== 'visible') return;
+        if (wakeLockSentinel && !wakeLockSentinel.released) {
+          if (fromUserToggle) showToast(t('toastWakeOn'));
+          return;
+        }
+
+        if (navigator.wakeLock && typeof navigator.wakeLock.request === 'function') {
+          try {
+            wakeLockSentinel = await navigator.wakeLock.request('screen');
+            wakeLockSentinel.addEventListener('release', () => {
+              wakeLockSentinel = null;
+            });
+            if (fromUserToggle) showToast(t('toastWakeOn'));
+          } catch (err) {
+            wakeLockSentinel = null;
+            if (fromUserToggle) showToast(t('toastWakeUnsupported'));
+          }
+        } else if (fromUserToggle) {
+          showToast(t('toastWakeUnsupported'));
+        }
+      }
+
+      document.addEventListener('visibilitychange', () => {
+        if (document.visibilityState === 'visible' && shouldHoldWakeLock()) {
+          syncScreenWakeLock(false);
+        }
+      });
+
+      function updateAppModeUI() {
+        document.documentElement.dataset.appMode = state.appMode;
+        const listenBtn = document.getElementById('modeListenBtn');
+        const studioBtn = document.getElementById('modeStudioBtn');
+        if (listenBtn) listenBtn.classList.toggle('active', state.appMode === 'listen');
+        if (studioBtn) studioBtn.classList.toggle('active', state.appMode === 'studio');
+
+        const stgEl = document.getElementById('stageSection');
+        const stgBtn = document.getElementById('toggleStageToolsBtn');
+        if (stgEl) stgEl.classList.toggle('stage-tools-collapsed', state.stageCollapsed);
+        if (stgBtn) {
+          stgBtn.textContent = state.stageCollapsed ? t('btnExpandStage') : t('btnFoldStage');
+          stgBtn.classList.toggle('is-folded', state.stageCollapsed);
+        }
+
+        const tlWrap = document.getElementById('timelineViewWrap');
+        const tlTools = document.getElementById('timelineEditTools');
+        const tlZoom = document.getElementById('timelineZoomGroup');
+        const scWrap = document.getElementById('scriptViewWrap');
+        if (state.appMode === 'listen') {
+          if (tlWrap) tlWrap.classList.remove('hidden');
+          if (tlZoom) tlZoom.style.display = '';
+          if (scWrap) scWrap.classList.remove('active');
+        } else {
+          const isTl = state.scoreView === 'timeline';
+          if (tlWrap) tlWrap.classList.toggle('hidden', !isTl);
+          if (tlTools) tlTools.style.display = isTl ? '' : 'none';
+          if (tlZoom) tlZoom.style.display = isTl ? '' : 'none';
+          if (scWrap) scWrap.classList.toggle('active', !isTl);
+        }
+      }
+
+      function setAppMode(mode, showFeedback = false) {
+        const nextMode = mode === 'studio' ? 'studio' : 'listen';
+        state.appMode = nextMode;
+        if (nextMode === 'listen' && state.seqRecording) {
+          state.seqRecording = false;
+          updateTransportButtonsUI();
+          syncScreenWakeLock(false);
+        }
+        updateAppModeUI();
+        requestAnimationFrame(() => {
+          if (state.appMode === 'studio') {
+            renderStageBowls();
+            if (state.scoreView === 'script') renderScriptTable();
+          }
+          drawTimeline();
+        });
+        if (showFeedback) {
+          showToast(nextMode === 'listen' ? t('toastModeListen') : t('toastModeStudio'));
+        }
+      }
+
+      function syncScoreDescBanners() {
+        const desc = state.score ? getScoreDesc(state.score) : '';
+        const bannerEl = document.getElementById('scoreDescriptionBanner');
+        const listenDescEl = document.getElementById('listenScoreDesc');
+        if (bannerEl) bannerEl.textContent = desc;
+        if (listenDescEl) listenDescEl.textContent = desc;
+      }
 
       function t(key, vars = null) {
         const dict = I18N[state.lang] || I18N.en;
@@ -2428,6 +2846,7 @@
         document.getElementById('langEnBtn').classList.toggle('active', state.lang === 'en');
 
         updateThemeToggleUI();
+        updateAppModeUI();
 
         if (!state.liveWavRecording) {
           document.getElementById('liveWavRecordLabel').textContent = t('liveWavIdle');
@@ -2446,9 +2865,7 @@
         renderScriptTable();
         drawTimeline();
         refreshAiPromptPreview();
-        if (state.score) {
-          document.getElementById('scoreDescriptionBanner').textContent = getScoreDesc(state.score);
-        }
+        syncScoreDescBanners();
       }
 
       function cloneDeep(obj) {
@@ -2463,6 +2880,10 @@
         try {
           const savedLang = localStorage.getItem(STORAGE_KEY_LANG);
           if (savedLang === 'en' || savedLang === 'zh') state.lang = savedLang;
+        } catch (e) {}
+        try {
+          const savedStg = localStorage.getItem(STORAGE_KEY_STG_COLLAPSED);
+          if (savedStg === '1') state.stageCollapsed = true;
         } catch (e) {}
         try {
           const raw = localStorage.getItem(STORAGE_KEY_SCORES);
@@ -3566,6 +3987,38 @@
         }
       }
 
+      function releaseAllBowls(silentToast = false) {
+        state.bowls.forEach((_, idx) => {
+          const sess = rimSessions.get(idx);
+          if (sess) {
+            if (sess.autoSing) {
+              sess.autoSing = false;
+              sess.recStartSec = null;
+              updateBowlCardSingUI(idx);
+            }
+            sess.pointerRubbing = false;
+            sess.angularSpeed = 0;
+            sess.contactLevel = 0;
+          }
+          const vis = bowlVisuals[idx];
+          if (vis) vis.seqSingUntil = 0;
+        });
+        if (audioCtx) {
+          const now = audioCtx.currentTime;
+          liveVoices.forEach(v => {
+            if (v.isSing && now < v.singEndAt) {
+              v.voiceGain.gain.cancelScheduledValues(now);
+              v.voiceGain.gain.setTargetAtTime(0.00008, now, v.naturalTau || 1.6);
+              if (v.fricGain) {
+                v.fricGain.gain.cancelScheduledValues(now);
+                v.fricGain.gain.setTargetAtTime(0.00001, now, 0.025);
+              }
+            }
+          });
+        }
+        if (!silentToast) showToast(t('toastReleaseAll'));
+      }
+
       /* =========================================================================
        * 7. LOSSLESS STEREO 16-BIT PCM WAV ENCODER & EXPORT
        * ========================================================================= */
@@ -3642,11 +4095,13 @@
           state.liveWavStartTime = performance.now();
           btn.classList.add('active');
           label.textContent = t('liveWavRec', { mm: '00', ss: '00' });
+          syncScreenWakeLock(false);
           showToast(t('toastLiveWavStart'));
         } else {
           state.liveWavRecording = false;
           btn.classList.remove('active');
           label.textContent = t('liveWavIdle');
+          syncScreenWakeLock(false);
 
           if (wavCaptureProcessor) {
             try {
@@ -3878,6 +4333,7 @@
 
         canvas.addEventListener('pointerdown', (e) => {
           canvas.setPointerCapture(e.pointerId);
+          const isTouch = e.pointerType === 'touch';
           const p = relPos(e);
           downPos = p;
           movedDist = 0;
@@ -3885,7 +4341,9 @@
           lastMoveTs = performance.now();
           const sess = getOrCreateRimSession(idx);
           sess.wandAngle = p.angle;
-          if (p.r >= 0.42 && p.r <= 1.08) {
+          const minRimR = isTouch ? 0.36 : 0.42;
+          const maxRimR = isTouch ? 1.16 : 1.08;
+          if (p.r >= minRimR && p.r <= maxRimR) {
             sess.pointerRubbing = true;
             sess.angularSpeed = 0;
             ensureInteractiveSingBank(idx);
@@ -3932,10 +4390,13 @@
 
         const finishPointer = (e) => {
           if (!downPos) return;
+          const isTouch = e.pointerType === 'touch';
           const p = relPos(e);
           const sess = getOrCreateRimSession(idx);
+          const tapMaxDist = isTouch ? 0.19 : 0.14;
+          const tapMaxR = isTouch ? 1.08 : 1.02;
 
-          if (movedDist < 0.14 && p.r <= 1.02) {
+          if (movedDist < tapMaxDist && p.r <= tapMaxR) {
             const rimBrightness = Math.min(1, Math.max(0.15, p.r));
             triggerLiveStrike(idx, { rim: rimBrightness });
             if (sess.recStartSec !== null && !sess.autoSing) sess.recStartSec = null;
@@ -4144,7 +4605,7 @@
         }
 
         document.getElementById('scoreDurationInput').value = state.score.durationSec;
-        document.getElementById('scoreDescriptionBanner').textContent = getScoreDesc(state.score);
+        syncScoreDescBanners();
         refreshScoreLibraryDropdown();
         syncEventInspectorUI();
         renderScriptTable();
@@ -4177,6 +4638,7 @@
           state.seqPlaying = false;
           state.seqRecording = false;
           updateTransportButtonsUI();
+          syncScreenWakeLock(false);
           return;
         }
 
@@ -4192,6 +4654,7 @@
 
         if (state.meditationLimitSec > 0 && state.meditationRemainingSec <= 0) {
           state.meditationRemainingSec = state.meditationLimitSec;
+          state.meditationTimerRunning = true;
         }
         state.fadingOutMeditation = false;
         if (masterGain && audioCtx) {
@@ -4204,41 +4667,21 @@
         lastSchedulerAudioTime = audioCtx.currentTime;
         updateTransportButtonsUI();
         syncTimelineAutoFollow(true);
+        syncScreenWakeLock(false);
       }
 
       function stopSequencer(dampActive = false) {
+        const shouldDamp = dampActive === true;
         state.seqPlaying = false;
         state.seqRecording = false;
         state.seqTime = 0;
         state.fadingOutMeditation = false;
         manualScrollPauseUntil = 0;
         firedSeqEvents.clear();
-        if (dampActive) {
+        if (shouldDamp) {
           dampAllBowls(true);
         } else {
-          state.bowls.forEach((_, idx) => {
-            const sess = rimSessions.get(idx);
-            if (sess && sess.autoSing) {
-              sess.autoSing = false;
-              sess.recStartSec = null;
-              updateBowlCardSingUI(idx);
-            }
-            const vis = bowlVisuals[idx];
-            if (vis) vis.seqSingUntil = 0;
-          });
-          if (audioCtx) {
-            const now = audioCtx.currentTime;
-            liveVoices.forEach(v => {
-              if (v.isSing && now < v.singEndAt) {
-                v.voiceGain.gain.cancelScheduledValues(now);
-                v.voiceGain.gain.setTargetAtTime(0.00008, now, v.naturalTau || 1.6);
-                if (v.fricGain) {
-                  v.fricGain.gain.cancelScheduledValues(now);
-                  v.fricGain.gain.setTargetAtTime(0.00001, now, 0.025);
-                }
-              }
-            });
-          }
+          releaseAllBowls(true);
         }
         if (masterGain && audioCtx) {
           masterGain.gain.cancelScheduledValues(audioCtx.currentTime);
@@ -4252,6 +4695,7 @@
         updateTransportButtonsUI();
         updateTimeReadoutUI();
         drawTimeline();
+        syncScreenWakeLock(false);
       }
 
       function toggleSequencerRecord() {
@@ -4260,6 +4704,7 @@
           state.seqRecording = false;
           state.seqPlaying = false;
           updateTransportButtonsUI();
+          syncScreenWakeLock(false);
           showToast(t('toastRecScoreDone'));
           return;
         }
@@ -4273,6 +4718,7 @@
         lastSchedulerAudioTime = audioCtx.currentTime;
         updateTransportButtonsUI();
         syncTimelineAutoFollow(true);
+        syncScreenWakeLock(false);
         showToast(t('toastRecScoreStart'));
       }
 
@@ -4284,26 +4730,121 @@
         recBtn.textContent = state.seqRecording ? t('btnRecScoreActive') : t('btnRecScore');
       }
 
+      function zeroOutAmbienceChannelsAndUI() {
+        state.ambience.rain = 0;
+        state.ambience.stream = 0;
+        state.ambience.wind = 0;
+        [
+          ['ambRainSlider', 'ambRainVal'],
+          ['ambStreamSlider', 'ambStreamVal'],
+          ['ambWindSlider', 'ambWindVal']
+        ].forEach(([sId, vId]) => {
+          const sEl = document.getElementById(sId);
+          const vEl = document.getElementById(vId);
+          if (sEl) sEl.value = '0';
+          if (vEl) vEl.textContent = '0%';
+        });
+        if (ambNodes && audioCtx) {
+          const now = audioCtx.currentTime;
+          [ambNodes.rainGain, ambNodes.streamGain, ambNodes.windGain].forEach(g => {
+            if (g) {
+              g.gain.cancelScheduledValues(now);
+              g.gain.setValueAtTime(0, now);
+            }
+          });
+        }
+      }
+
+      function concludeMeditationTimer() {
+        const mode = state.meditationFinishMode || 'fade_all';
+        state.meditationTimerRunning = false;
+        state.fadingOutMeditation = false;
+        state.meditationLimitSec = 0;
+        state.meditationRemainingSec = 0;
+        const sel = document.getElementById('meditationTimerSelect');
+        if (sel) sel.value = '0';
+
+        if (mode === 'fade_all') {
+          zeroOutAmbienceChannelsAndUI();
+          stopSequencer(true);
+        } else if (mode === 'bell_chime') {
+          zeroOutAmbienceChannelsAndUI();
+          if (state.seqPlaying || state.seqRecording) {
+            stopSequencer(false);
+          } else {
+            releaseAllBowls(true);
+          }
+          initAudio();
+          if (masterGain && audioCtx) {
+            masterGain.gain.cancelScheduledValues(audioCtx.currentTime);
+            masterGain.gain.setValueAtTime(0.76, audioCtx.currentTime);
+          }
+          if (state.bowls.length > 0) {
+            triggerLiveStrike(0, { mallet: 'felt', velocity: 0.56, rim: 0.52, fromSequencer: true });
+          }
+        } else {
+          // 'keep_ambience': stop score & active rim friction while preserving background nature soundscape
+          if (state.seqPlaying || state.seqRecording) {
+            stopSequencer(false);
+          } else {
+            releaseAllBowls(true);
+          }
+        }
+
+        updateTimeReadoutUI();
+        syncScreenWakeLock(false);
+        showToast(t('toastMeditationDone'));
+      }
+
       let lastSchedulerAudioTime = null;
+      let lastWallTickMs = performance.now();
       setInterval(() => {
+        const nowWallMs = performance.now();
+        const dtWall = Math.min(0.25, Math.max(0, (nowWallMs - lastWallTickMs) / 1000));
+        lastWallTickMs = nowWallMs;
+
+        // 1. Standalone Meditation / Sleep Timer (works with Score, Drone, or Ambience-only sessions)
+        if (state.meditationTimerRunning && state.meditationLimitSec > 0) {
+          state.meditationRemainingSec = Math.max(0, state.meditationRemainingSec - dtWall);
+          if (state.meditationRemainingSec <= 5.5 && !state.fadingOutMeditation) {
+            state.fadingOutMeditation = true;
+            const mode = state.meditationFinishMode || 'fade_all';
+            if (audioCtx) {
+              const tNow = audioCtx.currentTime;
+              if (mode === 'fade_all') {
+                if (masterGain) masterGain.gain.setTargetAtTime(0.0001, tNow, 1.45);
+                if (ambNodes) {
+                  [ambNodes.rainGain, ambNodes.streamGain, ambNodes.windGain].forEach(g => {
+                    if (g) g.gain.setTargetAtTime(0.00001, tNow, 1.45);
+                  });
+                }
+              } else if (mode === 'bell_chime') {
+                releaseAllBowls(true);
+                if (ambNodes) {
+                  [ambNodes.rainGain, ambNodes.streamGain, ambNodes.windGain].forEach(g => {
+                    if (g) g.gain.setTargetAtTime(0.00001, tNow, 1.3);
+                  });
+                }
+              } else if (mode === 'keep_ambience') {
+                releaseAllBowls(true);
+              }
+            }
+          }
+          if (state.meditationRemainingSec <= 0) {
+            concludeMeditationTimer();
+            return;
+          }
+          if (!state.seqPlaying) {
+            updateTimeReadoutUI();
+          }
+        }
+
+        // 2. Timeline Score Event Scheduler
         if (!state.seqPlaying || !audioCtx || !state.score) return;
         const nowAudio = audioCtx.currentTime;
         if (lastSchedulerAudioTime === null) lastSchedulerAudioTime = nowAudio;
         const dtReal = Math.min(0.25, Math.max(0, nowAudio - lastSchedulerAudioTime));
         lastSchedulerAudioTime = nowAudio;
-
-        if (state.meditationLimitSec > 0) {
-          state.meditationRemainingSec = Math.max(0, state.meditationRemainingSec - dtReal);
-          if (state.meditationRemainingSec <= 5.0 && !state.fadingOutMeditation) {
-            state.fadingOutMeditation = true;
-            masterGain.gain.setTargetAtTime(0.0001, nowAudio, 1.4);
-          }
-          if (state.meditationRemainingSec <= 0) {
-            stopSequencer();
-            showToast(t('toastMeditationDone'));
-            return;
-          }
-        }
 
         const prevTime = state.seqTime;
         const nextTime = prevTime + dtReal * state.seqSpeed;
@@ -4328,6 +4869,7 @@
             state.seqTime = state.score.durationSec;
             state.seqPlaying = false;
             updateTransportButtonsUI();
+            syncScreenWakeLock(false);
           }
         } else {
           state.seqTime = nextTime;
@@ -4373,9 +4915,10 @@
         const badge = document.getElementById('meditationCountdownBadge');
         if (state.meditationLimitSec > 0) {
           badge.classList.add('visible');
-          const rem = state.seqPlaying ? state.meditationRemainingSec : state.meditationLimitSec;
-          const mm = String(Math.floor(rem / 60)).padStart(2, '0');
-          const ss = String(Math.floor(rem % 60)).padStart(2, '0');
+          const rem = state.meditationTimerRunning ? state.meditationRemainingSec : state.meditationLimitSec;
+          const totalCeil = Math.ceil(Math.max(0, rem));
+          const mm = String(Math.floor(totalCeil / 60)).padStart(2, '0');
+          const ss = String(totalCeil % 60).padStart(2, '0');
           badge.textContent = t('medRemaining', { mm, ss });
         } else {
           badge.classList.remove('visible');
@@ -4387,7 +4930,7 @@
        * ========================================================================= */
       const timelineCanvas = document.getElementById('timelineCanvas');
       const tlCtx = timelineCanvas.getContext('2d');
-      const TL_LEFT_COL = 166;
+      const getTlLeftCol = () => (window.innerWidth <= 560 ? 128 : 166);
       const TL_TOP_RULER = 28;
       const TL_ROW_H = 34;
       let manualScrollPauseUntil = 0;
@@ -4395,11 +4938,13 @@
       let tlDrag = null;
 
       function syncTimelineAutoFollow(forceJump = false) {
-        if (!state.autoFollow || state.scoreView !== 'timeline' || tlDrag) return;
+        const isTimelineVisible = state.appMode === 'listen' || state.scoreView === 'timeline';
+        if (!state.autoFollow || !isTimelineVisible || tlDrag) return;
         if (!forceJump && performance.now() < manualScrollPauseUntil) return;
         const wrapEl = document.getElementById('timelineScrollWrap');
         if (!wrapEl) return;
 
+        const tlLeftCol = getTlLeftCol();
         const viewW = wrapEl.clientWidth;
         const totalW = timelineCanvas.clientWidth || wrapEl.scrollWidth;
         const maxScroll = Math.max(0, totalW - viewW);
@@ -4409,9 +4954,9 @@
           return;
         }
 
-        const playX = TL_LEFT_COL + state.seqTime * state.pxPerSec;
-        const usableW = Math.max(160, viewW - TL_LEFT_COL);
-        const anchorOffset = TL_LEFT_COL + usableW * 0.38;
+        const playX = tlLeftCol + state.seqTime * state.pxPerSec;
+        const usableW = Math.max(140, viewW - tlLeftCol);
+        const anchorOffset = tlLeftCol + usableW * 0.38;
         const targetScroll = Math.max(0, Math.min(maxScroll, playX - anchorOffset));
 
         if (forceJump || Math.abs(targetScroll - wrapEl.scrollLeft) > 220) {
@@ -4431,12 +4976,14 @@
 
       function drawTimeline() {
         if (!state.score) return;
+        const tlLeftCol = getTlLeftCol();
+        const isMobileCol = tlLeftCol <= 130;
         const bowlCount = Math.max(1, state.bowls.length);
         const dur = Math.max(10, state.score.durationSec);
         const wrapEl = document.getElementById('timelineScrollWrap');
         const minWrapW = (wrapEl && wrapEl.clientWidth) ? wrapEl.clientWidth : 1080;
         const scrollX = wrapEl ? wrapEl.scrollLeft : 0;
-        const cssW = Math.max(minWrapW, Math.round(TL_LEFT_COL + dur * state.pxPerSec + 48));
+        const cssW = Math.max(minWrapW, Math.round(tlLeftCol + dur * state.pxPerSec + 48));
         const cssH = TL_TOP_RULER + bowlCount * TL_ROW_H + 8;
         const dpr = window.devicePixelRatio || 1;
 
@@ -4478,14 +5025,14 @@
         // 2. Scrollable Timeline Content Clipped to Right of Sticky Track Column
         tlCtx.save();
         tlCtx.beginPath();
-        tlCtx.rect(scrollX + TL_LEFT_COL, 0, Math.max(1, cssW - scrollX - TL_LEFT_COL), cssH);
+        tlCtx.rect(scrollX + tlLeftCol, 0, Math.max(1, cssW - scrollX - tlLeftCol), cssH);
         tlCtx.clip();
 
         const stepSec = state.pxPerSec >= 28 ? 2 : (state.pxPerSec >= 16 ? 5 : 10);
         tlCtx.font = '11px ui-monospace, monospace';
         tlCtx.fillStyle = textMuted;
         for (let s = 0; s <= dur; s += stepSec) {
-          const x = TL_LEFT_COL + s * state.pxPerSec;
+          const x = tlLeftCol + s * state.pxPerSec;
           tlCtx.strokeStyle = gridLine;
           tlCtx.beginPath();
           tlCtx.moveTo(x, TL_TOP_RULER - 6);
@@ -4507,8 +5054,8 @@
         };
 
         state.score.events.forEach(ev => {
-          const x = TL_LEFT_COL + ev.time * state.pxPerSec;
-          const isSelected = ev.id === state.selectedEventId;
+          const x = tlLeftCol + ev.time * state.pxPerSec;
+          const isSelected = state.appMode === 'studio' && ev.id === state.selectedEventId;
 
           if (ev.type === 'damp') {
             if (ev.bowlIndex === -1) {
@@ -4598,7 +5145,7 @@
           }
         });
 
-        const playX = TL_LEFT_COL + state.seqTime * state.pxPerSec;
+        const playX = tlLeftCol + state.seqTime * state.pxPerSec;
         tlCtx.strokeStyle = goldCol;
         tlCtx.lineWidth = 2;
         tlCtx.beginPath();
@@ -4618,82 +5165,91 @@
 
         // 3. Pinned Sticky Left Bowl Track Column (always visible during horizontal scroll)
         tlCtx.fillStyle = isLight ? '#ebe4d8' : '#1d1916';
-        tlCtx.fillRect(scrollX, 0, TL_LEFT_COL, TL_TOP_RULER);
+        tlCtx.fillRect(scrollX, 0, tlLeftCol, TL_TOP_RULER);
         tlCtx.font = '11px sans-serif';
         tlCtx.fillStyle = textMuted;
-        tlCtx.fillText(t('tlTrackHeader'), scrollX + 12, 18);
+        tlCtx.fillText(t('tlTrackHeader'), scrollX + 10, 18);
 
         state.bowls.forEach((b, idx) => {
           const y0 = TL_TOP_RULER + idx * TL_ROW_H;
           tlCtx.fillStyle = idx % 2 === 1
             ? (isLight ? '#efe9de' : '#1b1815')
             : (isLight ? '#f5f0e7' : '#171412');
-          tlCtx.fillRect(scrollX, y0, TL_LEFT_COL, TL_ROW_H);
+          tlCtx.fillRect(scrollX, y0, tlLeftCol, TL_ROW_H);
 
           tlCtx.strokeStyle = gridLine;
           tlCtx.beginPath();
           tlCtx.moveTo(scrollX, y0 + TL_ROW_H);
-          tlCtx.lineTo(scrollX + TL_LEFT_COL, y0 + TL_ROW_H);
+          tlCtx.lineTo(scrollX + tlLeftCol, y0 + TL_ROW_H);
           tlCtx.stroke();
 
           tlCtx.fillStyle = b.tint || goldCol;
           tlCtx.beginPath();
-          tlCtx.arc(scrollX + 12, y0 + TL_ROW_H / 2, 4.5, 0, Math.PI * 2);
+          tlCtx.arc(scrollX + 10, y0 + TL_ROW_H / 2, 4.2, 0, Math.PI * 2);
           tlCtx.fill();
 
-          tlCtx.font = '12px sans-serif';
+          tlCtx.font = isMobileCol ? '11.5px sans-serif' : '12px sans-serif';
           tlCtx.fillStyle = textPrimary;
-          const maxChars = state.lang === 'en' ? 18 : 13;
-          const shortTitle = `#${idx + 1} ${getBowlName(b)}`.slice(0, maxChars);
-          tlCtx.fillText(shortTitle, scrollX + 22, y0 + 21);
+          const maxLabelW = tlLeftCol - 24;
+          let shortTitle = `#${idx + 1} ${getBowlName(b)}`;
+          if (tlCtx.measureText(shortTitle).width > maxLabelW) {
+            while (shortTitle.length > 3 && tlCtx.measureText(shortTitle + '…').width > maxLabelW) {
+              shortTitle = shortTitle.slice(0, -1).replace(/[\s·・-]+$/, '');
+            }
+            shortTitle += '…';
+          }
+          tlCtx.fillText(shortTitle, scrollX + 19, y0 + 21);
         });
 
         tlCtx.strokeStyle = gridLine;
         tlCtx.beginPath();
-        tlCtx.moveTo(scrollX + TL_LEFT_COL, 0);
-        tlCtx.lineTo(scrollX + TL_LEFT_COL, cssH);
+        tlCtx.moveTo(scrollX + tlLeftCol, 0);
+        tlCtx.lineTo(scrollX + tlLeftCol, cssH);
         tlCtx.stroke();
 
         if (scrollX > 1) {
-          const shadowGrad = tlCtx.createLinearGradient(scrollX + TL_LEFT_COL, 0, scrollX + TL_LEFT_COL + 9, 0);
+          const shadowGrad = tlCtx.createLinearGradient(scrollX + tlLeftCol, 0, scrollX + tlLeftCol + 9, 0);
           shadowGrad.addColorStop(0, isLight ? 'rgba(40,28,15,0.14)' : 'rgba(0,0,0,0.38)');
           shadowGrad.addColorStop(1, 'rgba(0,0,0,0)');
           tlCtx.fillStyle = shadowGrad;
-          tlCtx.fillRect(scrollX + TL_LEFT_COL, 0, 9, cssH);
+          tlCtx.fillRect(scrollX + tlLeftCol, 0, 9, cssH);
         }
 
         tlCtx.restore();
       }
 
       function getTimelineCoords(e) {
+        const tlLeftCol = getTlLeftCol();
         const rect = timelineCanvas.getBoundingClientRect();
         const wrapEl = document.getElementById('timelineScrollWrap');
         const scrollX = wrapEl ? wrapEl.scrollLeft : 0;
         const x = e.clientX - rect.left;
         const visualX = x - scrollX;
         const y = e.clientY - rect.top;
-        const sec = Math.max(0, Math.min(state.score.durationSec, (x - TL_LEFT_COL) / state.pxPerSec));
+        const sec = Math.max(0, Math.min(state.score.durationSec, (x - tlLeftCol) / state.pxPerSec));
         const lane = Math.floor((y - TL_TOP_RULER) / TL_ROW_H);
-        return { x, visualX, y, sec, lane };
+        return { x, visualX, y, sec, lane, tlLeftCol };
       }
 
-      function hitTestTimelineEvent(x, y, visualX) {
-        if (!state.score || visualX < TL_LEFT_COL) return null;
+      function hitTestTimelineEvent(x, y, visualX, isTouch = false) {
+        const tlLeftCol = getTlLeftCol();
+        if (!state.score || visualX < tlLeftCol) return null;
+        const pad = isTouch ? 6 : 0;
         for (let i = state.score.events.length - 1; i >= 0; i--) {
           const ev = state.score.events[i];
-          const ex = TL_LEFT_COL + ev.time * state.pxPerSec;
+          const ex = tlLeftCol + ev.time * state.pxPerSec;
           if (ev.type === 'damp') {
-            if (ev.bowlIndex === -1 && Math.abs(x - ex) <= 7) return { ev, part: 'move' };
+            if (ev.bowlIndex === -1 && Math.abs(x - ex) <= 7 + pad) return { ev, part: 'move' };
             const cy = TL_TOP_RULER + ev.bowlIndex * TL_ROW_H + TL_ROW_H / 2;
-            if (Math.hypot(x - ex, y - cy) <= 9) return { ev, part: 'move' };
+            if (Math.hypot(x - ex, y - cy) <= 9 + pad) return { ev, part: 'move' };
           } else if (ev.type === 'strike') {
             const cy = TL_TOP_RULER + ev.bowlIndex * TL_ROW_H + TL_ROW_H / 2;
-            if (Math.hypot(x - ex, y - cy) <= 10) return { ev, part: 'move' };
+            if (Math.hypot(x - ex, y - cy) <= 10 + pad) return { ev, part: 'move' };
           } else if (ev.type === 'sing') {
             const cy = TL_TOP_RULER + ev.bowlIndex * TL_ROW_H + TL_ROW_H / 2;
             const barW = (ev.duration || 8) * state.pxPerSec;
-            if (Math.abs(y - cy) <= 10 && x >= ex - 3 && x <= ex + barW + 5) {
-              if (x >= ex + barW - 8) return { ev, part: 'resize' };
+            if (Math.abs(y - cy) <= 10 + pad && x >= ex - 3 - pad && x <= ex + barW + 5 + pad) {
+              if (x >= ex + barW - (isTouch ? 14 : 8)) return { ev, part: 'resize' };
               return { ev, part: 'move' };
             }
           }
@@ -4703,10 +5259,29 @@
 
       timelineCanvas.addEventListener('pointerdown', (e) => {
         if (!state.score) return;
-        timelineCanvas.setPointerCapture(e.pointerId);
-        const { x, visualX, y, sec, lane } = getTimelineCoords(e);
+        const isTouch = e.pointerType === 'touch';
+        const { x, visualX, y, sec, lane, tlLeftCol } = getTimelineCoords(e);
 
-        if (visualX < TL_LEFT_COL) return;
+        if (visualX < tlLeftCol) return;
+
+        // Pure Listening Mode: strictly non-striking & view-only on bowl lanes (allow native touch pan),
+        // while allowing silent playhead seeking on the top time ruler (y <= TL_TOP_RULER).
+        if (state.appMode === 'listen') {
+          if (y <= TL_TOP_RULER) {
+            timelineCanvas.setPointerCapture(e.pointerId);
+            state.seqTime = +sec.toFixed(2);
+            firedSeqEvents.clear();
+            state.score.events.forEach(ev => {
+              if (ev.time < state.seqTime) firedSeqEvents.add(ev.id);
+            });
+            tlDrag = { mode: 'seek' };
+            updateTimeReadoutUI();
+            drawTimeline();
+          }
+          return;
+        }
+
+        timelineCanvas.setPointerCapture(e.pointerId);
 
         if (y <= TL_TOP_RULER || state.editTool === 'seek') {
           state.seqTime = +sec.toFixed(2);
@@ -4720,7 +5295,7 @@
           return;
         }
 
-        const hit = hitTestTimelineEvent(x, y, visualX);
+        const hit = hitTestTimelineEvent(x, y, visualX, isTouch);
         if (hit) {
           state.selectedEventId = hit.ev.id;
           syncEventInspectorUI();
@@ -5128,7 +5703,10 @@
           throw new Error('INVALID_SCHEMA');
         }
 
-        const tuningRef = data.tuningRef === 440 ? 440 : 432;
+        const rawRef = Number(data.tuningRef);
+        const tuningRef = Number.isFinite(rawRef) && rawRef >= 415 && rawRef <= 466
+          ? +rawRef.toFixed(2)
+          : 432;
         const sourceBowls = (Array.isArray(data.bowls) && data.bowls.length > 0)
           ? data.bowls.slice(0, 12)
           : cloneDeep(state.bowls);
@@ -5265,6 +5843,16 @@
         const durOpt = document.getElementById('aiDurationSelect')?.value || '90';
         const bowlMode = document.getElementById('aiBowlModeSelect')?.value || 'auto';
         const isZh = state.lang === 'zh';
+        const refHz = state.tuningRef || 432;
+
+        const refNotes = ['C3', 'D3', 'E3', 'F3', 'G3', 'A3', 'B3', 'C4', 'D4', 'E4', 'F4', 'G4', 'A4', 'B4'];
+        const refFreqLine = ['Earth Om=136.10']
+          .concat(refNotes.map(ns => {
+            const m = ns.match(/^([A-G]#?)(\d)$/);
+            return `${ns}=${midiToFreq(noteToMidi(m[1], parseInt(m[2], 10)), refHz).toFixed(2)}`;
+          }))
+          .join(', ');
+        const c3Sample = midiToFreq(noteToMidi('C', 3), refHz).toFixed(2);
 
         const defaultIntent = isZh
           ? '溫潤安定的冥想頌缽序列，包含完全五度共鳴、中段柔和磨缽與從容留白。'
@@ -5301,8 +5889,8 @@
 - "crystal"：純白磨砂石英水晶缽（純淨高 Q 值空靈泛音，延音約 26 秒）
 - "rin"：日本寺院鈴磬（清脆剔透銀鈴泛音，延音約 15 秒）
 
-常用 A=432Hz 自然律參考頻率 (freq)：
-Earth Om=136.10, C3=128.43, D3=144.16, E3=161.82, F3=171.44, G3=192.43, A3=216.00, B3=242.45, C4=256.87, D4=288.33, E4=323.63, F4=342.88, G4=384.87, A4=432.00, B4=484.90
+目前調律基準 A4=${refHz}Hz 參考頻率 (freq)：
+${refFreqLine}
 視覺色澤 (tint) 可選：#c89648, #d47a4a, #948774, #d9e4ec, #c95b5b, #d98245, #d6b247, #5fa378, #5898b8, #6c7eb8, #ab84b8`;
 
           return `你是一位專業的頌缽音療師與聲學作曲家。請根據以下使用者需求，編排一首「Singing Bowl Sanctuary 頌缽時間軸樂譜」，並**只輸出單一純 JSON 物件**（不要附加多餘解說文字）。
@@ -5328,13 +5916,13 @@ ${bowlSection}
   "format": "singing-bowl-score-v1",
   "title": "樂譜標題（20字內）",
   "description": "療癒意境與編制簡述（60字內）",
-  "tuningRef": 432,
+  "tuningRef": ${refHz},
   "durationSec": ${durOpt === 'auto' ? 90 : Number(durOpt)},
   "reverbSpace": "zen",
   "reverbMix": 0.38,
   "ambience": { "rain": 0.0, "stream": 0.0, "wind": 0.0 },
   "bowls": [
-    { "label": "海底輪 · C3", "type": "jambati", "noteSpec": "C3", "freq": 128.43, "volume": 1.0, "pan": -0.45, "tint": "#c95b5b" }
+    { "label": "海底輪 · C3", "type": "jambati", "noteSpec": "C3", "freq": ${c3Sample}, "volume": 1.0, "pan": -0.45, "tint": "#c95b5b" }
   ],
   "events": [
     { "time": 0.8, "bowlIndex": 0, "type": "strike", "mallet": "felt", "velocity": 0.82, "rim": 0.58, "note": "開場定靜・緩慢深吸氣" },
@@ -5354,8 +5942,8 @@ ${bowlSection}
 - "crystal": Frosted quartz crystal bowl (luminous high-Q pure sustain, ~26s decay)
 - "rin": Japanese temple bell / Dobachi (crisp silver chime overtones, ~15s decay)
 
-Reference frequencies at A=432Hz (freq):
-Earth Om=136.10, C3=128.43, D3=144.16, E3=161.82, F3=171.44, G3=192.43, A3=216.00, B3=242.45, C4=256.87, D4=288.33, E4=323.63, F4=342.88, G4=384.87, A4=432.00, B4=484.90
+Reference frequencies at A4=${refHz}Hz (freq):
+${refFreqLine}
 Suggested hex colors (tint): #c89648, #d47a4a, #948774, #d9e4ec, #c95b5b, #d98245, #d6b247, #5fa378, #5898b8, #6c7eb8, #ab84b8`;
 
         return `You are an expert sound-healing practitioner and acoustic singing bowl composer. Design a complete singing bowl timeline score for "Singing Bowl Sanctuary" based on the request below, and output ONLY a single valid JSON object (no extra commentary).
@@ -5381,13 +5969,13 @@ ${bowlSectionEn}
   "format": "singing-bowl-score-v1",
   "title": "Short Poetic Title",
   "description": "Brief description of the ensemble and healing mood",
-  "tuningRef": 432,
+  "tuningRef": ${refHz},
   "durationSec": ${durOpt === 'auto' ? 90 : Number(durOpt)},
   "reverbSpace": "zen",
   "reverbMix": 0.38,
   "ambience": { "rain": 0.0, "stream": 0.0, "wind": 0.0 },
   "bowls": [
-    { "label": "Root · C3", "type": "jambati", "noteSpec": "C3", "freq": 128.43, "volume": 1.0, "pan": -0.45, "tint": "#c95b5b" }
+    { "label": "Root · C3", "type": "jambati", "noteSpec": "C3", "freq": ${c3Sample}, "volume": 1.0, "pan": -0.45, "tint": "#c95b5b" }
   ],
   "events": [
     { "time": 0.8, "bowlIndex": 0, "type": "strike", "mallet": "felt", "velocity": 0.82, "rim": 0.58, "note": "Opening grounding strike · Slow inhale" },
@@ -5534,8 +6122,37 @@ ${bowlSectionEn}
       });
 
       function updateTuningRefButtonsUI() {
-        document.getElementById('ref432Btn').classList.toggle('active', state.tuningRef === 432);
-        document.getElementById('ref440Btn').classList.toggle('active', state.tuningRef === 440);
+        const r = Number(state.tuningRef) || 432;
+        document.getElementById('ref432Btn').classList.toggle('active', Math.abs(r - 432) < 0.01);
+        document.getElementById('ref440Btn').classList.toggle('active', Math.abs(r - 440) < 0.01);
+        const ref444El = document.getElementById('ref444Btn');
+        if (ref444El) ref444El.classList.toggle('active', Math.abs(r - 444) < 0.01);
+        const customInput = document.getElementById('customTuningRefInput');
+        if (customInput) {
+          customInput.value = Number.isInteger(r) ? String(r) : String(+r.toFixed(2));
+        }
+      }
+
+      function applyTuningReference(rawVal, showFeedback = true) {
+        const parsed = parseFloat(rawVal);
+        if (!Number.isFinite(parsed)) {
+          updateTuningRefButtonsUI();
+          return;
+        }
+        const ref = +Math.min(466, Math.max(415, parsed)).toFixed(2);
+        state.tuningRef = ref;
+        if (state.score) state.score.tuningRef = ref;
+        updateTuningRefButtonsUI();
+        state.bowls.forEach(b => {
+          if (b.noteSpec) {
+            const m = b.noteSpec.match(/^([A-G]#?)(\d)$/);
+            if (m) b.freq = midiToFreq(noteToMidi(m[1], parseInt(m[2], 10)), ref);
+          }
+        });
+        renderStageBowls();
+        renderScriptTable();
+        refreshAiPromptPreview();
+        if (showFeedback) showToast(t('toastTuningChanged', { ref }));
       }
 
       document.querySelectorAll('#globalMalletGroup .seg-btn').forEach(btn => {
@@ -5590,6 +6207,11 @@ ${bowlSectionEn}
 
       document.getElementById('liveWavRecordBtn').addEventListener('click', toggleLiveWavRecording);
 
+      document.getElementById('wakeLockBtn').addEventListener('click', () => {
+        state.keepAwake = !state.keepAwake;
+        syncScreenWakeLock(true);
+      });
+
       document.getElementById('zenDimBtn').addEventListener('click', (e) => {
         state.zenDim = !state.zenDim;
         document.body.classList.toggle('zen-dim', state.zenDim);
@@ -5615,19 +6237,12 @@ ${bowlSectionEn}
 
       document.querySelectorAll('#tuningRefGroup .seg-btn').forEach(btn => {
         btn.addEventListener('click', () => {
-          const ref = parseInt(btn.dataset.ref, 10);
-          state.tuningRef = ref;
-          updateTuningRefButtonsUI();
-          state.bowls.forEach(b => {
-            if (b.noteSpec) {
-              const m = b.noteSpec.match(/^([A-G]#?)(\d)$/);
-              if (m) b.freq = midiToFreq(noteToMidi(m[1], parseInt(m[2], 10)), ref);
-            }
-          });
-          renderStageBowls();
-          renderScriptTable();
-          showToast(t('toastTuningChanged', { ref }));
+          applyTuningReference(btn.dataset.ref, true);
         });
+      });
+
+      document.getElementById('customTuningRefInput').addEventListener('change', (e) => {
+        applyTuningReference(e.target.value, true);
       });
 
       document.getElementById('addBowlBtn').addEventListener('click', () => {
@@ -5652,6 +6267,7 @@ ${bowlSectionEn}
         openBowlEditModal(idx);
       });
 
+      document.getElementById('releaseAllBtn').addEventListener('click', () => releaseAllBowls(false));
       document.getElementById('dampAllBtn').addEventListener('click', () => dampAllBowls(false));
 
       document.getElementById('scoreLibrarySelect').addEventListener('change', (e) => {
@@ -5826,7 +6442,7 @@ ${bowlSectionEn}
         state.score.title = newTitle;
         state.score.customDesc = newDesc;
         state.score.description = newDesc;
-        document.getElementById('scoreDescriptionBanner').textContent = newDesc;
+        syncScoreDescBanners();
         document.getElementById('scoreMetaModal').classList.remove('open');
         saveCurrentScoreToLibrary();
       });
@@ -5853,8 +6469,24 @@ ${bowlSectionEn}
         e.target.value = '';
       });
 
+      document.querySelectorAll('#appModeGroup .mode-tab-btn').forEach(btn => {
+        btn.addEventListener('click', () => {
+          if (btn.dataset.mode && btn.dataset.mode !== state.appMode) {
+            setAppMode(btn.dataset.mode, true);
+          }
+        });
+      });
+
+      document.getElementById('toggleStageToolsBtn').addEventListener('click', () => {
+        state.stageCollapsed = !state.stageCollapsed;
+        try {
+          localStorage.setItem(STORAGE_KEY_STG_COLLAPSED, state.stageCollapsed ? '1' : '0');
+        } catch (e) {}
+        updateAppModeUI();
+      });
+
       document.getElementById('seqPlayBtn').addEventListener('click', toggleSequencerPlay);
-      document.getElementById('seqStopBtn').addEventListener('click', stopSequencer);
+      document.getElementById('seqStopBtn').addEventListener('click', () => stopSequencer(false));
       document.getElementById('seqRecordBtn').addEventListener('click', toggleSequencerRecord);
 
       document.getElementById('seqLoopCheckbox').addEventListener('change', (e) => {
@@ -5871,21 +6503,46 @@ ${bowlSectionEn}
         state.seqSpeed = parseFloat(e.target.value) || 1.0;
       });
       document.getElementById('meditationTimerSelect').addEventListener('change', (e) => {
-        state.meditationLimitSec = parseInt(e.target.value, 10) || 0;
-        state.meditationRemainingSec = state.meditationLimitSec;
+        const sec = parseInt(e.target.value, 10) || 0;
+        state.meditationLimitSec = sec;
+        state.meditationRemainingSec = sec;
+        state.meditationTimerRunning = sec > 0;
+        if (state.fadingOutMeditation && audioCtx) {
+          const now = audioCtx.currentTime;
+          if (masterGain) {
+            masterGain.gain.cancelScheduledValues(now);
+            masterGain.gain.setValueAtTime(0.76, now);
+          }
+          if (ambNodes) {
+            ambNodes.rainGain.gain.cancelScheduledValues(now);
+            ambNodes.rainGain.gain.setValueAtTime(state.ambience.rain * 0.38, now);
+            ambNodes.streamGain.gain.cancelScheduledValues(now);
+            ambNodes.streamGain.gain.setValueAtTime(state.ambience.stream * 0.55, now);
+            ambNodes.windGain.gain.cancelScheduledValues(now);
+            ambNodes.windGain.gain.setValueAtTime(state.ambience.wind * 0.52, now);
+          }
+        }
+        state.fadingOutMeditation = false;
+        lastWallTickMs = performance.now();
         updateTimeReadoutUI();
+        syncScreenWakeLock(false);
+        if (sec > 0) {
+          showToast(t('toastMedTimerSet', { min: Math.round(sec / 60) }));
+        } else {
+          showToast(t('toastMedTimerOff'));
+        }
+      });
+
+      document.getElementById('meditationFinishSelect').addEventListener('change', (e) => {
+        state.meditationFinishMode = e.target.value || 'fade_all';
       });
 
       document.querySelectorAll('#scoreViewTabs .seg-btn').forEach(btn => {
         btn.addEventListener('click', () => {
           state.scoreView = btn.dataset.view;
           document.querySelectorAll('#scoreViewTabs .seg-btn').forEach(b => b.classList.toggle('active', b === btn));
-          const isTl = state.scoreView === 'timeline';
-          document.getElementById('timelineViewWrap').classList.toggle('hidden', !isTl);
-          document.getElementById('timelineEditTools').style.display = isTl ? '' : 'none';
-          document.getElementById('timelineZoomGroup').style.display = isTl ? '' : 'none';
-          document.getElementById('scriptViewWrap').classList.toggle('active', !isTl);
-          if (isTl) drawTimeline();
+          updateAppModeUI();
+          if (state.scoreView === 'timeline') drawTimeline();
           else renderScriptTable();
         });
       });
@@ -5988,7 +6645,7 @@ ${bowlSectionEn}
           return;
         }
         const keyIdx = SHIFT_KEY_CODES.indexOf(e.code);
-        if (keyIdx >= 0 && keyIdx < state.bowls.length && !e.ctrlKey && !e.metaKey && !e.altKey) {
+        if (state.appMode === 'studio' && keyIdx >= 0 && keyIdx < state.bowls.length && !e.ctrlKey && !e.metaKey && !e.altKey) {
           e.preventDefault();
           if (e.shiftKey) toggleBowlAutoSing(keyIdx);
           else triggerLiveStrike(keyIdx);
@@ -6091,7 +6748,9 @@ ${bowlSectionEn}
             vis.modes[0] *= Math.pow(0.5, dt / Math.max(1.4, dec * 0.28));
             vis.modes[1] *= Math.pow(0.5, dt / Math.max(1.0, dec * 0.20));
             vis.modes[2] *= Math.pow(0.5, dt / Math.max(0.6, dec * 0.12));
-            drawSingleBowlCanvas(idx, sec);
+            if (state.appMode === 'studio') {
+              drawSingleBowlCanvas(idx, sec);
+            }
           }
         });
 
@@ -6107,7 +6766,7 @@ ${bowlSectionEn}
           document.getElementById('liveWavRecordLabel').textContent = t('liveWavRec', { mm, ss });
         }
 
-        if (state.seqPlaying && state.scoreView === 'timeline') {
+        if (state.seqPlaying && (state.appMode === 'listen' || state.scoreView === 'timeline')) {
           syncTimelineAutoFollow(false);
           drawTimeline();
         }
@@ -6159,6 +6818,8 @@ ${bowlSectionEn}
       loadSavedStateFromStorage();
       applyStaticTranslations();
       loadScoreById('builtin_fifths', true);
+      updateTuningRefButtonsUI();
+      updateAppModeUI();
       updateTransportButtonsUI();
       requestAnimationFrame(animationLoop);
     })();
