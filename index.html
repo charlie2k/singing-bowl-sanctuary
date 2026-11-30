@@ -4,7 +4,7 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Singing Bowl Sanctuary | Modal Synthesis &amp; Timeline Score Studio</title>
-  <meta name="description" content="Single-file singing bowl interactive sanctuary and auto-following visual timeline score studio with modal physical synthesis, AI prompt score composer, bilingual EN/ZH UI, and lossless WAV export." />
+  <meta name="description" content="Single-file singing bowl interactive sanctuary and auto-following visual timeline score studio with modal synthesis, physical Foley rain/stream/wind soundscapes, AI prompt score composer, bilingual EN/ZH UI, and lossless WAV export." />
   <!--
     Zero Third-Party Assets Notice / 版權聲明:
     100% original handwritten HTML5 / CSS3 / SVG / JavaScript (Web Audio API & Canvas 2D) standalone file.
@@ -1024,29 +1024,29 @@
 
       <div class="mixer-channel">
         <div class="mixer-channel-top">
-          <span data-i18n="lblRain">山林細雨（合成雨聲）</span>
+          <span data-i18n="lblRain">山林細雨（物理擬音）</span>
           <span class="mono-val" id="ambRainVal">0%</span>
         </div>
         <input type="range" id="ambRainSlider" min="0" max="100" value="0" />
-        <span class="hint-text" data-i18n="hintRain">溫潤粉紅雨幕與微細水滴聲</span>
+        <span class="hint-text" data-i18n="hintRain">物理擬音：遠山雨霧・濕葉淅瀝與屋簷雨滴</span>
       </div>
 
       <div class="mixer-channel">
         <div class="mixer-channel-top">
-          <span data-i18n="lblStream">幽谷溪流（合成水聲）</span>
+          <span data-i18n="lblStream">幽谷溪流（物理擬音）</span>
           <span class="mono-val" id="ambStreamVal">0%</span>
         </div>
         <input type="range" id="ambStreamSlider" min="0" max="100" value="0" />
-        <span class="hint-text" data-i18n="hintStream">多頻段慢速共振潺潺流水</span>
+        <span class="hint-text" data-i18n="hintStream">物理擬音：五處立體石灘水花與石穴湍流</span>
       </div>
 
       <div class="mixer-channel">
         <div class="mixer-channel-top">
-          <span data-i18n="lblWind">松間微風（合成風聲）</span>
+          <span data-i18n="lblWind">松間微風（物理擬音）</span>
           <span class="mono-val" id="ambWindVal">0%</span>
         </div>
         <input type="range" id="ambWindSlider" min="0" max="100" value="0" />
-        <span class="hint-text" data-i18n="hintWind">深沉呼吸感林間氣流起伏</span>
+        <span class="hint-text" data-i18n="hintWind">物理擬音：山谷陣風推移與松針沙沙松濤</span>
       </div>
     </section>
 
@@ -1456,12 +1456,12 @@
           spaceZen: '木造禪堂 (3.2s)',
           spaceCave: '石窟古寺 (5.0s)',
           lblReverbMix: '空間殘響深度',
-          lblRain: '山林細雨（合成雨聲）',
-          hintRain: '溫潤粉紅雨幕與微細水滴聲',
-          lblStream: '幽谷溪流（合成水聲）',
-          hintStream: '多頻段慢速共振潺潺流水',
-          lblWind: '松間微風（合成風聲）',
-          hintWind: '深沉呼吸感林間氣流起伏',
+          lblRain: '山林細雨（物理擬音）',
+          hintRain: '物理擬音：遠山雨霧・濕葉淅瀝與屋簷雨滴',
+          lblStream: '幽谷溪流（物理擬音）',
+          hintStream: '物理擬音：五處立體石灘水花與石穴湍流',
+          lblWind: '松間微風（物理擬音）',
+          hintWind: '物理擬音：山谷陣風推移與松針沙沙松濤',
 
           lblEnsemble: '舞台缽陣編制',
           ensChakraBronze: '七脈輪標準組（7 缽 · 手工銅缽混搭）',
@@ -1722,12 +1722,12 @@
           spaceZen: 'Wooden Zen Hall (3.2s)',
           spaceCave: 'Stone Cave Temple (5.0s)',
           lblReverbMix: 'Reverb Mix',
-          lblRain: 'Mountain Rain (Procedural)',
-          hintRain: 'Warm pink rain curtain & soft droplets',
-          lblStream: 'Valley Stream (Procedural)',
-          hintStream: 'Multi-band gentle flowing water',
-          lblWind: 'Pine Wind (Procedural)',
-          hintWind: 'Slow breathing forest breeze',
+          lblRain: 'Mountain Rain (Foley)',
+          hintRain: 'Foley rain mist, wet-leaf patter & eaves drips',
+          lblStream: 'Valley Stream (Foley)',
+          hintStream: '5-zone 3D stone-riffle splash & fluid-cavity brook',
+          lblWind: 'Pine Wind (Foley)',
+          hintWind: 'Turbulent valley gusts & pine-needle sigh',
 
           lblEnsemble: 'Ensemble',
           ensChakraBronze: '7 Chakras Standard (7 Handmade Bronze Bowls)',
@@ -2566,236 +2566,443 @@
         return buf;
       }
 
-      function createPinkNoiseBuffer(ctx, seconds = 17.3) {
-        const sr = ctx.sampleRate;
-        const len = Math.floor(sr * seconds);
-        const cross = Math.floor(sr * 1.25);
-        const total = len + cross;
-        const buf = ctx.createBuffer(2, len, sr);
-        for (let ch = 0; ch < 2; ch++) {
-          const raw = new Float32Array(total);
-          let b0 = 0, b1 = 0, b2 = 0, b3 = 0, b4 = 0, b5 = 0, b6 = 0;
-          for (let i = 0; i < total; i++) {
-            const white = Math.random() * 2 - 1;
-            b0 = 0.99886 * b0 + white * 0.0555179;
-            b1 = 0.99332 * b1 + white * 0.0750759;
-            b2 = 0.96900 * b2 + white * 0.1538520;
-            b3 = 0.86650 * b3 + white * 0.3104856;
-            b4 = 0.55000 * b4 + white * 0.5329522;
-            b5 = -0.7616 * b5 - white * 0.0168980;
-            raw[i] = (b0 + b1 + b2 + b3 + b4 + b5 + b6 + white * 0.5362) * 0.032;
-            b6 = white * 0.115926;
+      const ambienceFoleyPcmCache = new Map();
+
+      function makeSeededRng(seed) {
+        let s = (seed >>> 0) || 987654321;
+        return () => {
+          s ^= s << 13; s >>>= 0;
+          s ^= s >>> 17; s >>>= 0;
+          s ^= s << 5; s >>>= 0;
+          return (s >>> 0) / 4294967296;
+        };
+      }
+
+      function makePeriodicTurbulenceCurve(len, maxK, decayPow, rand, phaseShift = 0) {
+        const amps = [], phases = [];
+        for (let k = 1; k <= maxK; k++) {
+          amps.push(Math.pow(k, -decayPow));
+          phases.push(rand() * Math.PI * 2 + k * phaseShift);
+        }
+        const step = 128;
+        const gN = Math.ceil(len / step) + 3;
+        const grid = new Float32Array(gN);
+        let mn = 1e9, mx = -1e9;
+        for (let g = 0; g < gN; g++) {
+          const u = (2 * Math.PI * ((g * step) % len)) / len;
+          let v = 0;
+          for (let k = 0; k < maxK; k++) v += amps[k] * Math.cos((k + 1) * u + phases[k]);
+          grid[g] = v;
+          if (v < mn) mn = v;
+          if (v > mx) mx = v;
+        }
+        const span = Math.max(1e-5, mx - mn);
+        for (let g = 0; g < gN; g++) {
+          grid[g] = Math.max(0, Math.min(1, (grid[g] - mn) / span));
+        }
+        return (sampleIdx) => {
+          const w = ((sampleIdx % len) + len) % len;
+          const p = w / step;
+          const i0 = Math.floor(p);
+          const val = grid[i0] + (grid[i0 + 1] - grid[i0]) * (p - i0);
+          return val <= 0 ? 0 : (val >= 1 ? 1 : val);
+        };
+      }
+
+      function wrapAndNormalizeStereoFoley(rawL, rawR, len, cross, targetRms) {
+        const outL = new Float32Array(len);
+        const outR = new Float32Array(len);
+        let sumSq = 0;
+        for (let i = 0; i < len; i++) {
+          let l = rawL[i], r = rawR[i];
+          if (i < cross) {
+            const th = (i / cross) * (Math.PI * 0.5);
+            const c = Math.cos(th), s = Math.sin(th);
+            l = rawL[len + i] * c + rawL[i] * s;
+            r = rawR[len + i] * c + rawR[i] * s;
           }
-          const out = buf.getChannelData(ch);
-          for (let i = 0; i < len; i++) {
-            if (i < cross) {
-              const theta = (i / cross) * (Math.PI * 0.5);
-              out[i] = raw[len + i] * Math.cos(theta) + raw[i] * Math.sin(theta);
-            } else {
-              out[i] = raw[i];
+          if (!Number.isFinite(l)) l = 0;
+          if (!Number.isFinite(r)) r = 0;
+          outL[i] = l;
+          outR[i] = r;
+          sumSq += 0.5 * (l * l + r * r);
+        }
+        const rms = Math.sqrt(sumSq / len);
+        const gain = rms > 1e-7 ? (targetRms / rms) : 0;
+        for (let i = 0; i < len; i++) {
+          outL[i] = Math.tanh(outL[i] * gain);
+          outR[i] = Math.tanh(outR[i] * gain);
+        }
+        return [outL, outR];
+      }
+
+      // Physical Foley 1: Mountain Rain (silky distant shower mist + wet-foliage micro-patter + temple-eaves water drips)
+      function synthFoleyRainPcm(sr, seconds, seed) {
+        const rand = makeSeededRng(seed);
+        const len = Math.floor(sr * seconds);
+        const cross = Math.floor(sr * 1.1);
+        const total = len + cross;
+        const rawL = new Float32Array(total);
+        const rawR = new Float32Array(total);
+
+        const showerL = makePeriodicTurbulenceCurve(len, 5, 1.5, rand, 0.0);
+        const showerR = makePeriodicTurbulenceCurve(len, 5, 1.5, rand, 0.45);
+
+        let hp1L = 0, prev1L = 0, lp1L = 0, lp2L = 0;
+        let hp1R = 0, prev1R = 0, lp1R = 0, lp2R = 0;
+        const hpA = Math.exp((-2 * Math.PI * 780) / sr);
+        const lpA = 1 - Math.exp((-2 * Math.PI * 3150) / sr);
+        for (let i = 0; i < total; i++) {
+          const swL = 0.78 + 0.30 * showerL(i);
+          const swR = 0.78 + 0.30 * showerR(i);
+          const wL = rand() * 2 - 1, wR = rand() * 2 - 1;
+          hp1L = hpA * (hp1L + wL - prev1L); prev1L = wL;
+          lp1L += lpA * (hp1L - lp1L); lp2L += lpA * (lp1L - lp2L);
+          hp1R = hpA * (hp1R + wR - prev1R); prev1R = wR;
+          lp1R += lpA * (hp1R - lp1R); lp2R += lpA * (lp1R - lp2R);
+          rawL[i] = lp2L * 0.017 * swL;
+          rawR[i] = lp2R * 0.017 * swR;
+        }
+
+        const fineDrops = Math.floor((total / sr) * 215);
+        for (let d = 0; d < fineDrops; d++) {
+          const durS = Math.floor(sr * (0.0018 + rand() * 0.0038));
+          const start = Math.floor(rand() * (total - durS - 320));
+          const pan = rand();
+          const gL = 1 - pan * 0.84, gR = 0.16 + pan * 0.84;
+          const sw = 0.76 + 0.32 * showerL(start);
+          const amp = (0.013 + 0.045 * Math.pow(rand(), 2.0)) * sw;
+          const fLow = 480 + rand() * 1050;
+          const fHigh = fLow + 950 + rand() * 2200;
+          const aHp = Math.exp((-2 * Math.PI * fLow) / sr);
+          const aLp = 1 - Math.exp((-2 * Math.PI * Math.min(4100, fHigh)) / sr);
+          const attS = Math.max(8, Math.floor(sr * 0.00065));
+          const tau = durS * 0.30;
+          const reflLag = Math.floor(sr * (0.003 + rand() * 0.004));
+          let hp = 0, prev = 0, lp = 0;
+          for (let i = 0; i < durS; i++) {
+            const w = rand() * 2 - 1;
+            hp = aHp * (hp + w - prev); prev = w;
+            lp += aLp * (hp - lp);
+            const att = i < attS ? (i + 1) / attS : 1;
+            const s = lp * amp * att * Math.exp(-i / tau);
+            rawL[start + i] += s * gL;
+            rawR[start + i] += s * gR;
+            rawL[start + reflLag + i] += s * gR * 0.22;
+            rawR[start + reflLag + i] += s * gL * 0.22;
+          }
+        }
+
+        const eavesDrops = Math.floor((total / sr) * 13);
+        for (let d = 0; d < eavesDrops; d++) {
+          const durS = Math.floor(sr * (0.006 + rand() * 0.008));
+          const start = Math.floor(rand() * (total - durS - 420));
+          const pan = 0.08 + rand() * 0.84;
+          const gL = 1 - pan * 0.80, gR = 0.20 + pan * 0.80;
+          const amp = 0.020 + 0.036 * Math.pow(rand(), 1.7);
+          const f0 = 680 + Math.pow(rand(), 1.15) * 1150;
+          const f1 = f0 * (1.10 + rand() * 0.12);
+          const qDamp = 1 / (4.6 + rand() * 3.0);
+          let fCur = 2 * Math.sin((Math.PI * f0) / sr);
+          const df = (2 * Math.sin((Math.PI * f1) / sr) - fCur) / durS;
+          const excLen = Math.max(10, Math.floor(sr * 0.0014));
+          const reflLag = Math.floor(sr * (0.005 + rand() * 0.006));
+          let bp = 0, lp = 0;
+          for (let i = 0; i < durS; i++) {
+            const excEnv = i < excLen ? Math.sin(((i + 1) / excLen) * Math.PI) : 0.04 * Math.exp(-i / (durS * 0.3));
+            const hp = (rand() * 2 - 1) * excEnv - lp - qDamp * bp;
+            bp += fCur * hp; lp += fCur * bp; fCur += df;
+            const s = bp * amp;
+            rawL[start + i] += s * gL;
+            rawR[start + i] += s * gR;
+            rawL[start + reflLag + i] += s * gR * 0.24;
+            rawR[start + reflLag + i] += s * gL * 0.24;
+          }
+        }
+
+        return wrapAndNormalizeStereoFoley(rawL, rawR, len, cross, 0.185);
+      }
+
+      // Physical Foley 2: Valley Stream (5 stationary 3D creek stone riffles + turbulent splash-excited sweeping water cavities)
+      function synthFoleyStreamPcm(sr, seconds, seed) {
+        const rand = makeSeededRng(seed);
+        const len = Math.floor(sr * seconds);
+        const cross = Math.floor(sr * 1.2);
+        const total = len + cross;
+        const rawL = new Float32Array(total);
+        const rawR = new Float32Array(total);
+
+        const rushModL = makePeriodicTurbulenceCurve(len, 26, 0.95, rand, 0.2);
+        const rushModR = makePeriodicTurbulenceCurve(len, 26, 0.95, rand, 2.1);
+        const slowModL = makePeriodicTurbulenceCurve(len, 5, 1.4, rand, 1.1);
+        const slowModR = makePeriodicTurbulenceCurve(len, 5, 1.4, rand, 3.7);
+
+        let b0L = 0, b1L = 0, b2L = 0, hpL = 0, prevL = 0, lpL = 0;
+        let b0R = 0, b1R = 0, b2R = 0, hpR = 0, prevR = 0, lpR = 0;
+        const hpRush = Math.exp((-2 * Math.PI * 240) / sr);
+        const lpRush = 1 - Math.exp((-2 * Math.PI * 3300) / sr);
+
+        for (let i = 0; i < total; i++) {
+          const envL = (0.48 + 0.72 * Math.pow(rushModL(i), 1.45)) * (0.82 + 0.28 * slowModL(i));
+          const envR = (0.48 + 0.72 * Math.pow(rushModR(i), 1.45)) * (0.82 + 0.28 * slowModR(i));
+
+          const wL = rand() * 2 - 1;
+          b0L = 0.995 * b0L + wL * 0.035; b1L = 0.975 * b1L + wL * 0.055; b2L = 0.910 * b2L + wL * 0.095;
+          const waterNoiseL = b0L + b1L + b2L + wL * 0.055;
+          hpL = hpRush * (hpL + waterNoiseL - prevL); prevL = waterNoiseL;
+          lpL += lpRush * (hpL - lpL);
+
+          const wR = rand() * 2 - 1;
+          b0R = 0.995 * b0R + wR * 0.035; b1R = 0.975 * b1R + wR * 0.055; b2R = 0.910 * b2R + wR * 0.095;
+          const waterNoiseR = b0R + b1R + b2R + wR * 0.055;
+          hpR = hpRush * (hpR + waterNoiseR - prevR); prevR = waterNoiseR;
+          lpR += lpRush * (hpR - lpR);
+
+          rawL[i] = lpL * 0.044 * envL;
+          rawR[i] = lpR * 0.044 * envR;
+        }
+
+        const addWaterCavity = (startSamp, f0, f1, durSec, Q, amp, pan, splashRatio) => {
+          const durS = Math.floor(sr * durSec);
+          if (startSamp < 0 || startSamp + durS + Math.floor(sr * 0.038) >= total) return;
+          const gL = 1 - pan * 0.84, gR = 0.16 + pan * 0.84;
+          const r1 = Math.floor(sr * (0.009 + (1 - pan) * 0.007));
+          const r2 = Math.floor(sr * (0.021 + pan * 0.009));
+
+          const step = 32;
+          let y1 = 0, y2 = 0, spLp = 0;
+          const excS = Math.max(12, Math.floor(durS * splashRatio));
+          const normGain = (1 - Math.exp((-Math.PI * (f0 / Q)) / sr)) * Math.sqrt(Q * 0.55);
+
+          for (let b0 = 0; b0 < durS; b0 += step) {
+            const bEnd = Math.min(durS, b0 + step);
+            const u = b0 / durS;
+            const fCur = Math.min(sr * 0.40, f0 + (f1 - f0) * (u * u));
+            const bw = Math.max(20, fCur / Q);
+            const poleR = Math.exp((-Math.PI * bw) / sr);
+            const twoRCos = 2 * poleR * Math.cos((2 * Math.PI * fCur) / sr);
+            const rSq = poleR * poleR;
+
+            for (let i = b0; i < bEnd; i++) {
+              const w = rand() * 2 - 1;
+              const burstEnv = i < excS
+                ? Math.sin(((i + 1) / excS) * Math.PI)
+                : 0.10 * Math.exp(-(i - excS) / (durS * 0.28));
+              const windowEnv = i > durS * 0.72 ? Math.cos(((i - durS * 0.72) / (durS * 0.28)) * Math.PI * 0.5) : 1.0;
+              const y = (w * burstEnv * normGain) + twoRCos * y1 - rSq * y2;
+              y2 = y1; y1 = y;
+
+              spLp += 0.32 * (w - spLp);
+              const spray = i < excS ? spLp * burstEnv * 0.06 : 0;
+              const val = (y + spray) * amp * windowEnv;
+
+              rawL[startSamp + i] += val * gL;
+              rawR[startSamp + i] += val * gR;
+              rawL[startSamp + r1 + i] += val * gR * 0.26;
+              rawR[startSamp + r1 + i] += val * gL * 0.26;
+              rawL[startSamp + r2 + i] += val * gL * 0.13;
+              rawR[startSamp + r2 + i] += val * gR * 0.13;
             }
           }
-        }
-        return buf;
-      }
+        };
 
-      function createRainDropletBuffer(ctx, seconds = 13.7) {
-        const sr = ctx.sampleRate;
-        const len = Math.floor(sr * seconds);
-        const buf = ctx.createBuffer(2, len, sr);
-        const outL = buf.getChannelData(0);
-        const outR = buf.getChannelData(1);
-        const dropCount = Math.floor(seconds * 22);
-        for (let d = 0; d < dropCount; d++) {
-          const start = Math.floor(Math.random() * (len - Math.floor(sr * 0.025)));
-          const durSamp = Math.floor(sr * (0.0035 + Math.random() * 0.0065));
-          const amp = (0.012 + Math.random() * 0.024) * (Math.random() < 0.25 ? 1.35 : 0.75);
-          const pan = Math.random() * 0.8 + 0.1;
-          const freq = 1400 + Math.random() * 2200;
-          for (let i = 0; i < durSamp; i++) {
-            const env = Math.sin((i / durSamp) * Math.PI) * Math.exp(-i / (durSamp * 0.36));
-            const sig = (Math.sin((2 * Math.PI * freq * i) / sr) * 0.55 + (Math.random() * 2 - 1) * 0.45) * amp * env;
-            outL[start + i] += sig * (1 - pan * 0.65);
-            outR[start + i] += sig * (0.35 + pan * 0.65);
+        const riffleZones = [
+          { pan: 0.12, fMin: 720, fMax: 2350, rate: 10.5, countMin: 3, countMax: 7, qMin: 9.0,  qMax: 18.0, durMin: 0.011, durMax: 0.026, amp: 0.095, splash: 0.22 },
+          { pan: 0.32, fMin: 280, fMax: 780,  rate: 7.5,  countMin: 2, countMax: 5, qMin: 5.5,  qMax: 11.5, durMin: 0.022, durMax: 0.046, amp: 0.105, splash: 0.30 },
+          { pan: 0.50, fMin: 440, fMax: 1750, rate: 13.0, countMin: 4, countMax: 8, qMin: 3.5,  qMax: 8.5,  durMin: 0.014, durMax: 0.034, amp: 0.092, splash: 0.38 },
+          { pan: 0.70, fMin: 520, fMax: 1680, rate: 9.5,  countMin: 3, countMax: 7, qMin: 8.0,  qMax: 16.5, durMin: 0.013, durMax: 0.029, amp: 0.098, splash: 0.24 },
+          { pan: 0.88, fMin: 680, fMax: 2250, rate: 8.5,  countMin: 3, countMax: 6, qMin: 10.5, qMax: 20.0, durMin: 0.011, durMax: 0.026, amp: 0.090, splash: 0.20 }
+        ];
+
+        riffleZones.forEach((z, zIdx) => {
+          const zoneActivity = makePeriodicTurbulenceCurve(len, 9, 1.2, rand, zIdx * 1.3);
+          const numSloshes = Math.floor((total / sr) * z.rate);
+          for (let s = 0; s < numSloshes; s++) {
+            const baseStart = Math.floor(rand() * (total - Math.floor(sr * 0.42)));
+            const act = 0.48 + 0.72 * zoneActivity(baseStart);
+            if (rand() > act) continue;
+            const nDrops = z.countMin + Math.floor(rand() * (z.countMax - z.countMin + 1));
+            const baseF = z.fMin + Math.pow(rand(), 1.2) * (z.fMax - z.fMin);
+            let tOff = 0;
+            for (let d = 0; d < nDrops; d++) {
+              tOff += Math.floor(sr * (0.007 + rand() * 0.025));
+              const f0 = Math.min(z.fMax * 1.15, Math.max(z.fMin * 0.85, baseF * (0.82 + d * 0.06 + (rand() - 0.38) * 0.34)));
+              const chirp = 1.0 + (rand() < 0.80 ? (0.08 + rand() * 0.16) : -0.03);
+              const durSec = z.durMin + rand() * (z.durMax - z.durMin);
+              const Q = z.qMin + rand() * (z.qMax - z.qMin);
+              const amp = z.amp * (0.45 + 0.75 * Math.pow(rand(), 1.5)) * act * Math.pow(900 / Math.max(350, f0), 0.28);
+              const pan = Math.min(0.96, Math.max(0.04, z.pan + (rand() - 0.5) * 0.14));
+              addWaterCavity(baseStart + tOff, f0, f0 * chirp, durSec, Q, amp, pan, z.splash);
+            }
           }
+        });
+
+        return wrapAndNormalizeStereoFoley(rawL, rawR, len, cross, 0.165);
+      }
+
+      // Physical Foley 3: Pine Wind (sample-rate-invariant Kolmogorov gust swells + open valley breeze + silky Aeolian pine-needle whisper)
+      function synthFoleyWindPcm(sr, seconds, seed) {
+        const rand = makeSeededRng(seed);
+        const len = Math.floor(sr * seconds);
+        const cross = Math.floor(sr * 1.4);
+        const total = len + cross;
+        const rawL = new Float32Array(total);
+        const rawR = new Float32Array(total);
+
+        const gustL = makePeriodicTurbulenceCurve(len, 6, 1.70, rand, 1.2);
+        const gustR = makePeriodicTurbulenceCurve(len, 6, 1.70, rand, 0.75);
+        const swayL = makePeriodicTurbulenceCurve(len, 18, 1.15, rand, 1.7);
+        const swayR = makePeriodicTurbulenceCurve(len, 18, 1.15, rand, 3.9);
+
+        let b0L = 0, b1L = 0, b2L = 0, b0R = 0, b1R = 0, b2R = 0;
+        let airLp1L = 0, airLp2L = 0, airHpL = 0, airPrevL = 0;
+        let airLp1R = 0, airLp2R = 0, airHpR = 0, airPrevR = 0;
+        let pineBpL = 0, pineLpL = 0, pineBpR = 0, pineLpR = 0;
+        let needleBpL = 0, needleLpL = 0, needleBpR = 0, needleLpR = 0;
+
+        const srScale = 44100 / sr;
+        const hpAirA = Math.exp((-2 * Math.PI * 115) / sr);
+        const vFollow = 0.00015 * srScale;
+        const swFollow = 0.00038 * srScale;
+        let smoothVL = 0.35, smoothVR = 0.35;
+        let smoothSwL = 0.5, smoothSwR = 0.5;
+
+        for (let i = 0; i < total; i++) {
+          const gL = Math.max(0, Math.min(1, gustL(i)));
+          const gR = Math.max(0, Math.min(1, gustR(i)));
+          const targetVL = 0.16 + 0.82 * Math.pow(gL, 1.45);
+          const targetVR = 0.16 + 0.82 * Math.pow(gR, 1.45);
+          smoothVL += vFollow * (targetVL - smoothVL);
+          smoothVR += vFollow * (targetVR - smoothVR);
+          smoothSwL += swFollow * (swayL(i) - smoothSwL);
+          smoothSwR += swFollow * (swayR(i) - smoothSwR);
+
+          const wL = rand() * 2 - 1;
+          b0L = 0.9975 * b0L + wL * 0.028;
+          b1L = 0.9850 * b1L + wL * 0.035;
+          b2L = 0.9450 * b2L + wL * 0.052;
+          const pinkL = b0L + b1L + b2L + wL * 0.044;
+
+          const wR = rand() * 2 - 1;
+          b0R = 0.9975 * b0R + wR * 0.028;
+          b1R = 0.9850 * b1R + wR * 0.035;
+          b2R = 0.9450 * b2R + wR * 0.052;
+          const pinkR = b0R + b1R + b2R + wR * 0.044;
+
+          const aAirL = Math.min(0.25, (0.015 + 0.035 * smoothVL) * srScale);
+          const aAirR = Math.min(0.25, (0.015 + 0.035 * smoothVR) * srScale);
+          airHpL = hpAirA * (airHpL + pinkL - airPrevL); airPrevL = pinkL;
+          airHpR = hpAirA * (airHpR + pinkR - airPrevR); airPrevR = pinkR;
+          airLp1L += aAirL * (airHpL - airLp1L); airLp2L += aAirL * (airLp1L - airLp2L);
+          airLp1R += aAirR * (airHpR - airLp1R); airLp2R += aAirR * (airLp1R - airLp2R);
+          const airOutL = airLp2L * (0.09 + 0.36 * smoothVL * smoothVL);
+          const airOutR = airLp2R * (0.09 + 0.36 * smoothVR * smoothVR);
+
+          const fPineL = Math.min(0.45, (0.062 + 0.112 * smoothVL) * srScale);
+          const fPineR = Math.min(0.45, (0.062 + 0.112 * smoothVR) * srScale);
+          pineBpL += fPineL * (pinkL - pineLpL - 1.18 * pineBpL);
+          pineLpL += fPineL * pineBpL;
+          pineBpR += fPineR * (pinkR - pineLpR - 1.18 * pineBpR);
+          pineLpR += fPineR * pineBpR;
+          const pineGainL = (0.04 + 0.56 * Math.pow(smoothVL, 1.55)) * (0.74 + 0.26 * smoothSwL);
+          const pineGainR = (0.04 + 0.56 * Math.pow(smoothVR, 1.55)) * (0.74 + 0.26 * smoothSwR);
+
+          const fNeedleL = Math.min(0.55, (0.18 + 0.24 * smoothVL) * srScale);
+          const fNeedleR = Math.min(0.55, (0.18 + 0.24 * smoothVR) * srScale);
+          needleBpL += fNeedleL * (wL * 0.22 - needleLpL - 1.32 * needleBpL);
+          needleLpL += fNeedleL * needleBpL;
+          needleBpR += fNeedleR * (wR * 0.22 - needleLpR - 1.32 * needleBpR);
+          needleLpR += fNeedleR * needleBpR;
+          const needleGainL = Math.max(0, smoothVL - 0.14) * smoothVL * (0.56 + 0.44 * smoothSwL) * 0.56;
+          const needleGainR = Math.max(0, smoothVR - 0.14) * smoothVR * (0.56 + 0.44 * smoothSwR) * 0.56;
+
+          rawL[i] = airOutL + pineBpL * pineGainL + needleBpL * needleGainL;
+          rawR[i] = airOutR + pineBpR * pineGainR + needleBpR * needleGainR;
         }
+
+        return wrapAndNormalizeStereoFoley(rawL, rawR, len, cross, 0.185);
+      }
+
+      function getFoleyStereoBuffer(ctx, kind, slot) {
+        const sr = ctx.sampleRate;
+        const cacheKey = `${kind}_${sr}_${slot}`;
+        let pcmPair = ambienceFoleyPcmCache.get(cacheKey);
+        if (!pcmPair) {
+          const dur = slot === 0
+            ? (kind === 'wind' ? 14.3 : 12.7)
+            : (kind === 'wind' ? 10.9 : 9.4);
+          const seed = (kind === 'rain' ? 1010 : (kind === 'stream' ? 2020 : 3030)) + slot * 7919;
+          if (kind === 'rain') pcmPair = synthFoleyRainPcm(sr, dur, seed);
+          else if (kind === 'stream') pcmPair = synthFoleyStreamPcm(sr, dur, seed);
+          else pcmPair = synthFoleyWindPcm(sr, dur, seed);
+          ambienceFoleyPcmCache.set(cacheKey, pcmPair);
+        }
+        const buf = ctx.createBuffer(2, pcmPair[0].length, sr);
+        buf.getChannelData(0).set(pcmPair[0]);
+        buf.getChannelData(1).set(pcmPair[1]);
         return buf;
       }
 
-      function setKRate(param) {
-        try { if (param && 'automationRate' in param) param.automationRate = 'k-rate'; } catch (e) {}
-      }
-
-      function setupAmbienceGraph(ctx, destNode, levels, totalDuration = null) {
+      function setupAmbienceGraph(ctx, destNode, levels, totalDuration = null, wetNode = null) {
         const isOffline = totalDuration !== null;
-        const needRain = !isOffline || levels.rain > 0.001;
-        const needStream = !isOffline || levels.stream > 0.001;
-        const needWind = !isOffline || levels.wind > 0.001;
-
-        const noiseBufA = createPinkNoiseBuffer(ctx, 13.7);
-        const noiseBufB = createPinkNoiseBuffer(ctx, 10.9);
         const now = ctx.currentTime;
 
         const ambClarityEQ = ctx.createBiquadFilter();
         ambClarityEQ.type = 'peaking';
-        ambClarityEQ.frequency.value = 260;
+        ambClarityEQ.frequency.value = 250;
         ambClarityEQ.Q.value = 0.85;
-        ambClarityEQ.gain.value = -2.8;
+        ambClarityEQ.gain.value = -2.4;
         ambClarityEQ.connect(destNode);
 
-        const makeDualBed = (offsetA, offsetB) => {
-          const mix = ctx.createGain();
-          mix.gain.value = 0.72;
+        if (wetNode) {
+          const ambWetSend = ctx.createGain();
+          ambWetSend.gain.value = 0.16;
+          ambClarityEQ.connect(ambWetSend);
+          ambWetSend.connect(wetNode);
+        }
+
+        const rainGain = ctx.createGain();
+        rainGain.gain.setValueAtTime(levels.rain * 0.38, now);
+        rainGain.connect(ambClarityEQ);
+
+        const streamGain = ctx.createGain();
+        streamGain.gain.setValueAtTime(levels.stream * 0.55, now);
+        streamGain.connect(ambClarityEQ);
+
+        const windGain = ctx.createGain();
+        windGain.gain.setValueAtTime(levels.wind * 0.52, now);
+        windGain.connect(ambClarityEQ);
+
+        const startedChannels = { rain: false, stream: false, wind: false };
+        const gainMap = { rain: rainGain, stream: streamGain, wind: windGain };
+
+        const ensureChannel = (kind) => {
+          if (startedChannels[kind] || !gainMap[kind]) return;
+          startedChannels[kind] = true;
+          const tStart = ctx.currentTime;
+          const bufA = getFoleyStereoBuffer(ctx, kind, 0);
+          const bufB = getFoleyStereoBuffer(ctx, kind, 1);
           [
-            { buf: noiseBufA, off: offsetA % 13.0, g: 0.74 },
-            { buf: noiseBufB, off: offsetB % 10.2, g: 0.68 }
+            { buf: bufA, off: 0.2, gain: 0.76 },
+            { buf: bufB, off: Math.min(3.7, bufB.duration * 0.4), gain: 0.66 }
           ].forEach(layer => {
             const src = ctx.createBufferSource();
             src.buffer = layer.buf;
             src.loop = true;
             const lg = ctx.createGain();
-            lg.gain.value = layer.g;
+            lg.gain.value = layer.gain;
             src.connect(lg);
-            lg.connect(mix);
-            src.start(now, layer.off);
-            if (isOffline) src.stop(now + totalDuration);
+            lg.connect(gainMap[kind]);
+            src.start(tStart, layer.off);
+            if (isOffline) src.stop(tStart + totalDuration);
           });
-          return mix;
         };
 
-        const attachSlowModulation = (param, baseVal, terms) => {
-          setKRate(param);
-          if (isOffline && totalDuration > 0.2) {
-            const steps = Math.max(8, Math.ceil(totalDuration * 12));
-            const curve = new Float32Array(steps);
-            for (let i = 0; i < steps; i++) {
-              const tSec = (i / (steps - 1)) * totalDuration;
-              let v = baseVal;
-              for (let k = 0; k < terms.length; k++) {
-                v += terms[k].depth * Math.sin(2 * Math.PI * terms[k].rate * tSec);
-              }
-              curve[i] = v;
-            }
-            param.setValueCurveAtTime(curve, now, totalDuration);
-          } else {
-            param.setValueAtTime(baseVal, now);
-            terms.forEach(cfg => {
-              const lfo = ctx.createOscillator();
-              lfo.type = 'sine';
-              lfo.frequency.value = cfg.rate;
-              const dg = ctx.createGain();
-              dg.gain.value = cfg.depth;
-              lfo.connect(dg);
-              dg.connect(param);
-              lfo.start(now);
-            });
-          }
-        };
+        if (levels.rain > 0.001) ensureChannel('rain');
+        if (levels.stream > 0.001) ensureChannel('stream');
+        if (levels.wind > 0.001) ensureChannel('wind');
 
-        const rainGain = ctx.createGain();
-        rainGain.gain.setValueAtTime(levels.rain * 0.38, now);
-        if (needRain) {
-          const dropBuf = createRainDropletBuffer(ctx, 11.3);
-          const rainBreath = ctx.createGain();
-          attachSlowModulation(rainBreath.gain, 0.88, [
-            { depth: 0.12, rate: 0.041 },
-            { depth: 0.07, rate: 0.107 }
-          ]);
-
-          const rainBed = makeDualBed(0.4, 5.7);
-          const rainHP = ctx.createBiquadFilter();
-          rainHP.type = 'highpass';
-          rainHP.frequency.value = 255;
-          const rainLP = ctx.createBiquadFilter();
-          rainLP.type = 'lowpass';
-          attachSlowModulation(rainLP.frequency, 2050, [
-            { depth: 340, rate: 0.053 },
-            { depth: 180, rate: 0.127 }
-          ]);
-
-          const dropSrc = ctx.createBufferSource();
-          dropSrc.buffer = dropBuf;
-          dropSrc.loop = true;
-          const dropBP = ctx.createBiquadFilter();
-          dropBP.type = 'bandpass';
-          dropBP.frequency.value = 2550;
-          dropBP.Q.value = 1.45;
-          const dropGain = ctx.createGain();
-          dropGain.gain.value = 0.48;
-          dropSrc.connect(dropBP);
-          dropBP.connect(dropGain);
-          dropGain.connect(rainBreath);
-          dropSrc.start(now, 1.3);
-          if (isOffline) dropSrc.stop(now + totalDuration);
-
-          rainBed.connect(rainHP);
-          rainHP.connect(rainLP);
-          rainLP.connect(rainBreath);
-          rainBreath.connect(rainGain);
-          rainGain.connect(ambClarityEQ);
-        }
-
-        const streamGain = ctx.createGain();
-        streamGain.gain.setValueAtTime(levels.stream * 0.55, now);
-        if (needStream) {
-          const streamBreath = ctx.createGain();
-          attachSlowModulation(streamBreath.gain, 0.90, [
-            { depth: 0.11, rate: 0.059 },
-            { depth: 0.06, rate: 0.149 }
-          ]);
-
-          const streamBed = makeDualBed(3.1, 7.8);
-          const streamRates = [0.11, 0.19, 0.31, 0.43];
-          [330, 590, 990, 1540].forEach((freq, idx) => {
-            const bp = ctx.createBiquadFilter();
-            bp.type = 'bandpass';
-            bp.Q.value = 3.1;
-            attachSlowModulation(bp.frequency, freq, [{ depth: freq * 0.23, rate: streamRates[idx] }]);
-            streamBed.connect(bp);
-            bp.connect(streamBreath);
-          });
-          streamBreath.connect(streamGain);
-          streamGain.connect(ambClarityEQ);
-        }
-
-        const windGain = ctx.createGain();
-        windGain.gain.setValueAtTime(levels.wind * 0.52, now);
-        if (needWind) {
-          const windBreath = ctx.createGain();
-          attachSlowModulation(windBreath.gain, 0.74, [
-            { depth: 0.24, rate: 0.037 },
-            { depth: 0.13, rate: 0.089 }
-          ]);
-
-          const windBed = makeDualBed(6.2, 2.4);
-          const windLowBP = ctx.createBiquadFilter();
-          windLowBP.type = 'bandpass';
-          windLowBP.Q.value = 1.85;
-          attachSlowModulation(windLowBP.frequency, 320, [
-            { depth: 135, rate: 0.049 },
-            { depth: 65, rate: 0.113 }
-          ]);
-
-          const windHighBP = ctx.createBiquadFilter();
-          windHighBP.type = 'bandpass';
-          windHighBP.Q.value = 2.4;
-          attachSlowModulation(windHighBP.frequency, 690, [
-            { depth: 220, rate: 0.079 },
-            { depth: 95, rate: 0.031 }
-          ]);
-          const windHighGain = ctx.createGain();
-          windHighGain.gain.value = 0.36;
-
-          windBed.connect(windLowBP);
-          windLowBP.connect(windBreath);
-          windBed.connect(windHighBP);
-          windHighBP.connect(windHighGain);
-          windHighGain.connect(windBreath);
-          windBreath.connect(windGain);
-          windGain.connect(ambClarityEQ);
-        }
-
-        return { rainGain, streamGain, windGain };
+        return { rainGain, streamGain, windGain, ensureChannel };
       }
 
       function initAudio() {
@@ -2828,7 +3035,7 @@
           masterGain.connect(masterComp);
           masterComp.connect(audioCtx.destination);
 
-          ambNodes = setupAmbienceGraph(audioCtx, masterGain, state.ambience, null);
+          ambNodes = setupAmbienceGraph(audioCtx, masterGain, state.ambience, null, reverbConvolver);
         }
         if (audioCtx.state === 'suspended') {
           audioCtx.resume();
@@ -3523,7 +3730,7 @@
           offComp.connect(offlineCtx.destination);
 
           if (state.ambience.rain > 0 || state.ambience.stream > 0 || state.ambience.wind > 0) {
-            setupAmbienceGraph(offlineCtx, offMaster, state.ambience, totalSec);
+            setupAmbienceGraph(offlineCtx, offMaster, state.ambience, totalSec, offConv);
           }
 
           const sorted = [...state.score.events].sort((a, b) => a.time - b.time);
@@ -5024,6 +5231,7 @@
             document.getElementById(sliderId).value = String(pct);
             document.getElementById(valId).textContent = pct + '%';
             if (ambNodes && audioCtx) {
+              if (lv > 0.001 && ambNodes.ensureChannel) ambNodes.ensureChannel(key);
               const gNode = key === 'rain' ? ambNodes.rainGain : (key === 'stream' ? ambNodes.streamGain : ambNodes.windGain);
               gNode.gain.setTargetAtTime(lv * scale, audioCtx.currentTime, 0.12);
             }
@@ -5370,6 +5578,7 @@ ${bowlSectionEn}
           state.ambience[key] = pct / 100;
           document.getElementById(valId).textContent = pct + '%';
           if (ambNodes && audioCtx) {
+            if (state.ambience[key] > 0.001 && ambNodes.ensureChannel) ambNodes.ensureChannel(key);
             const gNode = key === 'rain' ? ambNodes.rainGain : (key === 'stream' ? ambNodes.streamGain : ambNodes.windGain);
             gNode.gain.setTargetAtTime(state.ambience[key] * scale, audioCtx.currentTime, 0.12);
           }

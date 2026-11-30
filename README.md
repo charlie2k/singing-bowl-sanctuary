@@ -24,7 +24,7 @@ A self-contained, single-file interactive **Singing Bowl Sanctuary & Visual Time
   - **Frosted Quartz Crystal** (High-Q pure crystal singing bowl · 純白磨砂水晶缽)
   - **Rin / Dobachi** (Japanese temple bell · 日本寺院鈴磬)
 - Each model simulates **non-integer elastic shell overtone ratios `(2,0)`–`(6,0)`**, **paired mode-splitting natural acoustic beating**, **velocity-nonlinear timbre & subtle hand-forged / per-strike organic micro-variation**, **pitch bloom**, and **3 mallet materials** (*Wool Felt*, *Leather*, *Hardwood*).
-- **Acoustic Space & De-looped Organic Ambience**: Built-in algorithmic stereo convolution reverb (*Quiet Tea Room*, *Wooden Zen Hall*, *Stone Cave Temple*) plus seamless, dual-bed breathing *Mountain Rain*, *Valley Stream*, and *Pine Wind* soundscapes.
+- **Acoustic Space & Physical Foley Nature Ambience**: Built-in algorithmic stereo convolution reverb (*Quiet Tea Room*, *Wooden Zen Hall*, *Stone Cave Temple*) plus procedural physical Foley stereo soundscapes — *Mountain Rain* (shower mist, wet-leaf patter & eaves drips), *Valley Stream* (5 stationary 3D stone-riffle zones with splash-excited sweeping water cavities), and *Pine Wind* (sample-rate-invariant Kolmogorov valley gusts & Aeolian pine-needle sigh).
 
 ### 2. Interactive Stage & Cymatics Visualization · 互動缽陣與駐波水紋
 - **Flexible 1–12 Bowl Ensembles**: Switch between *Solo Earth Om (136.1 Hz)*, *Harmony Triad (3)*, *Pentatonic Zen (5)*, *7 Chakras Bronze / Crystal (7)*, *Planetary Cosmos (9)*, and *12-Note Chromatic Master (12)*, with `A = 432 Hz` or `A = 440 Hz` reference tuning and per-bowl **frequency, volume (20%–140%), and stereo pan** customization.
