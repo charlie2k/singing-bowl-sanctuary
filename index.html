@@ -4,7 +4,7 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Singing Bowl Sanctuary | Modal Synthesis &amp; Timeline Score Studio</title>
-  <meta name="description" content="Single-file singing bowl player &amp; studio with main-screen Pure Listening Mode (default) and Full Studio Mode, modal synthesis, Foley rain/stream/wind soundscapes, AI prompt composer, bilingual ZH/EN UI, and lossless WAV export." />
+  <meta name="description" content="Single-file singing bowl player &amp; studio with Pure Listening Mode (default) &amp; Full Studio Mode, 6 therapeutic presets, modal synthesis, Foley rain/stream/wind, acoustic-aware AI score composer, JSON schema diagnostics, and lossless 16/24-bit WAV export." />
   <!--
     Zero Third-Party Assets Notice / 版權聲明:
     100% original handwritten HTML5 / CSS3 / SVG / JavaScript (Web Audio API & Canvas 2D) standalone file.
@@ -884,13 +884,34 @@
       background: var(--accent-gold-soft);
     }
 
+    .ai-prefs-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(182px, 1fr));
+      gap: 7px 10px;
+      padding: 4px 0 2px;
+    }
+
+    .ai-pref-field {
+      display: flex;
+      flex-direction: column;
+      gap: 3px;
+      font-size: 11.5px;
+      color: var(--text-secondary);
+      min-width: 0;
+    }
+
+    .ai-pref-field select {
+      width: 100%;
+      max-width: 100%;
+    }
+
     .ai-options-row {
       display: flex;
       flex-wrap: wrap;
       align-items: center;
       justify-content: space-between;
       gap: 8px;
-      padding-top: 2px;
+      padding-top: 4px;
     }
 
     .ai-prompt-details {
@@ -911,8 +932,14 @@
     .ai-error-msg {
       display: none;
       font-size: 12px;
+      line-height: 1.48;
       color: var(--accent-cinnabar);
-      padding: 4px 2px 0;
+      background: var(--accent-cinnabar-soft);
+      border: 1px solid rgba(196, 86, 68, 0.45);
+      border-radius: var(--radius-sm);
+      padding: 7px 10px;
+      white-space: pre-wrap;
+      word-break: break-word;
     }
 
     .ai-error-msg.visible {
@@ -921,14 +948,16 @@
 
     .toast-banner {
       position: fixed;
-      bottom: 20px;
-      right: 20px;
+      bottom: 18px;
+      right: 16px;
+      max-width: min(460px, calc(100vw - 28px));
       background: var(--bg-elevated);
       color: var(--text-primary);
       border: 1px solid var(--accent-gold);
       border-radius: var(--radius-md);
-      padding: 10px 16px;
+      padding: 10px 15px;
       font-size: 13px;
+      line-height: 1.45;
       box-shadow: var(--shadow-soft);
       z-index: 150;
       opacity: 0;
@@ -1324,7 +1353,14 @@
         </div>
 
         <div class="transport-right studio-only">
-          <button type="button" class="btn btn-jade" id="exportScoreWavBtn" data-i18n="btnRenderWav" data-i18n-title="tipRenderWav" title="使用離線高速算繪將整首頌缽譜直接輸出為無損 16-bit 立體聲 WAV 音檔">
+          <div class="control-group" data-i18n-title="tipWavFormat" title="選擇匯出與現場錄音的無損 WAV 音質規格（內建防爆音峰值保護）">
+            <span class="control-label" data-i18n="lblWavFormat">WAV 規格</span>
+            <select id="wavFormatSelect">
+              <option value="44100_16" selected data-i18n="optWav44k16">44.1kHz / 16-bit</option>
+              <option value="48000_24" data-i18n="optWav48k24">48kHz / 24-bit</option>
+            </select>
+          </div>
+          <button type="button" class="btn btn-jade" id="exportScoreWavBtn" data-i18n="btnRenderWav" data-i18n-title="tipRenderWav" title="高速離線算繪整首頌缽譜為無損立體聲 WAV（含峰值防爆音保護與自然尾韻淡出）">
             算繪此譜為 WAV 音檔
           </button>
           <button type="button" class="btn" id="exportJsonBtn" data-i18n="btnExportJson">匯出 .json 譜檔</button>
@@ -1605,29 +1641,58 @@
           <button type="button" class="ai-chip" data-ai-preset="dawn" data-i18n="aiChipDawn">Morning Clarity Bell</button>
         </div>
 
-        <div class="ai-options-row">
-          <div style="display: flex; flex-wrap: wrap; align-items: center; gap: 8px;">
-            <label style="display: inline-flex; align-items: center; gap: 5px; font-size: 12px; color: var(--text-secondary);">
-              <span data-i18n="lblAiDuration">Length</span>
-              <select id="aiDurationSelect">
-                <option value="auto" data-i18n="aiDurAuto">Auto</option>
-                <option value="45">45s</option>
-                <option value="60">60s</option>
-                <option value="90" selected>90s</option>
-                <option value="120">120s</option>
-                <option value="180">180s</option>
-              </select>
-            </label>
+        <div class="ai-prefs-grid">
+          <label class="ai-pref-field">
+            <span data-i18n="lblAiDuration">Length</span>
+            <select id="aiDurationSelect">
+              <option value="auto" data-i18n="aiDurAuto">Auto</option>
+              <option value="45">45s</option>
+              <option value="60">60s</option>
+              <option value="90" selected>90s</option>
+              <option value="120">120s</option>
+              <option value="180">180s</option>
+            </select>
+          </label>
 
-            <label style="display: inline-flex; align-items: center; gap: 5px; font-size: 12px; color: var(--text-secondary);">
-              <span data-i18n="lblAiBowlMode">Bowls</span>
-              <select id="aiBowlModeSelect">
-                <option value="auto" selected data-i18n="aiBowlsAuto">AI-designed ensemble (1–12)</option>
-                <option value="current" data-i18n="aiBowlsCurrent">Use current stage bowls</option>
-              </select>
-            </label>
-          </div>
+          <label class="ai-pref-field">
+            <span data-i18n="lblAiBowlMode">Bowls</span>
+            <select id="aiBowlModeSelect">
+              <option value="auto" selected data-i18n="aiBowlsAuto">AI-designed ensemble (1–12)</option>
+              <option value="current" data-i18n="aiBowlsCurrent">Use current stage bowls</option>
+            </select>
+          </label>
 
+          <label class="ai-pref-field">
+            <span data-i18n="lblAiDensity">Pacing &amp; Space</span>
+            <select id="aiDensitySelect">
+              <option value="auto" data-i18n="aiDenAuto">Auto by mood</option>
+              <option value="sparse" data-i18n="aiDenSparse">Sparse &amp; Spacious (8–15s)</option>
+              <option value="balanced" selected data-i18n="aiDenBalanced">Balanced Breathing (4–9s)</option>
+              <option value="flowing" data-i18n="aiDenFlowing">Flowing Layers (2.5–5s)</option>
+            </select>
+          </label>
+
+          <label class="ai-pref-field">
+            <span data-i18n="lblAiRegister">Frequency &amp; Timbre</span>
+            <select id="aiRegisterSelect">
+              <option value="auto" selected data-i18n="aiRegAuto">Auto by mood</option>
+              <option value="sub_warm" data-i18n="aiRegSubWarm">Sub-Bass Grounding (80–220Hz Felt)</option>
+              <option value="warm_mid" data-i18n="aiRegWarmMid">Warm Mid Singing (200–440Hz Bronze)</option>
+              <option value="crystal_bright" data-i18n="aiRegCrystalBright">Luminous Highs (400–880Hz Crystal/Rin)</option>
+            </select>
+          </label>
+
+          <label class="ai-pref-field">
+            <span data-i18n="lblAiAmbMode">Space &amp; Ambience</span>
+            <select id="aiAmbienceSelect">
+              <option value="auto" selected data-i18n="aiAmbAuto">AI-matched reverb &amp; nature</option>
+              <option value="pure_bowl" data-i18n="aiAmbPureBowl">Pure bowls only (no nature)</option>
+              <option value="keep_current" data-i18n="aiAmbKeepCurrent">Keep current mixer settings</option>
+            </select>
+          </label>
+        </div>
+
+        <div class="ai-options-row" style="justify-content: flex-end;">
           <button type="button" class="btn btn-primary" id="copyAiPromptBtn" data-i18n="btnCopyAiPrompt">Copy Prompt for AI</button>
         </div>
 
@@ -1746,9 +1811,13 @@
           btnSaveScore: '儲存樂譜',
           btnRenameScore: '命名 / 備註',
           btnDeleteScore: '刪除',
+          lblWavFormat: 'WAV 規格',
+          optWav44k16: '44.1kHz / 16-bit',
+          optWav48k24: '48kHz / 24-bit',
+          tipWavFormat: '選擇無損 WAV 匯出與現場錄音規格（內建 -1 dBFS 防爆音峰值保護與 TPDF 抖動／24-bit 高動態）',
           btnRenderWav: '算繪此譜為 WAV 音檔',
           btnRenderingWav: '正在算繪 WAV...',
-          tipRenderWav: '使用離線高速算繪將整首頌缽譜直接輸出為無損 16-bit 立體聲 WAV 音檔',
+          tipRenderWav: '高速離線算繪整首頌缽譜為無損立體聲 WAV（含峰值防爆音保護與自然尾韻淡出）',
           btnExportJson: '匯出 .json 譜檔',
           btnImportJson: '匯入 .json 譜檔',
 
@@ -1893,10 +1962,10 @@
           toastStorageFull: '瀏覽器儲存空間不足，請使用匯出 .json 備份',
           toastLiveWavStart: '已開始現場無損錄音，請自由敲缽或播放樂譜',
           toastLiveWavTooShort: '錄音時間過短，未產生音檔',
-          toastLiveWavDone: '現場錄音 WAV 音檔已下載完成！',
+          toastLiveWavDone: '現場錄音 WAV 音檔（{fmt} 無損防爆音）已下載完成！',
           toastEmptyScoreWav: '目前樂譜沒有任何音符事件，請先新增或選擇範本譜',
           toastRenderingWav: '正在高速離線算繪立體聲無損 WAV 音檔...',
-          toastWavExported: '《{name}.wav》無損立體聲音檔已匯出！',
+          toastWavExported: '《{name}.wav》（{fmt} 無損防爆音母帶）已匯出！',
           toastWavError: 'WAV 算繪發生錯誤：{msg}',
           toastRecScoreStart: '即時錄譜中：請直接在上方舞台敲缽、繞缽或按鍵盤 1–9',
           toastRecScoreDone: '已結束即時錄譜，可點擊「儲存樂譜」保存您的創作',
@@ -1909,6 +1978,7 @@
           toastJsonExported: '已匯出 .bowlscore.json 樂譜檔案',
           toastJsonImported: '成功匯入樂譜：「{title}」',
           toastJsonError: '匯入失敗：請確認為有效的 .bowlscore.json 檔案',
+          toastJsonErrorDetail: 'JSON 匯入失敗：{detail}',
           toastWakeOn: '已開啟螢幕常亮（冥想與播放期間防止手機休眠）',
           toastWakeOff: '已關閉螢幕常亮鎖定',
           toastWakeUnsupported: '已啟用偏好（此環境或瀏覽器限制直接螢幕鎖定）',
@@ -1929,8 +1999,8 @@
           btnAiCompose: '✦ AI 提示詞編譜',
           tipAiCompose: '產生專屬提示詞貼至 ChatGPT / Gemini / Claude，再將回傳的 JSON 貼回自動載入演奏',
           modalAiTitle: '✦ AI 提示詞編譜助手',
-          aiModalIntro: '免 API Key 零成本：描述想要的冥想意境，複製專屬提示詞貼給 ChatGPT / Gemini / Claude，再將回傳的 JSON 貼回下方即可直接演奏。',
-          aiStep1Title: '步驟 1 · 描述想要的曲風與設定並複製提示詞',
+          aiModalIntro: '免 API Key 零成本：描述想要的冥想意境與聲學條件，複製專屬提示詞貼給 ChatGPT / Gemini / Claude，再將回傳的 JSON 貼回下方即可直接演奏。',
+          aiStep1Title: '步驟 1 · 描述想要的曲風與聲學偏好並複製提示詞',
           aiIntentPlaceholder: '例如：90 秒睡前深層助眠低頻浴，以溫暖手工大銅缽的完全五度交錯為主，中段加入心輪柔和磨缽，搭配微雨與慢速留白。',
           lblAiExamples: '靈感範例：',
           aiChipSleep: '深層助眠低頻銅缽',
@@ -1946,11 +2016,25 @@
           lblAiBowlMode: '頌缽配置',
           aiBowlsAuto: '由 AI 自動搭配缽組 (1–12 缽)',
           aiBowlsCurrent: '固定沿用目前舞台頌缽',
+          lblAiDensity: '演奏密度',
+          aiDenAuto: 'AI 依情境決定',
+          aiDenSparse: '極簡深長留白 (8–15s 間隔)',
+          aiDenBalanced: '從容呼吸交錯 (4–9s 間隔)',
+          aiDenFlowing: '溫和流動層次 (2.5–5s 間隔)',
+          lblAiRegister: '頻段與音色',
+          aiRegAuto: 'AI 依情境決定',
+          aiRegSubWarm: '深沉低頻接地 (80–220Hz 羊毛氈)',
+          aiRegWarmMid: '溫潤中頻歌唱 (200–440Hz 銅缽繞缽)',
+          aiRegCrystalBright: '空靈高頻泛音 (400–880Hz 水晶/鈴磬)',
+          lblAiAmbMode: '空間與環境音',
+          aiAmbAuto: 'AI 自動搭配殘響與自然音',
+          aiAmbPureBowl: '純粹缽音（無自然背景音）',
+          aiAmbKeepCurrent: '沿用目前空間與環境音設定',
           btnCopyAiPrompt: '複製 AI 專屬提示詞',
           btnAiPromptCopied: '✓ 已複製到剪貼簿！',
           lblAiPreviewPrompt: '檢視或手動複製完整提示詞內容',
           aiStep2Title: '步驟 2 · 貼上 AI 回覆的 JSON 並載入舞台',
-          aiPastePlaceholder: '在此貼上 ChatGPT / Gemini / Claude 回覆的 JSON 內容（直接貼上整段含 ```json 的回覆亦可自動擷取）...',
+          aiPastePlaceholder: '在此貼上 ChatGPT / Gemini / Claude 回覆的 JSON 內容（直接貼上整段含 ```json 的回覆亦可自動擷取與檢查欄位）...',
           btnClearPaste: '清空',
           btnLoadAiScore: '載入樂譜',
           btnLoadPlayAiScore: '載入並立即播放 ▶',
@@ -1958,6 +2042,22 @@
           toastAiPromptCopyFallback: '已展開提示詞內容，請全選複製貼給 AI',
           errAiPasteEmpty: '請先貼上 AI 回覆的 JSON 樂譜內容。',
           errAiPasteInvalid: '無法解析有效的樂譜 JSON，請確認貼上內容包含完整的 { ... } 結構與 events 陣列。',
+          errJsonEmpty: '內容為空：請提供包含樂譜設定的 JSON 內容。',
+          errJsonTruncated: 'JSON 結構未閉合（缺少結尾 } 括號）：疑似回覆被截斷，請確認已完整複製整段 JSON。',
+          errJsonNoObject: '找不到 { ... } JSON 物件結構：請確認內容為 JSON 格式而非純文字說明。',
+          errJsonSyntax: 'JSON 語法解析錯誤（約第 {line} 行：{detail}）：常見原因為漏寫逗號、多餘括號或字串引號未閉合。',
+          errJsonRootType: '根層級必須為單一 JSON 物件 { "bowls": [...], "events": [...] }，不可為陣列。',
+          errJsonMissingEvents: '缺少必要的 "events" 欄位，或 "events" 不是陣列 [...]。',
+          errJsonEmptyEvents: '"events" 時間軸事件陣列為空（至少需包含 1 個敲缽或磨缽事件）。',
+          errJsonBowlsNotArray: '"bowls" 欄位格式錯誤：必須為頌缽設定陣列 [...]（1～12 顆）。',
+          errJsonBowlItem: 'bowls[{i}] 欄位錯誤：{reason}',
+          errJsonBowlType: '器型 "{val}" 無效（可用：jambati, thadobati, manipuri, ultabati, crystal, rin）',
+          errJsonBowlFreq: '頻率 "{val}" 無效（需為 45–1500 Hz 數值或有效音名如 "C3"）',
+          errJsonEventItem: 'events[{i}] 欄位錯誤：{reason}',
+          errJsonEventTime: 'time "{val}" 無效（必須為 >= 0 的秒數數值）',
+          errJsonEventType: '奏法 type "{val}" 無效（僅支援 "strike"、"sing"、"damp"）',
+          errJsonEventBowlIdx: 'bowlIndex ({idx}) 超出樂譜頌缽數量範圍（共 {count} 缽，有效索引：0 至 {max}）',
+          errJsonEventMallet: '槌頭 mallet "{val}" 無效（僅支援 "felt"、"leather"、"wood"）',
           toastAiScoreLoaded: '已載入 AI 創作樂譜：「{title}」'
         },
 
@@ -2043,9 +2143,13 @@
           btnSaveScore: 'Save Score',
           btnRenameScore: 'Rename / Info',
           btnDeleteScore: 'Delete',
+          lblWavFormat: 'WAV Format',
+          optWav44k16: '44.1kHz / 16-bit',
+          optWav48k24: '48kHz / 24-bit',
+          tipWavFormat: 'Select lossless WAV export & recording format (with -1 dBFS anti-clip peak protection)',
           btnRenderWav: 'Render Score to WAV',
           btnRenderingWav: 'Rendering WAV...',
-          tipRenderWav: 'Fast offline render the entire score into a lossless 16-bit stereo WAV file',
+          tipRenderWav: 'Fast offline render the entire score into a lossless stereo WAV (with peak anti-clip protection & smooth tail fade)',
           btnExportJson: 'Export .json',
           btnImportJson: 'Import .json',
 
@@ -2190,10 +2294,10 @@
           toastStorageFull: 'Browser storage full — please export .json to back up.',
           toastLiveWavStart: 'Live WAV recording started. Play bowls or start a score.',
           toastLiveWavTooShort: 'Recording too short; no file generated.',
-          toastLiveWavDone: 'Live performance WAV file downloaded!',
+          toastLiveWavDone: 'Live performance WAV ({fmt} lossless) downloaded!',
           toastEmptyScoreWav: 'Score has no events yet. Add steps or pick a preset score first.',
           toastRenderingWav: 'Rendering lossless stereo WAV offline...',
-          toastWavExported: '"{name}.wav" lossless stereo audio exported!',
+          toastWavExported: '"{name}.wav" ({fmt} lossless mastered audio) exported!',
           toastWavError: 'WAV render error: {msg}',
           toastRecScoreStart: 'Recording score: strike or rim-sing bowls on stage (or press keys 1–9).',
           toastRecScoreDone: 'Score recording finished. Click "Save Score" to keep your piece.',
@@ -2206,6 +2310,7 @@
           toastJsonExported: 'Exported .bowlscore.json file.',
           toastJsonImported: 'Imported score: "{title}"',
           toastJsonError: 'Import failed: please select a valid .bowlscore.json file.',
+          toastJsonErrorDetail: 'JSON import failed: {detail}',
           toastWakeOn: 'Keep Awake enabled — screen will stay on during meditation & playback.',
           toastWakeOff: 'Keep Awake turned off.',
           toastWakeUnsupported: 'Keep Awake preference noted (screen lock control restricted by browser).',
@@ -2226,8 +2331,8 @@
           btnAiCompose: '✦ AI Compose',
           tipAiCompose: 'Generate a tailored prompt for ChatGPT / Gemini / Claude and paste back the JSON score',
           modalAiTitle: '✦ AI Prompt Score Composer',
-          aiModalIntro: 'No API key needed: describe your desired mood, copy the tailored prompt into ChatGPT / Gemini / Claude, then paste the JSON reply below to load and play.',
-          aiStep1Title: 'STEP 1 · Describe Your Session & Copy Prompt',
+          aiModalIntro: 'No API key needed: describe your mood and acoustic preferences, copy the tailored prompt into ChatGPT / Gemini / Claude, then paste the JSON reply below to load and play.',
+          aiStep1Title: 'STEP 1 · Describe Session & Acoustic Preferences',
           aiIntentPlaceholder: 'e.g. A 90-second deep sleep bath with warm low-frequency bronze fifths, slow breathing pauses, and soft mountain rain.',
           lblAiExamples: 'Quick ideas:',
           aiChipSleep: 'Deep Sleep Bronze',
@@ -2243,11 +2348,25 @@
           lblAiBowlMode: 'Bowls',
           aiBowlsAuto: 'AI-designed ensemble (1–12)',
           aiBowlsCurrent: 'Use current stage bowls',
+          lblAiDensity: 'Pacing & Space',
+          aiDenAuto: 'Auto by mood',
+          aiDenSparse: 'Sparse & Spacious (8–15s)',
+          aiDenBalanced: 'Balanced Breathing (4–9s)',
+          aiDenFlowing: 'Flowing Layers (2.5–5s)',
+          lblAiRegister: 'Frequency & Timbre',
+          aiRegAuto: 'Auto by mood',
+          aiRegSubWarm: 'Sub-Bass Grounding (80–220Hz Felt)',
+          aiRegWarmMid: 'Warm Mid Singing (200–440Hz Bronze)',
+          aiRegCrystalBright: 'Luminous Highs (400–880Hz Crystal/Rin)',
+          lblAiAmbMode: 'Space & Ambience',
+          aiAmbAuto: 'AI-matched reverb & nature',
+          aiAmbPureBowl: 'Pure bowls only (no nature)',
+          aiAmbKeepCurrent: 'Keep current mixer settings',
           btnCopyAiPrompt: 'Copy Prompt for AI',
           btnAiPromptCopied: '✓ Copied to Clipboard!',
           lblAiPreviewPrompt: 'Preview or manually copy full prompt text',
           aiStep2Title: 'STEP 2 · Paste AI JSON Reply & Load Score',
-          aiPastePlaceholder: 'Paste the JSON reply from ChatGPT / Gemini / Claude here (fenced ```json blocks are supported)...',
+          aiPastePlaceholder: 'Paste the JSON reply from ChatGPT / Gemini / Claude here (fenced ```json blocks & schema diagnostics supported)...',
           btnClearPaste: 'Clear',
           btnLoadAiScore: 'Load Score',
           btnLoadPlayAiScore: 'Load & Play ▶',
@@ -2255,6 +2374,22 @@
           toastAiPromptCopyFallback: 'Prompt expanded below — select all and copy to your AI chat.',
           errAiPasteEmpty: 'Please paste the JSON score reply from your AI first.',
           errAiPasteInvalid: 'Could not parse a valid score JSON. Make sure the pasted reply contains a complete { ... } object with an events array.',
+          errJsonEmpty: 'Empty input: please provide a JSON score object.',
+          errJsonTruncated: 'Unclosed JSON structure (missing closing "}"): the reply appears truncated — please copy the complete JSON.',
+          errJsonNoObject: 'No "{ ... }" JSON object found: please provide JSON rather than plain text.',
+          errJsonSyntax: 'JSON syntax error (near line {line}: {detail}): check for missing commas or unclosed quotes.',
+          errJsonRootType: 'Root JSON value must be a single object { "bowls": [...], "events": [...] }, not an array.',
+          errJsonMissingEvents: 'Missing required "events" array (events must be an array [...]).',
+          errJsonEmptyEvents: 'The "events" array is empty (at least 1 strike or sing event is required).',
+          errJsonBowlsNotArray: 'Invalid "bowls" field: must be an array [...] of 1–12 bowl definitions.',
+          errJsonBowlItem: 'Invalid bowls[{i}]: {reason}',
+          errJsonBowlType: 'unknown shell type "{val}" (valid: jambati, thadobati, manipuri, ultabati, crystal, rin)',
+          errJsonBowlFreq: 'invalid frequency "{val}" (expected 45–1500 Hz number or note like "C3")',
+          errJsonEventItem: 'Invalid events[{i}]: {reason}',
+          errJsonEventTime: 'invalid time "{val}" (must be a number >= 0)',
+          errJsonEventType: 'invalid type "{val}" (expected "strike", "sing", or "damp")',
+          errJsonEventBowlIdx: 'bowlIndex ({idx}) is out of range for {count} bowls (valid: 0..{max})',
+          errJsonEventMallet: 'invalid mallet "{val}" (expected "felt", "leather", or "wood")',
           toastAiScoreLoaded: 'Loaded AI-composed score: "{title}"'
         }
       };
@@ -2609,6 +2744,50 @@
               { id: 't6', time: 31.0, bowlIndex: 4, type: 'sing',   mallet: 'wood',    velocity: 0.66, duration: 8.5, noteZh: '寺院鈴清亮磨磬泛音', noteEn: 'Crystalline wood-wand Rin singing' },
               { id: 't7', time: 41.5, bowlIndex: 0, type: 'strike', mallet: 'felt',    velocity: 0.80, rim: 0.60, noteZh: '收攝歸一・清明專注', noteEn: 'Centered presence and clear mind' }
             ]
+          },
+          {
+            id: 'builtin_rain_relief',
+            builtin: true,
+            titleZh: '《山林聽雨・壓力舒緩自然療癒譜》',
+            titleEn: 'Mountain Rain · Stress Relief Sanctuary',
+            descZh: '溫潤五聲銅缽搭配木造禪堂殘響與輕柔山林細雨、松間微風，緩慢交替音高釋放緊繃與壓力。',
+            descEn: 'Warm pentatonic bronze bowls paired with Wooden Zen Hall reverb, gentle mountain rain, and pine breeze for stress relief.',
+            tuningRef: 432,
+            durationSec: 72,
+            reverbSpace: 'zen',
+            reverbMix: 0.42,
+            presetAmbience: { rain: 0.30, stream: 0.0, wind: 0.08 },
+            bowls: buildEnsemblePreset('pentatonic5_zen', 432),
+            events: [
+              { id: 'r1', time: 1.0,  bowlIndex: 0, type: 'strike', mallet: 'felt',    velocity: 0.80, rim: 0.56, noteZh: '細雨中第一聲溫潤母缽・放下緊繃', noteEn: 'Warm opening C4 bronze bowl amid soft rain' },
+              { id: 'r2', time: 9.5,  bowlIndex: 3, type: 'strike', mallet: 'felt',    velocity: 0.72, rim: 0.64, noteZh: '完全五度 G4 舒展胸口', noteEn: 'Open fifth G4 expanding the breath' },
+              { id: 'r3', time: 18.5, bowlIndex: 2, type: 'sing',   mallet: 'leather', velocity: 0.68, duration: 12.0, noteZh: '角音 E4 柔和繞缽與雨聲交融', noteEn: 'Gentle E4 rim singing blending with rain' },
+              { id: 'r4', time: 33.0, bowlIndex: 1, type: 'strike', mallet: 'felt',    velocity: 0.74, rim: 0.58, noteZh: '商音 D4 緩緩沉澱思緒', noteEn: 'Settling D4 warmth' },
+              { id: 'r5', time: 43.0, bowlIndex: 3, type: 'strike', mallet: 'leather', velocity: 0.68, rim: 0.68, noteZh: '清澄泛音隨雨滴散開', noteEn: 'Clear overtones drifting with raindrops' },
+              { id: 'r6', time: 54.0, bowlIndex: 0, type: 'strike', mallet: 'felt',    velocity: 0.76, rim: 0.52, noteZh: '回歸安定根音・靜聽雨聲餘韻', noteEn: 'Return to grounded C4 · Rest in rain sustain' }
+            ]
+          },
+          {
+            id: 'builtin_stream_serenity',
+            builtin: true,
+            titleZh: '《幽谷溪流・焦慮釋放靜心譜》',
+            titleEn: 'Valley Stream · Flowing Serenity',
+            descZh: '三缽和諧共鳴組結合石窟古寺深邃殘響與立體幽谷溪流、微風，如流水洗滌雜念、平復焦慮。',
+            descEn: 'Consonant C-G-E triad bowls in Stone Cave reverb with 3D valley stream and light breeze to wash away restlessness.',
+            tuningRef: 432,
+            durationSec: 68,
+            reverbSpace: 'cave',
+            reverbMix: 0.44,
+            presetAmbience: { rain: 0.0, stream: 0.28, wind: 0.10 },
+            bowls: buildEnsemblePreset('triad3_harmony', 432),
+            events: [
+              { id: 'v1', time: 1.2,  bowlIndex: 0, type: 'strike', mallet: 'felt',    velocity: 0.82, rim: 0.54, noteZh: '深谷母缽定心・隨溪水深呼吸', noteEn: 'Grounding Root bowl beside the mountain brook' },
+              { id: 'v2', time: 10.5, bowlIndex: 1, type: 'strike', mallet: 'leather', velocity: 0.74, rim: 0.66, noteZh: '五度共鳴開闊心境', noteEn: 'Spacious fifth overtone opening' },
+              { id: 'v3', time: 20.0, bowlIndex: 2, type: 'sing',   mallet: 'leather', velocity: 0.66, duration: 13.0, noteZh: '清亮泛音繞缽・如水波流轉', noteEn: 'Luminous rim-singing flowing with the stream' },
+              { id: 'v4', time: 36.5, bowlIndex: 0, type: 'strike', mallet: 'felt',    velocity: 0.72, rim: 0.50, noteZh: '低頻穩重承接・釋放眉間壓力', noteEn: 'Warm low foundation releasing tension' },
+              { id: 'v5', time: 47.0, bowlIndex: 1, type: 'strike', mallet: 'felt',    velocity: 0.68, rim: 0.62, noteZh: '柔和餘音與溪水共鳴', noteEn: 'Soft harmonic bloom over running water' },
+              { id: 'v6', time: 56.5, bowlIndex: 0, type: 'strike', mallet: 'felt',    velocity: 0.76, rim: 0.48, noteZh: '靜心收束・餘韻悠長', noteEn: 'Peaceful resolution into natural stillness' }
+            ]
           }
         ];
       }
@@ -2633,6 +2812,8 @@
         reverbSpace: 'zen',
         reverbMix: 0.36,
         ambience: { rain: 0, stream: 0, wind: 0 },
+        autoAmbienceFromPreset: false,
+        wavFormat: '44100_16',
 
         bowls: buildEnsemblePreset('chakra7_bronze', 432),
 
@@ -4020,15 +4201,64 @@
       }
 
       /* =========================================================================
-       * 7. LOSSLESS STEREO 16-BIT PCM WAV ENCODER & EXPORT
+       * 7. LOSSLESS STEREO 16/24-BIT MASTERED PCM WAV ENCODER & EXPORT
        * ========================================================================= */
-      function encodeStereoWavFromBuffers(leftFloat32, rightFloat32, sampleRate) {
-        const numSamples = leftFloat32.length;
+      function getSelectedWavSpec() {
+        const isHiRes = state.wavFormat === '48000_24';
+        return {
+          sampleRate: isHiRes ? 48000 : 44100,
+          bitDepth: isHiRes ? 24 : 16,
+          label: isHiRes ? '48kHz/24-bit' : '44.1kHz/16-bit'
+        };
+      }
+
+      function masterAndProtectStereoBuffers(leftIn, rightIn, sampleRate, opts = {}) {
+        const len = Math.min(leftIn.length, rightIn.length);
+        const outL = new Float32Array(len);
+        const outR = new Float32Array(len);
+        if (len === 0) return { outL, outR, peakGain: 1.0 };
+
+        const ceiling = 0.89125; // -1.0 dBFS anti-clip headroom ceiling
+        let maxAbs = 0;
+        for (let i = 0; i < len; i++) {
+          const aL = Number.isFinite(leftIn[i]) ? Math.abs(leftIn[i]) : 0;
+          const aR = Number.isFinite(rightIn[i]) ? Math.abs(rightIn[i]) : 0;
+          if (aL > maxAbs) maxAbs = aL;
+          if (aR > maxAbs) maxAbs = aR;
+        }
+
+        // Transparent peak ceiling protection: attenuate only if sum exceeds -1.0 dBFS, preserving quiet dynamics
+        const peakGain = maxAbs > ceiling ? (ceiling / maxAbs) : 1.0;
+        const fadeInSamples = Math.min(Math.floor(len * 0.25), Math.max(1, Math.floor((opts.fadeInSec ?? 0.015) * sampleRate)));
+        const fadeOutSamples = Math.min(Math.floor(len * 0.45), Math.max(1, Math.floor((opts.fadeOutSec ?? 0.045) * sampleRate)));
+        const fadeOutStart = len - fadeOutSamples;
+
+        for (let i = 0; i < len; i++) {
+          let env = peakGain;
+          if (i < fadeInSamples) {
+            env *= 0.5 * (1 - Math.cos(Math.PI * (i / fadeInSamples)));
+          } else if (i >= fadeOutStart) {
+            const prog = (i - fadeOutStart) / fadeOutSamples;
+            env *= 0.5 * (1 + Math.cos(Math.PI * prog));
+          }
+          const vL = Number.isFinite(leftIn[i]) ? leftIn[i] * env : 0;
+          const vR = Number.isFinite(rightIn[i]) ? rightIn[i] * env : 0;
+          outL[i] = Math.max(-1, Math.min(1, vL));
+          outR[i] = Math.max(-1, Math.min(1, vR));
+        }
+        return { outL, outR, peakGain };
+      }
+
+      function encodeStereoWavFromBuffers(leftFloat32, rightFloat32, sampleRate, bitDepth = 16, masterOpts = {}) {
+        const { outL, outR } = masterAndProtectStereoBuffers(leftFloat32, rightFloat32, sampleRate, masterOpts);
+        const numSamples = outL.length;
         const numChannels = 2;
-        const bytesPerSample = 2;
+        const use24 = bitDepth === 24;
+        const bytesPerSample = use24 ? 3 : 2;
         const dataBytes = numSamples * numChannels * bytesPerSample;
         const buffer = new ArrayBuffer(44 + dataBytes);
         const view = new DataView(buffer);
+        const bytes = new Uint8Array(buffer);
 
         const writeStr = (offset, str) => {
           for (let i = 0; i < str.length; i++) view.setUint8(offset + i, str.charCodeAt(i));
@@ -4039,22 +4269,42 @@
         writeStr(8, 'WAVE');
         writeStr(12, 'fmt ');
         view.setUint32(16, 16, true);
-        view.setUint16(20, 1, true);
+        view.setUint16(20, 1, true); // WAVE_FORMAT_PCM
         view.setUint16(22, numChannels, true);
         view.setUint32(24, sampleRate, true);
         view.setUint32(28, sampleRate * numChannels * bytesPerSample, true);
         view.setUint16(32, numChannels * bytesPerSample, true);
-        view.setUint16(34, 16, true);
+        view.setUint16(34, use24 ? 24 : 16, true);
         writeStr(36, 'data');
         view.setUint32(40, dataBytes, true);
 
         let offset = 44;
-        for (let i = 0; i < numSamples; i++) {
-          const sL = Math.max(-1, Math.min(1, leftFloat32[i]));
-          const sR = Math.max(-1, Math.min(1, rightFloat32[i]));
-          view.setInt16(offset, sL < 0 ? sL * 0x8000 : sL * 0x7FFF, true);
-          view.setInt16(offset + 2, sR < 0 ? sR * 0x8000 : sR * 0x7FFF, true);
-          offset += 4;
+        if (use24) {
+          for (let i = 0; i < numSamples; i++) {
+            let iL = Math.max(-8388608, Math.min(8388607, Math.round(outL[i] * 8388607)));
+            let iR = Math.max(-8388608, Math.min(8388607, Math.round(outR[i] * 8388607)));
+            if (iL < 0) iL += 0x1000000;
+            if (iR < 0) iR += 0x1000000;
+            bytes[offset] = iL & 0xFF;
+            bytes[offset + 1] = (iL >> 8) & 0xFF;
+            bytes[offset + 2] = (iL >> 16) & 0xFF;
+            bytes[offset + 3] = iR & 0xFF;
+            bytes[offset + 4] = (iR >> 8) & 0xFF;
+            bytes[offset + 5] = (iR >> 16) & 0xFF;
+            offset += 6;
+          }
+        } else {
+          // 16-bit PCM with TPDF triangular dither for ultra-smooth singing bowl decay tails
+          const ditherScale = 1 / 32768;
+          for (let i = 0; i < numSamples; i++) {
+            const dL = outL[i] + (Math.random() - Math.random()) * ditherScale;
+            const dR = outR[i] + (Math.random() - Math.random()) * ditherScale;
+            const iL = Math.max(-32768, Math.min(32767, Math.round(dL * 32767)));
+            const iR = Math.max(-32768, Math.min(32767, Math.round(dR * 32767)));
+            view.setInt16(offset, iL, true);
+            view.setInt16(offset + 2, iR, true);
+            offset += 4;
+          }
         }
         return new Blob([buffer], { type: 'audio/wav' });
       }
@@ -4128,11 +4378,16 @@
           wavBuffersL = [];
           wavBuffersR = [];
 
-          const wavBlob = encodeStereoWavFromBuffers(flatL, flatR, audioCtx.sampleRate);
+          const spec = getSelectedWavSpec();
+          const actualSr = audioCtx.sampleRate;
+          const wavBlob = encodeStereoWavFromBuffers(
+            flatL, flatR, actualSr, spec.bitDepth, { fadeInSec: 0.012, fadeOutSec: 0.045 }
+          );
           const stamp = new Date().toISOString().slice(0, 16).replace(/[:T]/g, '-');
           const prefix = state.lang === 'en' ? 'singing_bowl_live' : '頌缽現場演奏';
+          const fmtStr = `${+(actualSr / 1000).toFixed(1)}kHz/${spec.bitDepth}-bit`;
           triggerBlobDownload(wavBlob, `${prefix}_${stamp}.wav`);
-          showToast(t('toastLiveWavDone'));
+          showToast(t('toastLiveWavDone', { fmt: fmtStr }));
         }
       }
 
@@ -4150,9 +4405,11 @@
         await new Promise(r => setTimeout(r, 40));
 
         try {
-          const sr = 44100;
+          const spec = getSelectedWavSpec();
+          const sr = spec.sampleRate;
           const speed = state.seqSpeed || 1.0;
-          const tailSec = 9.0;
+          const maxBowlDecay = state.bowls.reduce((m, b) => Math.max(m, getEffectiveDecay(b)), 12);
+          const tailSec = Math.min(16.0, Math.max(9.5, maxBowlDecay * 0.55));
           const scoreDur = Math.max(5, state.score.durationSec / speed);
           const totalSec = scoreDur + tailSec;
           const offlineCtx = new (window.OfflineAudioContext || window.webkitOfflineAudioContext)(
@@ -4160,16 +4417,16 @@
           );
 
           const offComp = offlineCtx.createDynamicsCompressor();
-          offComp.threshold.value = -13;
+          offComp.threshold.value = -12;
           offComp.knee.value = 18;
-          offComp.ratio.value = 4.2;
+          offComp.ratio.value = 3.8;
           offComp.attack.value = 0.005;
           offComp.release.value = 0.24;
 
           const offMaster = offlineCtx.createGain();
           offMaster.gain.setValueAtTime(0.76, 0);
-          offMaster.gain.setValueAtTime(0.76, Math.max(0, totalSec - 2.6));
-          offMaster.gain.linearRampToValueAtTime(0.0001, totalSec - 0.05);
+          offMaster.gain.setValueAtTime(0.76, Math.max(0, totalSec - 3.0));
+          offMaster.gain.linearRampToValueAtTime(0.0001, totalSec - 0.04);
 
           const offDry = offlineCtx.createGain();
           const offRevSend = offlineCtx.createGain();
@@ -4226,12 +4483,14 @@
           const wavBlob = encodeStereoWavFromBuffers(
             renderedBuffer.getChannelData(0),
             renderedBuffer.getChannelData(1),
-            sr
+            sr,
+            spec.bitDepth,
+            { fadeInSec: 0.015, fadeOutSec: 2.8 }
           );
           const rawTitle = getScoreTitle(state.score) || 'singing-bowl-score';
           const cleanName = rawTitle.replace(/[\\/:*?"<>|《》]/g, '').trim() || 'singing-bowl-score';
           triggerBlobDownload(wavBlob, `${cleanName}.wav`);
-          showToast(t('toastWavExported', { name: cleanName }));
+          showToast(t('toastWavExported', { name: cleanName, fmt: spec.label }));
         } catch (err) {
           console.error(err);
           showToast(t('toastWavError', { msg: err.message }));
@@ -4604,6 +4863,23 @@
           renderStageBowls();
         }
 
+        if (state.score.reverbSpace || Number.isFinite(Number(state.score.reverbMix))) {
+          applyOptionalScoreEnvironment({
+            reverbSpace: state.score.reverbSpace,
+            reverbMix: state.score.reverbMix
+          }, false);
+        }
+
+        const scoreAmb = state.score.presetAmbience || (!state.score.builtin ? state.score.ambience : null);
+        if (scoreAmb && typeof scoreAmb === 'object') {
+          const hasAny = (Number(scoreAmb.rain) > 0.001) || (Number(scoreAmb.stream) > 0.001) || (Number(scoreAmb.wind) > 0.001);
+          state.autoAmbienceFromPreset = Boolean(state.score.presetAmbience || hasAny);
+          applyOptionalScoreEnvironment({ ambience: scoreAmb }, false);
+        } else if (state.autoAmbienceFromPreset) {
+          state.autoAmbienceFromPreset = false;
+          applyOptionalScoreEnvironment({ ambience: { rain: 0, stream: 0, wind: 0 } }, false);
+        }
+
         document.getElementById('scoreDurationInput').value = state.score.durationSec;
         syncScoreDescBanners();
         refreshScoreLibraryDropdown();
@@ -4632,11 +4908,31 @@
         drawTimeline();
       }
 
+      function syncActiveAmbienceAudio(playingNow) {
+        if (!ambNodes || !audioCtx) return;
+        const now = audioCtx.currentTime;
+        const scales = { rain: 0.38, stream: 0.55, wind: 0.52 };
+        const gains = { rain: ambNodes.rainGain, stream: ambNodes.streamGain, wind: ambNodes.windGain };
+        ['rain', 'stream', 'wind'].forEach(k => {
+          const lv = state.ambience[k] || 0;
+          const g = gains[k];
+          if (!g) return;
+          g.gain.cancelScheduledValues(now);
+          if (playingNow && lv > 0.001) {
+            if (ambNodes.ensureChannel) ambNodes.ensureChannel(k);
+            g.gain.setTargetAtTime(lv * scales[k], now, 0.18);
+          } else if (!playingNow && state.autoAmbienceFromPreset) {
+            g.gain.setTargetAtTime(0.00001, now, 0.28);
+          }
+        });
+      }
+
       function toggleSequencerPlay() {
         initAudio();
         if (state.seqPlaying) {
           state.seqPlaying = false;
           state.seqRecording = false;
+          syncActiveAmbienceAudio(false);
           updateTransportButtonsUI();
           syncScreenWakeLock(false);
           return;
@@ -4661,6 +4957,7 @@
           masterGain.gain.cancelScheduledValues(audioCtx.currentTime);
           masterGain.gain.setValueAtTime(0.76, audioCtx.currentTime);
         }
+        syncActiveAmbienceAudio(true);
 
         state.seqPlaying = true;
         manualScrollPauseUntil = 0;
@@ -4687,6 +4984,7 @@
           masterGain.gain.cancelScheduledValues(audioCtx.currentTime);
           masterGain.gain.setValueAtTime(0.76, audioCtx.currentTime);
         }
+        syncActiveAmbienceAudio(false);
         const wrapEl = document.getElementById('timelineScrollWrap');
         if (wrapEl && state.autoFollow) {
           autoScrollPos = 0;
@@ -5596,6 +5894,10 @@
         if (!state.score) return;
         state.score.bowls = cloneDeep(state.bowls);
         state.score.tuningRef = state.tuningRef;
+        state.score.reverbSpace = state.reverbSpace;
+        state.score.reverbMix = +state.reverbMix.toFixed(2);
+        state.score.ambience = cloneDeep(state.ambience);
+        delete state.score.presetAmbience;
 
         if (state.score.builtin) {
           const copy = cloneDeep(state.score);
@@ -5637,6 +5939,9 @@
           customDesc: desc,
           tuningRef: state.tuningRef,
           durationSec: 60,
+          reverbSpace: state.reverbSpace,
+          reverbMix: +state.reverbMix.toFixed(2),
+          ambience: cloneDeep(state.ambience),
           bowls: cloneDeep(state.bowls),
           events: []
         };
@@ -5656,6 +5961,9 @@
           description: getScoreDesc(state.score),
           tuningRef: state.tuningRef,
           durationSec: state.score.durationSec,
+          reverbSpace: state.reverbSpace,
+          reverbMix: +state.reverbMix.toFixed(2),
+          ambience: cloneDeep(state.ambience),
           bowls: state.bowls.map(b => ({
             ...b,
             label: getBowlName(b)
@@ -5671,52 +5979,136 @@
         showToast(t('toastJsonExported'));
       }
 
+      class ScoreValidationError extends Error {
+        constructor(message) {
+          super(message);
+          this.name = 'ScoreValidationError';
+        }
+      }
+
+      function countJsonBraceBalance(str) {
+        let depth = 0;
+        let inString = false;
+        let escaped = false;
+        for (let i = 0; i < str.length; i++) {
+          const ch = str[i];
+          if (inString) {
+            if (escaped) escaped = false;
+            else if (ch === '\\') escaped = true;
+            else if (ch === '"') inString = false;
+          } else {
+            if (ch === '"') inString = true;
+            else if (ch === '{') depth++;
+            else if (ch === '}') depth--;
+          }
+        }
+        return { depth, inString };
+      }
+
       function extractJsonObjectFromText(rawText) {
         const trimmed = String(rawText || '').trim();
-        if (!trimmed) throw new Error('EMPTY');
+        if (!trimmed) throw new ScoreValidationError(t('errJsonEmpty'));
 
         let candidate = trimmed;
         const fenceMatch = trimmed.match(/```(?:json)?\s*([\s\S]*?)```/i);
-        if (fenceMatch && fenceMatch[1] && fenceMatch[1].includes('{')) {
+        if (fenceMatch && fenceMatch[1] && (fenceMatch[1].includes('{') || fenceMatch[1].includes('['))) {
           candidate = fenceMatch[1].trim();
+        } else if (/^```(?:json)?/i.test(trimmed)) {
+          candidate = trimmed.replace(/^```(?:json)?\s*/i, '').replace(/```\s*$/, '').trim();
+        }
+
+        if (candidate.startsWith('[')) {
+          throw new ScoreValidationError(t('errJsonRootType'));
         }
 
         const firstBrace = candidate.indexOf('{');
+        if (firstBrace < 0) {
+          throw new ScoreValidationError(t('errJsonNoObject'));
+        }
+
+        const fromFirstBrace = candidate.slice(firstBrace);
+        const bal = countJsonBraceBalance(fromFirstBrace);
         const lastBrace = candidate.lastIndexOf('}');
-        if (firstBrace < 0 || lastBrace <= firstBrace) {
-          throw new Error('NO_JSON_OBJECT');
+        if (lastBrace <= firstBrace || bal.depth > 0 || bal.inString) {
+          throw new ScoreValidationError(t('errJsonTruncated'));
         }
 
         const sliced = candidate.slice(firstBrace, lastBrace + 1);
         try {
-          return JSON.parse(sliced);
+          const parsed = JSON.parse(sliced);
+          if (Array.isArray(parsed)) throw new ScoreValidationError(t('errJsonRootType'));
+          return parsed;
         } catch (firstErr) {
+          if (firstErr instanceof ScoreValidationError) throw firstErr;
           const cleaned = sliced
             .replace(/^\s*\/\/.*$/gm, '')
             .replace(/,\s*([}\]])/g, '$1');
-          return JSON.parse(cleaned);
+          try {
+            const parsedClean = JSON.parse(cleaned);
+            if (Array.isArray(parsedClean)) throw new ScoreValidationError(t('errJsonRootType'));
+            return parsedClean;
+          } catch (synErr) {
+            if (synErr instanceof ScoreValidationError) throw synErr;
+            const msg = String(synErr.message || 'SyntaxError');
+            let line = 1;
+            const posMatch = msg.match(/position\s+(\d+)/i);
+            const lineMatch = msg.match(/line\s+(\d+)/i);
+            if (lineMatch) {
+              line = parseInt(lineMatch[1], 10) || 1;
+            } else if (posMatch) {
+              const pos = Math.min(cleaned.length, parseInt(posMatch[1], 10) || 0);
+              line = cleaned.slice(0, pos).split('\n').length;
+            }
+            throw new ScoreValidationError(t('errJsonSyntax', { line, detail: msg.slice(0, 80) }));
+          }
         }
       }
 
       function normalizeImportedScoreObject(data) {
-        if (!data || typeof data !== 'object' || !Array.isArray(data.events)) {
-          throw new Error('INVALID_SCHEMA');
+        if (Array.isArray(data)) {
+          throw new ScoreValidationError(t('errJsonRootType'));
+        }
+        if (!data || typeof data !== 'object') {
+          throw new ScoreValidationError(t('errJsonNoObject'));
+        }
+        if (data.bowls !== undefined && (!Array.isArray(data.bowls) || data.bowls.length === 0)) {
+          throw new ScoreValidationError(t('errJsonBowlsNotArray'));
+        }
+        if (!Array.isArray(data.events)) {
+          throw new ScoreValidationError(t('errJsonMissingEvents'));
+        }
+        if (data.events.length === 0) {
+          throw new ScoreValidationError(t('errJsonEmptyEvents'));
         }
 
         const rawRef = Number(data.tuningRef);
         const tuningRef = Number.isFinite(rawRef) && rawRef >= 415 && rawRef <= 466
           ? +rawRef.toFixed(2)
           : 432;
-        const sourceBowls = (Array.isArray(data.bowls) && data.bowls.length > 0)
+        const hasCustomBowls = Array.isArray(data.bowls) && data.bowls.length > 0;
+        const sourceBowls = hasCustomBowls
           ? data.bowls.slice(0, 12)
           : cloneDeep(state.bowls);
 
         const bowls = sourceBowls.map((b, idx) => {
+          if (!b || typeof b !== 'object' || Array.isArray(b)) {
+            throw new ScoreValidationError(t('errJsonBowlItem', { i: idx, reason: 'expected object' }));
+          }
+          if (hasCustomBowls && b.type !== undefined && b.type !== '' && !BOWL_MODELS[b.type]) {
+            throw new ScoreValidationError(
+              t('errJsonBowlItem', { i: idx, reason: t('errJsonBowlType', { val: String(b.type) }) })
+            );
+          }
           const noteSpec = String(b.noteSpec || '').trim();
-          let freqNum = Number(b.freq);
+          let freqNum = (b.freq !== undefined && b.freq !== null && b.freq !== '') ? Number(b.freq) : NaN;
           if ((!Number.isFinite(freqNum) || freqNum <= 0) && noteSpec) {
-            const m = noteSpec.match(/^([A-G]#?)(\d)$/);
+            const m = noteSpec.match(/^([A-G]#?)([1-7])$/);
             if (m) freqNum = midiToFreq(noteToMidi(m[1], parseInt(m[2], 10)), tuningRef);
+          }
+          if (hasCustomBowls && (!Number.isFinite(freqNum) || freqNum < 45 || freqNum > 1500)) {
+            throw new ScoreValidationError(
+              t('errJsonBowlItem', { i: idx, reason: t('errJsonBowlFreq', { val: String(b.freq ?? b.noteSpec ?? '') }) })
+            );
           }
           const lbl = String(b.label || `Bowl #${idx + 1}`).slice(0, 28);
           return {
@@ -5735,13 +6127,41 @@
 
         const bowlCount = Math.max(1, bowls.length);
         let maxEventEnd = 10;
-        const events = data.events.map(ev => {
-          const type = ['strike', 'sing', 'damp'].includes(ev.type) ? ev.type : 'strike';
-          const rawIdx = Number.isFinite(Number(ev.bowlIndex)) ? Math.trunc(Number(ev.bowlIndex)) : 0;
-          const bowlIndex = (type === 'damp' && rawIdx === -1)
-            ? -1
-            : Math.max(0, Math.min(bowlCount - 1, rawIdx));
-          const time = +Math.max(0, Number(ev.time) || 0).toFixed(2);
+        const events = data.events.map((ev, eIdx) => {
+          if (!ev || typeof ev !== 'object' || Array.isArray(ev)) {
+            throw new ScoreValidationError(t('errJsonEventItem', { i: eIdx, reason: 'expected object' }));
+          }
+          const timeNum = Number(ev.time);
+          if (ev.time === undefined || ev.time === null || ev.time === '' || !Number.isFinite(timeNum) || timeNum < 0) {
+            throw new ScoreValidationError(
+              t('errJsonEventItem', { i: eIdx, reason: t('errJsonEventTime', { val: String(ev.time) }) })
+            );
+          }
+          const rawType = ev.type === undefined ? 'strike' : String(ev.type);
+          if (!['strike', 'sing', 'damp'].includes(rawType)) {
+            throw new ScoreValidationError(
+              t('errJsonEventItem', { i: eIdx, reason: t('errJsonEventType', { val: rawType }) })
+            );
+          }
+          const rawIdx = ev.bowlIndex === undefined ? 0 : Number(ev.bowlIndex);
+          const minAllowed = rawType === 'damp' ? -1 : 0;
+          if (!Number.isInteger(rawIdx) || rawIdx < minAllowed || rawIdx >= bowlCount) {
+            throw new ScoreValidationError(
+              t('errJsonEventItem', {
+                i: eIdx,
+                reason: t('errJsonEventBowlIdx', { idx: String(ev.bowlIndex), count: bowlCount, max: bowlCount - 1 })
+              })
+            );
+          }
+          if (ev.mallet !== undefined && ev.mallet !== '' && !['felt', 'leather', 'wood'].includes(ev.mallet)) {
+            throw new ScoreValidationError(
+              t('errJsonEventItem', { i: eIdx, reason: t('errJsonEventMallet', { val: String(ev.mallet) }) })
+            );
+          }
+
+          const type = rawType;
+          const bowlIndex = rawIdx;
+          const time = +Math.max(0, timeNum).toFixed(2);
           const duration = type === 'sing' ? +Math.max(1.5, Math.min(60, Number(ev.duration) || 8)).toFixed(1) : undefined;
           const evEnd = time + (type === 'sing' ? (duration || 8) + 2 : 3);
           if (evEnd > maxEventEnd) maxEventEnd = evEnd;
@@ -5766,6 +6186,17 @@
         const durationSec = Math.max(10, Math.min(600, Math.ceil(Math.max(reqDur, maxEventEnd))));
         const title = String(data.title || 'AI Singing Bowl Score').slice(0, 50);
         const desc = String(data.description || '').slice(0, 160);
+        const reverbSpace = REVERB_SPACES[data.reverbSpace] ? data.reverbSpace : undefined;
+        const reverbMix = Number.isFinite(Number(data.reverbMix))
+          ? +Math.max(0, Math.min(0.85, Number(data.reverbMix))).toFixed(2)
+          : undefined;
+        const ambience = (data.ambience && typeof data.ambience === 'object')
+          ? {
+              rain: Number.isFinite(Number(data.ambience.rain)) ? +Math.max(0, Math.min(0.75, Number(data.ambience.rain))).toFixed(2) : 0,
+              stream: Number.isFinite(Number(data.ambience.stream)) ? +Math.max(0, Math.min(0.75, Number(data.ambience.stream))).toFixed(2) : 0,
+              wind: Number.isFinite(Number(data.ambience.wind)) ? +Math.max(0, Math.min(0.75, Number(data.ambience.wind))).toFixed(2) : 0
+            }
+          : undefined;
 
         return {
           id: uid('score'),
@@ -5776,12 +6207,15 @@
           customDesc: desc,
           tuningRef,
           durationSec,
+          reverbSpace,
+          reverbMix,
+          ambience,
           bowls,
           events
         };
       }
 
-      function applyOptionalScoreEnvironment(data) {
+      function applyOptionalScoreEnvironment(data, startAudioNow = true) {
         if (!data || typeof data !== 'object') return;
         if (REVERB_SPACES[data.reverbSpace]) {
           state.reverbSpace = data.reverbSpace;
@@ -5809,9 +6243,13 @@
             document.getElementById(sliderId).value = String(pct);
             document.getElementById(valId).textContent = pct + '%';
             if (ambNodes && audioCtx) {
-              if (lv > 0.001 && ambNodes.ensureChannel) ambNodes.ensureChannel(key);
               const gNode = key === 'rain' ? ambNodes.rainGain : (key === 'stream' ? ambNodes.streamGain : ambNodes.windGain);
-              gNode.gain.setTargetAtTime(lv * scale, audioCtx.currentTime, 0.12);
+              if (lv <= 0.001) {
+                gNode.gain.setTargetAtTime(0.00001, audioCtx.currentTime, 0.15);
+              } else if (startAudioNow || state.seqPlaying) {
+                if (ambNodes.ensureChannel) ambNodes.ensureChannel(key);
+                gNode.gain.setTargetAtTime(lv * scale, audioCtx.currentTime, 0.14);
+              }
             }
           };
           syncAmb('rain', 'ambRainSlider', 'ambRainVal', 0.38);
@@ -5826,13 +6264,13 @@
           try {
             const data = extractJsonObjectFromText(String(reader.result));
             const imported = normalizeImportedScoreObject(data);
-            applyOptionalScoreEnvironment(data);
             state.customScores.push(imported);
             persistCustomScores();
             loadScoreById(imported.id, true);
             showToast(t('toastJsonImported', { title: imported.title }));
           } catch (err) {
-            showToast(t('toastJsonError'));
+            const detail = (err instanceof ScoreValidationError) ? err.message : t('toastJsonError');
+            showToast(t('toastJsonErrorDetail', { detail }), 5400);
           }
         };
         reader.readAsText(file);
@@ -5842,6 +6280,9 @@
         const rawIntent = (document.getElementById('aiIntentInput')?.value || '').trim();
         const durOpt = document.getElementById('aiDurationSelect')?.value || '90';
         const bowlMode = document.getElementById('aiBowlModeSelect')?.value || 'auto';
+        const densityOpt = document.getElementById('aiDensitySelect')?.value || 'balanced';
+        const registerOpt = document.getElementById('aiRegisterSelect')?.value || 'auto';
+        const ambModeOpt = document.getElementById('aiAmbienceSelect')?.value || 'auto';
         const isZh = state.lang === 'zh';
         const refHz = state.tuningRef || 432;
 
@@ -5863,6 +6304,52 @@
           ? (isZh ? '請依意境自由設定 45 至 120 秒之間' : 'Choose an appropriate durationSec between 45 and 120')
           : `${durOpt} ${isZh ? '秒 (durationSec: ' + durOpt + ')' : 'seconds (durationSec: ' + durOpt + ')'}`;
 
+        const densityRulesZh = {
+          auto: '依情境自然安排呼吸留白（建議相鄰事件間隔 4～12 秒）。',
+          sparse: '【極簡深長留白】：相鄰事件必須間隔 8～15 秒以上，讓每一響泛音與拍頻充分消散，切勿密集連敲。',
+          balanced: '【從容呼吸交錯】：相鄰事件間隔約 4～9 秒，配合深吸慢吐節奏，最多同時疊加 2～3 顆和諧共鳴缽音。',
+          flowing: '【溫和流動層次】：相鄰事件間隔約 2.5～5 秒，以輕柔力道 (velocity 0.35–0.72) 交織泛音與長段繞缽襯底。'
+        };
+        const densityRulesEn = {
+          auto: 'Leave natural breathing space appropriate to the mood (typically 4–12s between strikes).',
+          sparse: 'SPARSE & SPACIOUS: Space events 8–15 seconds apart so each bowl’s acoustic beating and sustain fully bloom.',
+          balanced: 'BALANCED BREATHING: Space events 4–9 seconds apart aligned with slow breathing; layer at most 2–3 consonant bowls.',
+          flowing: 'FLOWING LAYERS: Space events 2.5–5 seconds apart using gentle velocities (0.35–0.72) and smooth rim-singing pads.'
+        };
+
+        const registerRulesZh = {
+          auto: '依意境自由搭配低、中、高頻器型與槌頭材質。',
+          sub_warm: '【深沉低頻接地】：優先選用 "jambati" 與 "ultabati"（基頻 80–220 Hz），全程使用溫暖 "felt" 羊毛氈槌並偏近缽心敲擊 (rim 0.35–0.55)，禁用清脆 "wood" 木槌。',
+          warm_mid: '【溫潤中頻歌唱】：以 "thadobati"、"jambati" 與 "manipuri"（200–440 Hz）為主，搭配 "felt" 與 "leather" 皮革棒及中段持續繞缽 ("sing")。',
+          crystal_bright: '【空靈高頻泛音】：以純淨 "crystal" 磨砂水晶缽與 "rin" 日本寺院鈴磬（400–880 Hz）為主，善用 "leather" 與少量清亮 "wood" 泛音點綴。'
+        };
+        const registerRulesEn = {
+          auto: 'Select bowl shell models, frequency range, and mallets naturally to match the session.',
+          sub_warm: 'SUB-BASS GROUNDING: Use "jambati" & "ultabati" bowls (80–220 Hz) with warm "felt" mallets only (rim 0.35–0.55); avoid "wood" mallets.',
+          warm_mid: 'WARM MID SINGING: Focus on "thadobati", "jambati", & "manipuri" bowls (200–440 Hz) with "felt"/"leather" mallets and expressive "sing" drones.',
+          crystal_bright: 'LUMINOUS HIGHS: Feature "crystal" quartz bowls & "rin" temple bells (400–880 Hz) with "leather" and delicate "wood" accents.'
+        };
+
+        const curAmbJson = JSON.stringify({
+          reverbSpace: state.reverbSpace,
+          reverbMix: +state.reverbMix.toFixed(2),
+          ambience: {
+            rain: +state.ambience.rain.toFixed(2),
+            stream: +state.ambience.stream.toFixed(2),
+            wind: +state.ambience.wind.toFixed(2)
+          }
+        });
+        const ambRulesZh = {
+          auto: '請依意境設定 reverbSpace ("tea" | "zen" | "cave")、reverbMix (0.25–0.55) 與適量物理擬音 ambience (rain/stream/wind 0.0–0.40，不需則設 0.0，避免蓋過缽音)。',
+          pure_bowl: '【純粹缽音無自然音】：請將 ambience 嚴格設為 { "rain": 0.0, "stream": 0.0, "wind": 0.0 }，僅調整寺院空間殘響 reverbSpace 與 reverbMix。',
+          keep_current: `【固定沿用目前環境音設定】：請原封不動輸出以下空間與環境音參數：${curAmbJson}`
+        };
+        const ambRulesEn = {
+          auto: 'Choose fitting reverbSpace ("tea" | "zen" | "cave"), reverbMix (0.25–0.55), and subtle physical Foley ambience (rain/stream/wind 0.0–0.40 so nature never masks bowl overtones).',
+          pure_bowl: 'PURE BOWLS ONLY: Set "ambience" strictly to { "rain": 0.0, "stream": 0.0, "wind": 0.0 } and configure only reverbSpace and reverbMix.',
+          keep_current: `KEEP CURRENT MIXER SETTINGS: Use these exact reverb & ambience values: ${curAmbJson}`
+        };
+
         const currentBowlsJson = JSON.stringify(
           state.bowls.map((b, idx) => ({
             bowlIndex: idx,
@@ -5880,7 +6367,7 @@
 
         if (isZh) {
           const bowlSection = bowlMode === 'current'
-            ? `【指定沿用舞台頌缽（請原封不動保留這些 bowls，且 events 的 bowlIndex 對應 0 至 ${state.bowls.length - 1}）】\n${currentBowlsJson}`
+            ? `【指定沿用舞台頌缽（請原封不動保留這些 bowls，且 events 的 bowlIndex 必須落在 0 至 ${state.bowls.length - 1}）】\n${currentBowlsJson}`
             : `【可用頌缽物理器型 (bowls[].type)，請挑選 3 至 7 顆最契合意境的頌缽（上限 12 顆）】
 - "jambati"：大圓肚手工深腹銅缽（基音深沉渾厚，延音約 22 秒）
 - "thadobati"：直壁平底手工銅缽（中頻溫暖飽滿，歌唱泛音鮮明，延音約 16 秒）
@@ -5891,25 +6378,29 @@
 
 目前調律基準 A4=${refHz}Hz 參考頻率 (freq)：
 ${refFreqLine}
+立體聲與音量建議：低頻母缽建議置中 (pan -0.20～+0.20, volume 0.90–1.10)，中高頻泛音缽左右對稱展開 (pan -0.60～+0.60, volume 0.75–1.00)。
 視覺色澤 (tint) 可選：#c89648, #d47a4a, #948774, #d9e4ec, #c95b5b, #d98245, #d6b247, #5fa378, #5898b8, #6c7eb8, #ab84b8`;
 
-          return `你是一位專業的頌缽音療師與聲學作曲家。請根據以下使用者需求，編排一首「Singing Bowl Sanctuary 頌缽時間軸樂譜」，並**只輸出單一純 JSON 物件**（不要附加多餘解說文字）。
+          return `你是一位專業的頌缽音療師與聲學作曲家。請根據以下需求編排一首「Singing Bowl Sanctuary 頌缽時間軸樂譜」，並**只輸出單一純 JSON 物件**（不要附加多餘解說文字）。
 
 【使用者創作需求】
 ${userIntent}
 
-【目標長度】
-${durInstruction}
+【聲學與結構條件】
+- 目標單輪長度：${durInstruction}
+- 演奏密度：${densityRulesZh[densityOpt] || densityRulesZh.auto}
+- 頻段與音色：${registerRulesZh[registerOpt] || registerRulesZh.auto}
+- 空間與環境音：${ambRulesZh[ambModeOpt] || ambRulesZh.auto}
 
 ${bowlSection}
 
-【編曲與物理餘韻準則】
-1. 頌缽擁有 12～26 秒長餘韻，請勿密集連敲；相鄰事件建議留白 4～12 秒，善用完全五度（如 C+G、D+A、F+C）、八度或五聲音階交疊共鳴。
-2. 奏法 (events[].type)：
-   - "strike"（敲缽）：搭配 mallet ("felt" 溫暖羊毛氈 / "leather" 圓潤皮革棒 / "wood" 清脆實木棒)、velocity (0.25–0.92)、rim (0.35 近缽心溫潤 ～ 0.82 近缽緣明亮)。
-   - "sing"（繞缽持續共鳴）：需設定 duration (5–18 秒)，適合搭配 "leather" 或 "felt" 營造溫暖長音襯底。
-   - "damp"（手掌止音，選用）：bowlIndex 設 -1 代表全場止音，或指定單缽索引。
-3. 最後一個事件請留至少 6 秒給餘韻自然消散。每個事件請附上簡短中文引導備註 (note)。
+【音療編曲與物理餘韻準則】
+1. 三段式音療結構：「開場定靜啟請」→「中段五度／四度／八度泛音交織與繞缽共鳴」→「尾段收攝歸一（最後一個事件距結束留至少 7 秒餘韻消散）」。
+2. 奏法 (events[].type 僅限以下三種)：
+   - "strike"（敲缽）：mallet ("felt" | "leather" | "wood")、velocity (0.25–0.92)、rim (0.35 溫潤缽心 ～ 0.82 清亮缽緣)。
+   - "sing"（繞缽持續共鳴）：duration (5–18 秒)，建議搭配 "leather" 或 "felt"。
+   - "damp"（手掌止音，選用）：bowlIndex 設 -1 代表全場止音，或 0..N-1 指定單缽。
+3. 每個事件請附上簡短中文呼吸或靜心引導備註 (note)，並確保所有 bowlIndex 嚴格落在 bowls 陣列有效索引內。
 
 【請嚴格輸出以下 JSON 結構】
 {
@@ -5918,22 +6409,21 @@ ${bowlSection}
   "description": "療癒意境與編制簡述（60字內）",
   "tuningRef": ${refHz},
   "durationSec": ${durOpt === 'auto' ? 90 : Number(durOpt)},
-  "reverbSpace": "zen",
-  "reverbMix": 0.38,
-  "ambience": { "rain": 0.0, "stream": 0.0, "wind": 0.0 },
+  "reverbSpace": "${ambModeOpt === 'keep_current' ? state.reverbSpace : 'zen'}",
+  "reverbMix": ${ambModeOpt === 'keep_current' ? +state.reverbMix.toFixed(2) : 0.38},
+  "ambience": ${ambModeOpt === 'keep_current' ? JSON.stringify({ rain: +state.ambience.rain.toFixed(2), stream: +state.ambience.stream.toFixed(2), wind: +state.ambience.wind.toFixed(2) }) : '{ "rain": 0.0, "stream": 0.0, "wind": 0.0 }'},
   "bowls": [
-    { "label": "海底輪 · C3", "type": "jambati", "noteSpec": "C3", "freq": ${c3Sample}, "volume": 1.0, "pan": -0.45, "tint": "#c95b5b" }
+    { "label": "海底輪 · C3", "type": "jambati", "noteSpec": "C3", "freq": ${c3Sample}, "volume": 1.0, "pan": -0.35, "tint": "#c95b5b" }
   ],
   "events": [
     { "time": 0.8, "bowlIndex": 0, "type": "strike", "mallet": "felt", "velocity": 0.82, "rim": 0.58, "note": "開場定靜・緩慢深吸氣" },
     { "time": 14.0, "bowlIndex": 0, "type": "sing", "mallet": "leather", "velocity": 0.70, "duration": 11.0, "note": "持續繞缽嗡鳴包裹" }
   ]
-}
-（註：reverbSpace 可選 "tea" | "zen" | "cave"；ambience 的 rain/stream/wind 範圍為 0.0 至 0.5，無需環境音則設 0.0）`;
+}`;
         }
 
         const bowlSectionEn = bowlMode === 'current'
-          ? `[Fixed Stage Bowls — Keep this exact "bowls" array and schedule events using bowlIndex 0 to ${state.bowls.length - 1}]\n${currentBowlsJson}`
+          ? `[Fixed Stage Bowls — Keep this exact "bowls" array and schedule events strictly using bowlIndex 0 to ${state.bowls.length - 1}]\n${currentBowlsJson}`
           : `[Available Singing Bowl Shell Models (bowls[].type) — Choose 3 to 7 bowls that fit the mood (max 12)]
 - "jambati": Deep-belly Himalayan bronze bowl (warm sub-bass foundation, ~22s decay)
 - "thadobati": Straight-wall bronze bowl (balanced mid-range & singing harmonic, ~16s decay)
@@ -5944,25 +6434,29 @@ ${bowlSection}
 
 Reference frequencies at A4=${refHz}Hz (freq):
 ${refFreqLine}
+Stereo & level balance: keep low foundation bowls near center (pan -0.20..+0.20, volume 0.90–1.10) and spread mid/high overtone bowls across left/right (pan -0.60..+0.60, volume 0.75–1.00).
 Suggested hex colors (tint): #c89648, #d47a4a, #948774, #d9e4ec, #c95b5b, #d98245, #d6b247, #5fa378, #5898b8, #6c7eb8, #ab84b8`;
 
-        return `You are an expert sound-healing practitioner and acoustic singing bowl composer. Design a complete singing bowl timeline score for "Singing Bowl Sanctuary" based on the request below, and output ONLY a single valid JSON object (no extra commentary).
+        return `You are an expert sound-healing practitioner and acoustic singing bowl composer. Design a complete singing bowl timeline score for "Singing Bowl Sanctuary" based on the specifications below, and output ONLY a single valid JSON object (no extra commentary).
 
 [User Session Request]
 ${userIntent}
 
-[Target Cycle Length]
-${durInstruction}
+[Acoustic & Structural Preferences]
+- Target Cycle Length: ${durInstruction}
+- Pacing & Density: ${densityRulesEn[densityOpt] || densityRulesEn.auto}
+- Frequency & Timbre: ${registerRulesEn[registerOpt] || registerRulesEn.auto}
+- Space & Ambience: ${ambRulesEn[ambModeOpt] || ambRulesEn.auto}
 
 ${bowlSectionEn}
 
-[Musical & Acoustic Guidelines]
-1. Singing bowls bloom and decay over 12–26 seconds. Leave generous breathing space (4–12s between strikes) and weave consonant intervals (perfect fifths like C+G or D+A, octaves, pentatonic scales, or gentle chakra ascensions).
-2. Event types (events[].type):
-   - "strike": uses mallet ("felt" warm/deep | "leather" balanced | "wood" bright chime), velocity (0.25–0.92), and rim (0.35 warm center to 0.82 bright rim).
+[Therapeutic & Acoustic Composition Rules]
+1. Shape a 3-stage arc: Grounding Opening -> Harmonic Fifths/Octaves & Rim-Singing Immersion -> Spacious Closing Resolution (leave at least 7 seconds after the final event for natural sustain decay).
+2. Event types (events[].type must be one of):
+   - "strike": uses mallet ("felt" | "leather" | "wood"), velocity (0.25–0.92), and rim (0.35 warm center to 0.82 bright rim).
    - "sing" (sustained circular rim rubbing): requires duration (5–18 seconds), best paired with "leather" or "felt" mallets.
    - "damp" (optional palm mute): bowlIndex -1 mutes all bowls, or 0..N-1 mutes one bowl.
-3. Leave at least 6 seconds after the final event for natural overtone decay, and include a concise mindfulness cue in "note" for each event.
+3. Ensure every bowlIndex is strictly within 0..bowls.length-1 (or -1 for damp), and include a concise breathing/mindfulness cue in "note" for each event.
 
 [Required Output JSON Schema]
 {
@@ -5971,18 +6465,17 @@ ${bowlSectionEn}
   "description": "Brief description of the ensemble and healing mood",
   "tuningRef": ${refHz},
   "durationSec": ${durOpt === 'auto' ? 90 : Number(durOpt)},
-  "reverbSpace": "zen",
-  "reverbMix": 0.38,
-  "ambience": { "rain": 0.0, "stream": 0.0, "wind": 0.0 },
+  "reverbSpace": "${ambModeOpt === 'keep_current' ? state.reverbSpace : 'zen'}",
+  "reverbMix": ${ambModeOpt === 'keep_current' ? +state.reverbMix.toFixed(2) : 0.38},
+  "ambience": ${ambModeOpt === 'keep_current' ? JSON.stringify({ rain: +state.ambience.rain.toFixed(2), stream: +state.ambience.stream.toFixed(2), wind: +state.ambience.wind.toFixed(2) }) : '{ "rain": 0.0, "stream": 0.0, "wind": 0.0 }'},
   "bowls": [
-    { "label": "Root · C3", "type": "jambati", "noteSpec": "C3", "freq": ${c3Sample}, "volume": 1.0, "pan": -0.45, "tint": "#c95b5b" }
+    { "label": "Root · C3", "type": "jambati", "noteSpec": "C3", "freq": ${c3Sample}, "volume": 1.0, "pan": -0.35, "tint": "#c95b5b" }
   ],
   "events": [
     { "time": 0.8, "bowlIndex": 0, "type": "strike", "mallet": "felt", "velocity": 0.82, "rim": 0.58, "note": "Opening grounding strike · Slow inhale" },
     { "time": 14.0, "bowlIndex": 0, "type": "sing", "mallet": "leather", "velocity": 0.70, "duration": 11.0, "note": "Warm sustained rim-singing drone" }
   ]
-}
-(Note: reverbSpace can be "tea" | "zen" | "cave"; ambience rain/stream/wind range from 0.0 to 0.5.)`;
+}`;
       }
 
       function refreshAiPromptPreview() {
@@ -6191,6 +6684,7 @@ ${bowlSectionEn}
       const bindAmbSlider = (sliderId, valId, key, scale) => {
         document.getElementById(sliderId).addEventListener('input', (e) => {
           initAudio();
+          state.autoAmbienceFromPreset = false;
           const pct = parseInt(e.target.value, 10);
           state.ambience[key] = pct / 100;
           document.getElementById(valId).textContent = pct + '%';
@@ -6304,23 +6798,32 @@ ${bowlSectionEn}
 
       document.querySelectorAll('[data-ai-preset]').forEach(chip => {
         chip.addEventListener('click', () => {
-          const map = {
-            sleep: 'aiPresetSleep',
-            crystal: 'aiPresetCrystal',
-            rain: 'aiPresetRain',
-            dawn: 'aiPresetDawn'
-          };
-          const key = map[chip.dataset.aiPreset];
-          if (key) {
-            document.getElementById('aiIntentInput').value = t(key);
+          const presetCfg = {
+            sleep:   { key: 'aiPresetSleep',   density: 'sparse',   register: 'sub_warm',       amb: 'auto' },
+            crystal: { key: 'aiPresetCrystal', density: 'balanced', register: 'crystal_bright', amb: 'pure_bowl' },
+            rain:    { key: 'aiPresetRain',    density: 'balanced', register: 'warm_mid',       amb: 'auto' },
+            dawn:    { key: 'aiPresetDawn',    density: 'balanced', register: 'crystal_bright', amb: 'pure_bowl' }
+          }[chip.dataset.aiPreset];
+          if (presetCfg) {
+            document.getElementById('aiIntentInput').value = t(presetCfg.key);
+            document.getElementById('aiDensitySelect').value = presetCfg.density;
+            document.getElementById('aiRegisterSelect').value = presetCfg.register;
+            document.getElementById('aiAmbienceSelect').value = presetCfg.amb;
             refreshAiPromptPreview();
           }
         });
       });
 
       document.getElementById('aiIntentInput').addEventListener('input', refreshAiPromptPreview);
-      document.getElementById('aiDurationSelect').addEventListener('change', refreshAiPromptPreview);
-      document.getElementById('aiBowlModeSelect').addEventListener('change', refreshAiPromptPreview);
+      [
+        'aiDurationSelect',
+        'aiBowlModeSelect',
+        'aiDensitySelect',
+        'aiRegisterSelect',
+        'aiAmbienceSelect'
+      ].forEach(selId => {
+        document.getElementById(selId).addEventListener('change', refreshAiPromptPreview);
+      });
 
       async function copyTextToClipboard(text, containerEl = document.body) {
         const str = String(text || '');
@@ -6407,7 +6910,6 @@ ${bowlSectionEn}
         try {
           const data = extractJsonObjectFromText(raw);
           const imported = normalizeImportedScoreObject(data);
-          applyOptionalScoreEnvironment(data);
           state.customScores.push(imported);
           persistCustomScores();
           loadScoreById(imported.id, true);
@@ -6418,7 +6920,7 @@ ${bowlSectionEn}
             toggleSequencerPlay();
           }
         } catch (err) {
-          setAiPasteError(t('errAiPasteInvalid'));
+          setAiPasteError((err instanceof ScoreValidationError) ? err.message : t('errAiPasteInvalid'));
         }
       };
 
@@ -6458,6 +6960,9 @@ ${bowlSectionEn}
         showToast(t('toastScoreDeleted'));
       });
 
+      document.getElementById('wavFormatSelect').addEventListener('change', (e) => {
+        state.wavFormat = e.target.value || '44100_16';
+      });
       document.getElementById('exportScoreWavBtn').addEventListener('click', renderScoreToWavFile);
       document.getElementById('exportJsonBtn').addEventListener('click', exportCurrentScoreJson);
       document.getElementById('importJsonBtn').addEventListener('click', () => {
@@ -6778,12 +7283,12 @@ ${bowlSectionEn}
        * 16. UTILITY HELPERS & INITIALIZATION
        * ========================================================================= */
       let toastTimer = null;
-      function showToast(msg) {
+      function showToast(msg, durationMs = 3200) {
         const el = document.getElementById('toastBanner');
         el.textContent = msg;
         el.classList.add('show');
         clearTimeout(toastTimer);
-        toastTimer = setTimeout(() => el.classList.remove('show'), 3200);
+        toastTimer = setTimeout(() => el.classList.remove('show'), durationMs);
       }
 
       function escapeHtml(str) {
