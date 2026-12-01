@@ -1,62 +1,184 @@
 <!DOCTYPE html>
-<html lang="en" data-workspace="listen" data-stage-mode="multi">
+<html lang="en" data-theme="obsidian" data-workspace="listen" data-stage-mode="multi">
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
   <title>Singing Bowl Sanctuary | Modal Synthesis &amp; Timeline Score Studio</title>
-  <meta name="description" content="Single-file singing bowl player &amp; studio with 4 dedicated workspaces (Listen, Play, Compose, Sound Settings), 2.5D metallic/quartz bowls, Foley ambience, AI score composer, and lossless 16/24-bit WAV export." />
+  <meta name="description" content="Single-file singing bowl player &amp; studio with 4 dedicated workspaces (Listen, Play, Compose, Sound Settings), 4 Zen visual themes, 2.5D metallic/quartz bowls, Foley ambience, AI score composer, and lossless 16/24-bit WAV export." />
   <!--
     Zero Third-Party Assets Notice / 版權聲明:
-    100% original handwritten HTML5 / CSS3 / SVG / JavaScript (Web Audio API & Canvas 2D) standalone file (Unified 4-Workspace Sanctuary UI).
+    100% original handwritten HTML5 / CSS3 / SVG / JavaScript (Web Audio API & Canvas 2D) standalone file (Unified 4-Workspace Sanctuary UI · 4 Zen Themes: Obsidian Bronze, Warm Sandstone, Forest Zen, Moonlight).
     Zero external fonts, CDNs, images, or audio samples; all acoustic synthesis, ambience, and built-in scores are procedurally generated.
   -->
   <style>
-    :root {
-      --bg-deep: hsl(30, 14%, 7%);
-      --bg-surface: hsl(30, 11%, 11%);
-      --bg-elevated: hsl(30, 10%, 15%);
-      --bg-hover: hsl(30, 10%, 19%);
-      --bg-input: hsl(30, 12%, 9%);
-      --border-subtle: hsla(36, 24%, 68%, 0.13);
-      --border-strong: hsla(36, 28%, 68%, 0.28);
-      --text-primary: hsl(38, 28%, 90%);
-      --text-secondary: hsl(35, 13%, 67%);
-      --text-muted: hsl(32, 9%, 47%);
-      --accent-gold: hsl(37, 55%, 56%);
-      --accent-gold-bright: hsl(40, 68%, 66%);
-      --accent-gold-soft: hsla(37, 55%, 56%, 0.15);
-      --accent-jade: hsl(162, 35%, 45%);
-      --accent-jade-soft: hsla(162, 35%, 45%, 0.16);
-      --accent-cinnabar: hsl(9, 60%, 54%);
-      --accent-cinnabar-soft: hsla(9, 60%, 54%, 0.18);
-      --shadow-soft: 0 10px 30px rgba(0, 0, 0, 0.42);
-      --radius-sm: 6px;
-      --radius-md: 10px;
-      --radius-lg: 14px;
-      --font-sans: "PingFang TC", "Noto Sans TC", "Microsoft JhengHei", -apple-system, BlinkMacSystemFont, "Segoe UI", system-ui, sans-serif;
-      --font-serif: "Noto Serif TC", "Songti TC", "PMingLiU", Georgia, serif;
+    /* =====================================================================
+     * 1. ZEN VISUAL DESIGN TOKENS & 4 CURATED THEMES
+     *    - obsidian:  Obsidian Bronze (黑曜青銅 · 夜間靜心預設)
+     *    - sandstone: Warm Sandstone  (暖沙宣紙 · 日間溫潤明亮)
+     *    - forest:    Forest Zen      (森之禪境 · 森林灰綠自然色系)
+     *    - moonlight: Moonlight       (月光靜夜 · 深藍銀白睡眠冥想)
+     * ===================================================================== */
+    :root,
+    html[data-theme="obsidian"] {
+      --bg-deep: hsl(28, 15%, 6.5%);
+      --bg-grad-top: hsl(28, 16%, 9%);
+      --bg-grad-bottom: hsl(25, 14%, 5%);
+      --glow-top: hsla(36, 40%, 42%, 0.11);
+      --glow-bottom: hsla(206, 24%, 28%, 0.08);
+      --grain-opacity: 0.026;
+
+      --bg-surface: hsla(28, 12%, 11.5%, 0.78);
+      --bg-elevated: hsla(28, 11%, 15.5%, 0.82);
+      --bg-popover: hsla(28, 13%, 12.5%, 0.97);
+      --bg-hover: hsla(30, 12%, 20%, 0.90);
+      --bg-input: hsla(28, 14%, 8%, 0.86);
+      --immersive-bar-bg: hsla(28, 14%, 9%, 0.88);
+
+      --border-subtle: hsla(36, 20%, 72%, 0.11);
+      --border-strong: hsla(36, 24%, 70%, 0.24);
+
+      --text-primary: hsl(37, 22%, 89%);   /* 霧白暖沙 */
+      --text-secondary: hsl(34, 13%, 67%); /* 溫潤暖沙灰 */
+      --text-muted: hsl(32, 9%, 49%);
+
+      --accent-gold: hsl(36, 42%, 52%);        /* 青銅金 */
+      --accent-gold-bright: hsl(38, 48%, 62%);
+      --accent-gold-soft: hsla(36, 42%, 52%, 0.14);
+      --accent-text: hsl(38, 46%, 68%);
+      --on-accent: hsl(28, 22%, 8%);
+
+      --accent-jade: hsl(152, 20%, 46%);       /* 禪意灰綠 */
+      --accent-jade-soft: hsla(152, 20%, 46%, 0.15);
+      --accent-slate: hsl(206, 24%, 54%);      /* 低飽和霧藍 */
+      --accent-slate-soft: hsla(206, 24%, 54%, 0.15);
+      --accent-cinnabar: hsl(11, 36%, 50%);    /* 低飽和窯變赭紅 */
+      --accent-cinnabar-soft: hsla(11, 36%, 50%, 0.16);
+
+      --shadow-soft: 0 12px 34px rgba(0, 0, 0, 0.38);
+      --shadow-btn: 0 2px 7px rgba(0, 0, 0, 0.24);
+      --radius-sm: 8px;
+      --radius-md: 12px;
+      --radius-lg: 16px;
+      --font-sans: "PingFang TC", "Hiragino Sans CNS", "Noto Sans TC", "Source Han Sans TC", "Microsoft JhengHei", -apple-system, BlinkMacSystemFont, "Segoe UI", system-ui, sans-serif;
+      --font-serif: "Noto Serif TC", "PingFang TC", "Source Han Serif TC", "Hiragino Mincho ProN", "Microsoft JhengHei", Georgia, serif;
       --font-mono: ui-monospace, "SFMono-Regular", Menlo, Consolas, monospace;
     }
 
-    html[data-theme="light"] {
-      --bg-deep: hsl(38, 30%, 93%);
-      --bg-surface: hsl(38, 28%, 97%);
-      --bg-elevated: hsl(36, 22%, 90%);
-      --bg-hover: hsl(36, 20%, 86%);
-      --bg-input: hsl(38, 30%, 99%);
-      --border-subtle: hsla(28, 22%, 24%, 0.12);
-      --border-strong: hsla(28, 25%, 24%, 0.26);
-      --text-primary: hsl(28, 24%, 15%);
-      --text-secondary: hsl(28, 13%, 38%);
-      --text-muted: hsl(28, 10%, 54%);
-      --accent-gold: hsl(33, 62%, 37%);
-      --accent-gold-bright: hsl(35, 66%, 45%);
-      --accent-gold-soft: hsla(33, 62%, 37%, 0.13);
-      --accent-jade: hsl(164, 44%, 32%);
-      --accent-jade-soft: hsla(164, 44%, 32%, 0.14);
-      --accent-cinnabar: hsl(9, 62%, 45%);
-      --accent-cinnabar-soft: hsla(9, 62%, 45%, 0.14);
-      --shadow-soft: 0 8px 24px rgba(42, 32, 20, 0.08);
+    html[data-theme="sandstone"] {
+      --bg-deep: hsl(37, 25%, 92%);
+      --bg-grad-top: hsl(39, 30%, 95%);
+      --bg-grad-bottom: hsl(35, 22%, 88.5%);
+      --glow-top: hsla(36, 45%, 68%, 0.22);
+      --glow-bottom: hsla(152, 20%, 62%, 0.10);
+      --grain-opacity: 0.030;
+
+      --bg-surface: hsla(38, 30%, 97.5%, 0.82);
+      --bg-elevated: hsla(36, 22%, 91.5%, 0.85);
+      --bg-popover: hsla(38, 28%, 97%, 0.98);
+      --bg-hover: hsla(35, 20%, 87.5%, 0.92);
+      --bg-input: hsla(38, 32%, 99%, 0.90);
+      --immersive-bar-bg: hsla(38, 28%, 96%, 0.90);
+
+      --border-subtle: hsla(28, 18%, 26%, 0.10);
+      --border-strong: hsla(28, 22%, 26%, 0.22);
+
+      --text-primary: hsl(28, 20%, 17%);
+      --text-secondary: hsl(28, 12%, 39%);
+      --text-muted: hsl(28, 9%, 54%);
+
+      --accent-gold: hsl(33, 44%, 38%);
+      --accent-gold-bright: hsl(34, 48%, 45%);
+      --accent-gold-soft: hsla(33, 44%, 38%, 0.12);
+      --accent-text: hsl(32, 48%, 34%);
+      --on-accent: hsl(38, 35%, 97%);
+
+      --accent-jade: hsl(154, 24%, 35%);
+      --accent-jade-soft: hsla(154, 24%, 35%, 0.13);
+      --accent-slate: hsl(206, 24%, 42%);
+      --accent-slate-soft: hsla(206, 24%, 42%, 0.13);
+      --accent-cinnabar: hsl(11, 42%, 44%);
+      --accent-cinnabar-soft: hsla(11, 42%, 44%, 0.13);
+
+      --shadow-soft: 0 10px 28px rgba(48, 36, 22, 0.07);
+      --shadow-btn: 0 2px 6px rgba(48, 36, 22, 0.07);
+    }
+
+    html[data-theme="forest"] {
+      --bg-deep: hsl(154, 18%, 7%);
+      --bg-grad-top: hsl(152, 20%, 9.5%);
+      --bg-grad-bottom: hsl(156, 18%, 5%);
+      --glow-top: hsla(148, 28%, 32%, 0.15);
+      --glow-bottom: hsla(38, 32%, 34%, 0.08);
+      --grain-opacity: 0.026;
+
+      --bg-surface: hsla(152, 15%, 11.5%, 0.78);
+      --bg-elevated: hsla(150, 13%, 15.5%, 0.82);
+      --bg-popover: hsla(152, 16%, 12.5%, 0.97);
+      --bg-hover: hsla(150, 14%, 19.5%, 0.90);
+      --bg-input: hsla(154, 17%, 8%, 0.86);
+      --immersive-bar-bg: hsla(154, 16%, 9%, 0.88);
+
+      --border-subtle: hsla(146, 18%, 72%, 0.11);
+      --border-strong: hsla(146, 22%, 70%, 0.24);
+
+      --text-primary: hsl(138, 15%, 89%);
+      --text-secondary: hsl(142, 10%, 66%);
+      --text-muted: hsl(144, 8%, 48%);
+
+      --accent-gold: hsl(148, 26%, 48%);       /* 森之灰綠竹影 */
+      --accent-gold-bright: hsl(146, 30%, 58%);
+      --accent-gold-soft: hsla(148, 26%, 48%, 0.15);
+      --accent-text: hsl(146, 32%, 68%);
+      --on-accent: hsl(154, 24%, 7%);
+
+      --accent-jade: hsl(38, 36%, 52%);        /* 溫潤檜木古銅 */
+      --accent-jade-soft: hsla(38, 36%, 52%, 0.15);
+      --accent-slate: hsl(198, 22%, 52%);
+      --accent-slate-soft: hsla(198, 22%, 52%, 0.15);
+      --accent-cinnabar: hsl(14, 34%, 50%);
+      --accent-cinnabar-soft: hsla(14, 34%, 50%, 0.16);
+
+      --shadow-soft: 0 12px 34px rgba(3, 10, 6, 0.42);
+      --shadow-btn: 0 2px 7px rgba(3, 10, 6, 0.26);
+    }
+
+    html[data-theme="moonlight"] {
+      --bg-deep: hsl(216, 26%, 7.5%);
+      --bg-grad-top: hsl(215, 28%, 10.5%);
+      --bg-grad-bottom: hsl(220, 26%, 5.5%);
+      --glow-top: hsla(210, 38%, 62%, 0.12);
+      --glow-bottom: hsla(222, 28%, 26%, 0.12);
+      --grain-opacity: 0.024;
+
+      --bg-surface: hsla(216, 22%, 12%, 0.78);
+      --bg-elevated: hsla(216, 19%, 16%, 0.82);
+      --bg-popover: hsla(216, 22%, 13%, 0.97);
+      --bg-hover: hsla(215, 20%, 20.5%, 0.90);
+      --bg-input: hsla(218, 25%, 8.5%, 0.86);
+      --immersive-bar-bg: hsla(218, 24%, 9.5%, 0.88);
+
+      --border-subtle: hsla(212, 26%, 78%, 0.11);
+      --border-strong: hsla(212, 30%, 78%, 0.24);
+
+      --text-primary: hsl(212, 24%, 91%);      /* 月華銀白 */
+      --text-secondary: hsl(214, 15%, 67%);    /* 低飽和霧藍 */
+      --text-muted: hsl(215, 11%, 49%);
+
+      --accent-gold: hsl(210, 28%, 67%);       /* 靜夜月銀藍 */
+      --accent-gold-bright: hsl(208, 36%, 76%);
+      --accent-gold-soft: hsla(210, 28%, 67%, 0.15);
+      --accent-text: hsl(208, 38%, 78%);
+      --on-accent: hsl(218, 28%, 8%);
+
+      --accent-jade: hsl(164, 20%, 47%);
+      --accent-jade-soft: hsla(164, 20%, 47%, 0.15);
+      --accent-slate: hsl(206, 28%, 58%);
+      --accent-slate-soft: hsla(206, 28%, 58%, 0.15);
+      --accent-cinnabar: hsl(10, 32%, 52%);
+      --accent-cinnabar-soft: hsla(10, 32%, 52%, 0.16);
+
+      --shadow-soft: 0 12px 34px rgba(3, 7, 15, 0.45);
+      --shadow-btn: 0 2px 7px rgba(3, 7, 15, 0.28);
     }
 
     * {
@@ -71,15 +193,33 @@
       color: var(--text-primary);
       font-family: var(--font-sans);
       font-size: 14px;
-      line-height: 1.5;
+      line-height: 1.58;
+      letter-spacing: 0.012em;
+      text-rendering: optimizeLegibility;
       -webkit-font-smoothing: antialiased;
+      -moz-osx-font-smoothing: grayscale;
       transition: background-color 0.35s ease, color 0.35s ease;
     }
 
     body {
+      position: relative;
       background-image:
-        radial-gradient(ellipse at 50% 0%, hsla(37, 45%, 40%, 0.09) 0%, transparent 65%),
-        radial-gradient(ellipse at 50% 100%, hsla(30, 30%, 25%, 0.07) 0%, transparent 60%);
+        radial-gradient(ellipse 85% 52% at 50% -6%, var(--glow-top) 0%, transparent 68%),
+        radial-gradient(ellipse 80% 55% at 50% 106%, var(--glow-bottom) 0%, transparent 65%),
+        linear-gradient(180deg, var(--bg-grad-top) 0%, var(--bg-deep) 54%, var(--bg-grad-bottom) 100%);
+      background-attachment: fixed;
+    }
+
+    /* Low-contrast organic mineral / washi paper grain overlay (zero external assets) */
+    body::before {
+      content: "";
+      position: fixed;
+      inset: 0;
+      z-index: 0;
+      pointer-events: none;
+      opacity: var(--grain-opacity);
+      background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='180' height='180'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.82' numOctaves='2' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='180' height='180' filter='url(%23n)' opacity='0.9'/%3E%3C/svg%3E");
+      background-size: 180px 180px;
     }
 
     body.zen-dim .top-header,
@@ -103,6 +243,8 @@
     }
 
     .app-shell {
+      position: relative;
+      z-index: 1;
       max-width: 1400px;
       margin: 0 auto;
       padding: 14px 18px 36px;
@@ -116,7 +258,7 @@
       height: 16px;
       stroke: currentColor;
       fill: none;
-      stroke-width: 1.8;
+      stroke-width: 1.75;
       stroke-linecap: round;
       stroke-linejoin: round;
       flex-shrink: 0;
@@ -124,10 +266,14 @@
     }
 
     /* =====================================================================
-     * TOP HEADER & MASTER VOLUME METER
+     * TOP HEADER, THEME SELECTOR & MASTER VOLUME METER
      * ===================================================================== */
     .top-header {
+      position: relative;
+      z-index: 30;
       background: var(--bg-surface);
+      backdrop-filter: blur(14px);
+      -webkit-backdrop-filter: blur(14px);
       border: 1px solid var(--border-subtle);
       border-radius: var(--radius-lg);
       padding: 12px 16px;
@@ -135,6 +281,7 @@
       flex-direction: column;
       gap: 10px;
       box-shadow: var(--shadow-soft);
+      transition: background 0.3s ease, border-color 0.3s ease;
     }
 
     .header-title-row {
@@ -165,10 +312,11 @@
       width: 34px;
       height: 34px;
       border-radius: 50%;
-      background: radial-gradient(circle at 36% 32%, var(--accent-gold-bright), var(--accent-gold) 62%, hsl(30, 42%, 24%) 100%);
-      box-shadow: inset 0 0 0 2px rgba(255, 255, 255, 0.16), 0 2px 8px rgba(0, 0, 0, 0.35);
+      background: radial-gradient(circle at 36% 32%, var(--accent-gold-bright), var(--accent-gold) 64%, rgba(20, 16, 12, 0.72) 100%);
+      box-shadow: inset 0 0 0 1.5px rgba(255, 255, 255, 0.18), 0 3px 10px rgba(0, 0, 0, 0.28);
       position: relative;
       flex-shrink: 0;
+      transition: background 0.3s ease;
     }
 
     .brand-emblem::after {
@@ -176,22 +324,22 @@
       position: absolute;
       inset: 6px;
       border-radius: 50%;
-      border: 1px solid rgba(255, 255, 255, 0.28);
+      border: 1px solid rgba(255, 255, 255, 0.26);
     }
 
     .brand-titles h1 {
       margin: 0;
       font-family: var(--font-serif);
-      font-size: 17px;
+      font-size: 17.5px;
       font-weight: 600;
-      letter-spacing: 0.04em;
+      letter-spacing: 0.045em;
       color: var(--text-primary);
     }
 
     .brand-subtitle {
       font-size: 12px;
       color: var(--text-muted);
-      letter-spacing: 0.01em;
+      letter-spacing: 0.015em;
     }
 
     .header-vol-pill {
@@ -201,8 +349,8 @@
       background: var(--bg-elevated);
       border: 1px solid var(--border-subtle);
       border-radius: var(--radius-md);
-      padding: 4px 9px;
-      transition: border-color 0.18s ease, box-shadow 0.18s ease;
+      padding: 4px 10px;
+      transition: border-color 0.2s ease, box-shadow 0.2s ease, background 0.25s ease;
     }
 
     .header-vol-pill.vol-adjusting {
@@ -228,6 +376,158 @@
       transition: width 0.07s linear;
     }
 
+    /* Curated 4-Theme Selector & Swatches */
+    .theme-picker-wrap {
+      position: relative;
+      display: inline-flex;
+    }
+
+    .theme-menu-btn {
+      gap: 6px;
+      padding: 5px 10px;
+      overflow: visible;
+    }
+
+    .theme-swatch-dot {
+      width: 14px;
+      height: 14px;
+      border-radius: 50%;
+      flex-shrink: 0;
+      border: 1px solid rgba(255, 255, 255, 0.28);
+      box-shadow: inset 0 1px 2px rgba(0, 0, 0, 0.25);
+    }
+
+    .theme-swatch-dot[data-swatch="obsidian"] {
+      background: linear-gradient(135deg, #16120f 45%, #b88d52 55%);
+    }
+    .theme-swatch-dot[data-swatch="sandstone"] {
+      background: linear-gradient(135deg, #f3ede3 45%, #8c6236 55%);
+      border-color: rgba(60, 45, 28, 0.28);
+    }
+    .theme-swatch-dot[data-swatch="forest"] {
+      background: linear-gradient(135deg, #111915 45%, #5c9979 55%);
+    }
+    .theme-swatch-dot[data-swatch="moonlight"] {
+      background: linear-gradient(135deg, #0e141d 45%, #95aec7 55%);
+    }
+
+    .theme-chevron {
+      font-size: 10px;
+      color: var(--text-muted);
+      transition: transform 0.2s ease;
+    }
+
+    .theme-picker-wrap.open .theme-chevron {
+      transform: rotate(180deg);
+    }
+
+    .theme-popover {
+      display: none;
+      position: absolute;
+      right: 0;
+      top: calc(100% + 7px);
+      width: 278px;
+      padding: 6px;
+      border-radius: var(--radius-md);
+      background: var(--bg-popover);
+      border: 1px solid var(--border-strong);
+      box-shadow: var(--shadow-soft);
+      z-index: 120;
+      flex-direction: column;
+      gap: 4px;
+    }
+
+    .theme-picker-wrap.open .theme-popover {
+      display: flex;
+      animation: zenFadeIn 0.18s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    @keyframes zenFadeIn {
+      from { opacity: 0; transform: translateY(-4px); }
+      to   { opacity: 1; transform: translateY(0); }
+    }
+
+    .theme-opt-item {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      width: 100%;
+      text-align: left;
+      padding: 8px 10px;
+      border-radius: var(--radius-sm);
+      border: 1px solid transparent;
+      background: transparent;
+      color: var(--text-primary);
+      cursor: pointer;
+      transition: background 0.18s ease, border-color 0.18s ease;
+    }
+
+    .theme-opt-item:hover {
+      background: var(--bg-hover);
+    }
+
+    .theme-opt-item.active {
+      background: var(--accent-gold-soft);
+      border-color: var(--border-strong);
+    }
+
+    .theme-opt-texts {
+      display: flex;
+      flex-direction: column;
+      gap: 1px;
+      min-width: 0;
+    }
+
+    .theme-opt-name {
+      font-size: 12.5px;
+      font-weight: 600;
+      color: var(--text-primary);
+    }
+
+    .theme-opt-desc {
+      font-size: 11px;
+      color: var(--text-muted);
+      line-height: 1.3;
+    }
+
+    /* Visual Theme Gallery Grid inside Sound Settings */
+    .settings-theme-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(245px, 1fr));
+      gap: 10px;
+    }
+
+    .settings-theme-card {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      padding: 10px 12px;
+      border-radius: var(--radius-md);
+      background: var(--bg-elevated);
+      border: 1px solid var(--border-subtle);
+      color: var(--text-primary);
+      text-align: left;
+      cursor: pointer;
+      box-shadow: var(--shadow-btn);
+      transition: background 0.2s ease, border-color 0.2s ease, transform 0.18s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    .settings-theme-card:hover {
+      background: var(--bg-hover);
+      border-color: var(--border-strong);
+      transform: translateY(-1px);
+    }
+
+    .settings-theme-card.active {
+      background: var(--accent-gold-soft);
+      border-color: var(--accent-gold);
+    }
+
+    .settings-theme-card .theme-swatch-dot {
+      width: 22px;
+      height: 22px;
+    }
+
     .header-controls {
       display: flex;
       flex-wrap: wrap;
@@ -245,7 +545,7 @@
       background: var(--bg-elevated);
       border: 1px solid var(--border-subtle);
       border-radius: var(--radius-md);
-      padding: 4px 9px;
+      padding: 4px 10px;
     }
 
     .control-label {
@@ -265,69 +565,52 @@
       align-items: center;
       justify-content: center;
       gap: 5px;
-      padding: 6px 11px;
+      padding: 6px 12px;
       border-radius: var(--radius-sm);
       border: 1px solid var(--border-subtle);
       background: var(--bg-elevated);
       color: var(--text-primary);
+      box-shadow: var(--shadow-btn);
       cursor: pointer;
       white-space: nowrap;
       position: relative;
       overflow: hidden;
-      transition: background 0.16s ease, border-color 0.16s ease, transform 0.08s ease, color 0.16s ease;
+      transition:
+        background 0.22s cubic-bezier(0.22, 1, 0.36, 1),
+        border-color 0.22s ease,
+        box-shadow 0.22s ease,
+        transform 0.16s cubic-bezier(0.22, 1, 0.36, 1),
+        color 0.18s ease;
       user-select: none;
     }
 
     .btn:hover:not(:disabled) {
       background: var(--bg-hover);
       border-color: var(--border-strong);
+      transform: translateY(-1px);
     }
 
     .btn:active:not(:disabled) {
-      transform: scale(0.97);
+      transform: translateY(0) scale(0.975);
     }
 
     .btn:disabled {
-      opacity: 0.72;
+      opacity: 0.70;
       cursor: wait;
     }
 
     .btn-icon {
-      width: 30px;
-      height: 30px;
+      width: 32px;
+      height: 32px;
       padding: 0;
       flex-shrink: 0;
     }
 
-    .btn-icon svg {
-      width: 16px;
-      height: 16px;
-      display: block;
-      stroke: currentColor;
-      fill: none;
-      stroke-width: 1.8;
-      stroke-linecap: round;
-      stroke-linejoin: round;
-      pointer-events: none;
-    }
-
-    html:not([data-theme="light"]) #themeToggleBtn .icon-moon {
-      display: none;
-    }
-
-    html[data-theme="light"] #themeToggleBtn .icon-sun {
-      display: none;
-    }
-
     .btn-primary {
       background: var(--accent-gold);
-      color: hsl(30, 20%, 8%);
+      color: var(--on-accent);
       border-color: transparent;
       font-weight: 600;
-    }
-
-    html[data-theme="light"] .btn-primary {
-      color: #fffaf2;
     }
 
     .btn-primary:hover:not(:disabled) {
@@ -354,7 +637,7 @@
       top: 0;
       bottom: 0;
       width: 0%;
-      background: hsla(162, 48%, 45%, 0.32);
+      background: hsla(152, 28%, 48%, 0.30);
       pointer-events: none;
       transition: width 0.18s ease;
     }
@@ -368,12 +651,12 @@
     .btn-record.active {
       background: var(--accent-cinnabar);
       color: #fff;
-      animation: pulseRec 1.5s infinite ease-in-out;
+      animation: pulseRec 1.8s infinite ease-in-out;
     }
 
     @keyframes pulseRec {
       0%, 100% { opacity: 1; }
-      50% { opacity: 0.76; }
+      50% { opacity: 0.78; }
     }
 
     .seg-group {
@@ -393,12 +676,12 @@
       border: none;
       background: transparent;
       color: var(--text-secondary);
-      padding: 4px 9px;
-      border-radius: 4px;
+      padding: 4px 10px;
+      border-radius: 6px;
       cursor: pointer;
       font-size: 12px;
       white-space: nowrap;
-      transition: background 0.15s ease, color 0.15s ease;
+      transition: background 0.18s ease, color 0.18s ease, transform 0.12s ease;
     }
 
     .seg-btn:hover {
@@ -407,12 +690,8 @@
 
     .seg-btn.active {
       background: var(--accent-gold);
-      color: hsl(30, 20%, 8%);
+      color: var(--on-accent);
       font-weight: 600;
-    }
-
-    html[data-theme="light"] .seg-btn.active {
-      color: #fffaf2;
     }
 
     select, .input-box {
@@ -423,6 +702,7 @@
       max-width: 100%;
       min-width: 0;
       outline: none;
+      transition: border-color 0.18s ease, background 0.2s ease;
     }
 
     .control-group select {
@@ -464,6 +744,8 @@
 
     .studio-side-nav {
       background: var(--bg-surface);
+      backdrop-filter: blur(14px);
+      -webkit-backdrop-filter: blur(14px);
       border: 1px solid var(--border-subtle);
       border-radius: var(--radius-lg);
       padding: 12px 10px;
@@ -473,6 +755,7 @@
       gap: 6px;
       position: sticky;
       top: 14px;
+      transition: background 0.3s ease, border-color 0.3s ease;
     }
 
     .side-nav-caption {
@@ -498,7 +781,7 @@
       background: transparent;
       color: var(--text-secondary);
       cursor: pointer;
-      transition: background 0.16s ease, color 0.16s ease, border-color 0.16s ease;
+      transition: background 0.2s ease, color 0.2s ease, border-color 0.2s ease, transform 0.15s ease;
     }
 
     .ws-nav-btn:hover {
@@ -513,11 +796,7 @@
     }
 
     .ws-nav-btn.active svg.ui-ico {
-      color: var(--accent-gold-bright);
-    }
-
-    html[data-theme="light"] .ws-nav-btn.active svg.ui-ico {
-      color: var(--accent-gold);
+      color: var(--accent-text);
     }
 
     .ws-nav-labels {
@@ -614,6 +893,8 @@
       width: 100%;
       max-width: 100%;
       background: var(--bg-surface);
+      backdrop-filter: blur(14px);
+      -webkit-backdrop-filter: blur(14px);
       border: 1px solid var(--border-subtle);
       border-radius: var(--radius-lg);
       padding: 16px 18px 20px;
@@ -621,6 +902,7 @@
       display: flex;
       flex-direction: column;
       gap: 14px;
+      transition: background 0.3s ease, border-color 0.3s ease;
     }
 
     .workspace-header {
@@ -827,7 +1109,7 @@
 
     .active-cue-pill {
       font-size: 12.5px;
-      color: var(--accent-gold-bright);
+      color: var(--accent-text);
       background: var(--accent-gold-soft);
       padding: 3px 10px;
       border-radius: 999px;
@@ -835,10 +1117,6 @@
       overflow: hidden;
       text-overflow: ellipsis;
       white-space: nowrap;
-    }
-
-    html[data-theme="light"] .active-cue-pill {
-      color: var(--accent-gold);
     }
 
     .resonance-bowls-grid {
@@ -936,13 +1214,9 @@
       padding: 3px 9px;
       border-radius: 999px;
       background: var(--accent-gold-soft);
-      color: var(--accent-gold-bright);
+      color: var(--accent-text);
       white-space: nowrap;
       transition: transform 0.16s ease;
-    }
-
-    html[data-theme="light"] .mallet-trait-badge {
-      color: var(--accent-gold);
     }
 
     .mallet-trait-badge.pop {
@@ -981,7 +1255,7 @@
       color: var(--text-secondary);
       font-size: 12px;
       cursor: pointer;
-      transition: all 0.15s ease;
+      transition: all 0.18s ease;
     }
 
     .bowl-sel-pill:hover {
@@ -991,13 +1265,9 @@
 
     .bowl-sel-pill.active {
       background: var(--accent-gold);
-      color: hsl(30, 20%, 8%);
+      color: var(--on-accent);
       border-color: transparent;
       font-weight: 600;
-    }
-
-    html[data-theme="light"] .bowl-sel-pill.active {
-      color: #fffaf2;
     }
 
     .pill-dot {
@@ -1038,7 +1308,7 @@
       padding: 18px 12px 14px;
       border-radius: var(--radius-lg);
       background:
-        radial-gradient(ellipse at 50% 38%, hsla(37, 45%, 45%, 0.08) 0%, transparent 72%),
+        radial-gradient(ellipse at 50% 38%, var(--glow-top) 0%, transparent 72%),
         var(--bg-input);
       border: 1px solid var(--border-subtle);
       min-height: 290px;
@@ -1047,29 +1317,42 @@
       justify-content: center;
     }
 
+    /* Sticky Immersive Top Toolbar (Floating pill on desktop, flush top bar on mobile) */
     .immersive-floating-bar {
       display: none;
-      position: fixed;
-      top: 16px;
-      right: 18px;
+      position: sticky;
+      top: 0;
       z-index: 98;
+      align-self: flex-end;
       align-items: center;
+      justify-content: space-between;
       flex-wrap: wrap;
       gap: 8px;
+      max-width: 100%;
       padding: 7px 11px;
-      border-radius: 999px;
-      background: hsla(30, 14%, 10%, 0.84);
-      backdrop-filter: blur(10px);
-      -webkit-backdrop-filter: blur(10px);
+      border-radius: var(--radius-md);
+      background: var(--immersive-bar-bg);
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
       border: 1px solid var(--border-strong);
       box-shadow: var(--shadow-soft);
+      flex-shrink: 0;
     }
 
-    html[data-theme="light"] .immersive-floating-bar {
-      background: hsla(38, 28%, 96%, 0.88);
+    .imm-actions-group {
+      display: inline-flex;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 6px;
     }
 
     /* Fullscreen Immersive Stage Mode */
+    html[data-workspace="play"][data-stage-mode="immersive"],
+    html[data-workspace="play"][data-stage-mode="immersive"] body {
+      overflow: hidden;
+      height: 100%;
+    }
+
     html[data-workspace="play"][data-stage-mode="immersive"] .top-header,
     html[data-workspace="play"][data-stage-mode="immersive"] .studio-side-nav,
     html[data-workspace="play"][data-stage-mode="immersive"] .mobile-bottom-nav,
@@ -1082,26 +1365,37 @@
     html[data-workspace="play"][data-stage-mode="immersive"] #stageSection {
       position: fixed;
       inset: 0;
+      width: 100vw;
+      height: 100vh;
+      height: 100dvh;
       z-index: 95;
       border-radius: 0;
       border: none;
       margin: 0;
-      padding: 68px 24px 28px;
+      padding: calc(12px + env(safe-area-inset-top, 0px)) 20px calc(24px + env(safe-area-inset-bottom, 0px));
+      overflow-x: hidden;
       overflow-y: auto;
+      -webkit-overflow-scrolling: touch;
       background:
-        radial-gradient(ellipse at 50% 42%, hsla(37, 45%, 36%, 0.13) 0%, transparent 68%),
-        var(--bg-deep);
-      justify-content: center;
+        radial-gradient(ellipse at 50% 42%, var(--glow-top) 0%, transparent 68%),
+        linear-gradient(180deg, var(--bg-grad-top) 0%, var(--bg-deep) 55%, var(--bg-grad-bottom) 100%);
+      justify-content: flex-start;
+      gap: 10px;
     }
 
     html[data-workspace="play"][data-stage-mode="immersive"] .stage-arena {
       background: transparent;
       border: none;
-      flex: 1;
+      flex: 0 0 auto;
+      margin: auto 0;
+      min-height: 0;
+      width: 100%;
+      padding: 6px 0 12px;
+      justify-content: flex-start;
     }
 
     html[data-workspace="play"][data-stage-mode="immersive"] .immersive-floating-bar {
-      display: inline-flex;
+      display: flex;
     }
 
     html[data-workspace="play"][data-stage-mode="immersive"] .bowl-card {
@@ -1120,7 +1414,7 @@
     }
 
     .bowls-grid[data-count="1"] {
-      grid-template-columns: minmax(250px, 390px);
+      grid-template-columns: minmax(240px, 390px);
     }
     .bowls-grid[data-count="2"],
     .bowls-grid[data-count="3"] {
@@ -1295,13 +1589,9 @@
 
     .mini-btn.active {
       background: var(--accent-gold-soft);
-      color: var(--accent-gold-bright);
+      color: var(--accent-text);
       border-color: var(--accent-gold);
       font-weight: 600;
-    }
-
-    html[data-theme="light"] .mini-btn.active {
-      color: var(--accent-gold);
     }
 
     /* =====================================================================
@@ -1358,11 +1648,7 @@
       border-radius: var(--radius-sm);
       background: var(--bg-input);
       border: 1px solid var(--border-subtle);
-      color: var(--accent-gold-bright);
-    }
-
-    html[data-theme="light"] .time-readout {
-      color: var(--accent-gold);
+      color: var(--accent-text);
     }
 
     .meditation-badge {
@@ -1590,6 +1876,11 @@
       gap: 8px;
     }
 
+    .stereo-stage-box .control-label {
+      white-space: normal;
+      line-height: 1.4;
+    }
+
     .stereo-stage-track {
       position: relative;
       height: 54px;
@@ -1753,12 +2044,8 @@
     .ai-step-title {
       font-size: 12px;
       font-weight: 600;
-      color: var(--accent-gold-bright);
+      color: var(--accent-text);
       letter-spacing: 0.03em;
-    }
-
-    html[data-theme="light"] .ai-step-title {
-      color: var(--accent-gold);
     }
 
     .ai-textarea {
@@ -1875,7 +2162,7 @@
       bottom: 18px;
       right: 16px;
       max-width: min(460px, calc(100vw - 28px));
-      background: var(--bg-elevated);
+      background: var(--bg-popover);
       color: var(--text-primary);
       border: 1px solid var(--border-strong);
       border-radius: var(--radius-md);
@@ -1929,9 +2216,11 @@
         bottom: 0;
         z-index: 90;
         background: var(--bg-surface);
+        backdrop-filter: blur(14px);
+        -webkit-backdrop-filter: blur(14px);
         border-top: 1px solid var(--border-strong);
         padding: 5px 6px calc(6px + env(safe-area-inset-bottom, 0px));
-        box-shadow: 0 -6px 22px rgba(0, 0, 0, 0.36);
+        box-shadow: var(--shadow-soft);
       }
 
       .mob-nav-btn {
@@ -1957,12 +2246,8 @@
       }
 
       .mob-nav-btn.active {
-        color: var(--accent-gold-bright);
+        color: var(--accent-text);
         background: var(--accent-gold-soft);
-      }
-
-      html[data-theme="light"] .mob-nav-btn.active {
-        color: var(--accent-gold);
       }
 
       .toast-banner {
@@ -1978,9 +2263,52 @@
       .top-header, .workspace-panel {
         padding: 12px 12px 15px;
       }
-      .bowls-grid {
-        grid-template-columns: repeat(auto-fit, minmax(148px, 1fr));
+      .theme-picker-wrap {
+        position: static;
+      }
+      .theme-popover {
+        position: absolute;
+        left: 0;
+        right: 0;
+        top: calc(100% + 6px);
+        width: auto;
+      }
+      html[data-workspace="play"][data-stage-mode="immersive"] #stageSection {
+        padding: 0 12px calc(28px + env(safe-area-inset-bottom, 0px));
         gap: 10px;
+      }
+      .immersive-floating-bar {
+        align-self: stretch;
+        width: calc(100% + 24px);
+        max-width: none;
+        margin: 0 -12px;
+        padding: calc(8px + env(safe-area-inset-top, 0px)) 12px 8px;
+        border-radius: 0;
+        border-top: none;
+        border-left: none;
+        border-right: none;
+        background: var(--immersive-bar-bg);
+        gap: 6px;
+      }
+      .imm-actions-group {
+        margin-left: auto;
+      }
+      #immMalletGroup .seg-btn {
+        padding: 4px 8px;
+        font-size: 11.5px;
+      }
+      #exitImmersiveBtn {
+        padding: 4px 10px;
+        font-size: 11.5px;
+      }
+      .bowls-grid,
+      .bowls-grid[data-count="2"],
+      .bowls-grid[data-count="3"] {
+        grid-template-columns: repeat(auto-fit, minmax(146px, 1fr));
+        gap: 10px;
+      }
+      .bowls-grid[data-count="1"] {
+        grid-template-columns: minmax(200px, 320px);
       }
       #scoreLibrarySelect, #listenScoreSelect {
         min-width: 140px !important;
@@ -2011,6 +2339,9 @@
       }
       .settings-bowl-row {
         grid-template-columns: 1fr;
+      }
+      .theme-btn-label {
+        display: none;
       }
     }
   </style>
@@ -2054,22 +2385,44 @@
             <div class="live-level-track" aria-hidden="true"><div class="live-level-fill" id="headerLevelFill"></div></div>
           </div>
 
-          <button type="button" class="btn btn-icon" id="themeToggleBtn" title="Switch to Light Theme" aria-label="Switch to Light Theme">
-            <svg class="icon-sun" viewBox="0 0 24 24" aria-hidden="true">
-              <circle cx="12" cy="12" r="4.2"></circle>
-              <line x1="12" y1="2.5" x2="12" y2="5"></line>
-              <line x1="12" y1="19" x2="12" y2="21.5"></line>
-              <line x1="4.22" y1="4.22" x2="5.98" y2="5.98"></line>
-              <line x1="18.02" y1="18.02" x2="19.78" y2="19.78"></line>
-              <line x1="2.5" y1="12" x2="5" y2="12"></line>
-              <line x1="19" y1="12" x2="21.5" y2="12"></line>
-              <line x1="4.22" y1="19.78" x2="5.98" y2="18.02"></line>
-              <line x1="18.02" y1="5.98" x2="19.78" y2="4.22"></line>
-            </svg>
-            <svg class="icon-moon" viewBox="0 0 24 24" aria-hidden="true">
-              <path d="M20.4 14.6A8.5 8.5 0 0 1 9.4 3.6a8.5 8.5 0 1 0 11 11z"></path>
-            </svg>
-          </button>
+          <!-- 4 Curated Zen Visual Themes Selector -->
+          <div class="theme-picker-wrap" id="themePickerWrap">
+            <button type="button" class="btn theme-menu-btn" id="themeMenuBtn" data-i18n-title="tipTheme" title="切換禪意視覺主題（Obsidian Bronze / Warm Sandstone / Forest Zen / Moonlight）" aria-haspopup="true" aria-expanded="false">
+              <span class="theme-swatch-dot" id="headerThemeDot" data-swatch="obsidian" aria-hidden="true"></span>
+              <span class="theme-btn-label" id="headerThemeLabel">黑曜青銅</span>
+              <span class="theme-chevron" aria-hidden="true">▾</span>
+            </button>
+            <div class="theme-popover" id="themePopover" role="menu" aria-label="Visual Theme">
+              <button type="button" class="theme-opt-item active" data-theme-opt="obsidian" role="menuitemradio" aria-checked="true">
+                <span class="theme-swatch-dot" data-swatch="obsidian" aria-hidden="true"></span>
+                <span class="theme-opt-texts">
+                  <span class="theme-opt-name" data-i18n="themeObsidianName">Obsidian Bronze · 黑曜青銅</span>
+                  <span class="theme-opt-desc" data-i18n="themeObsidianDesc">黑曜墨色與青銅金，適合夜間靜心使用</span>
+                </span>
+              </button>
+              <button type="button" class="theme-opt-item" data-theme-opt="sandstone" role="menuitemradio" aria-checked="false">
+                <span class="theme-swatch-dot" data-swatch="sandstone" aria-hidden="true"></span>
+                <span class="theme-opt-texts">
+                  <span class="theme-opt-name" data-i18n="themeSandstoneName">Warm Sandstone · 暖沙宣紙</span>
+                  <span class="theme-opt-desc" data-i18n="themeSandstoneDesc">溫潤暖沙與米白色，適合日間練習使用</span>
+                </span>
+              </button>
+              <button type="button" class="theme-opt-item" data-theme-opt="forest" role="menuitemradio" aria-checked="false">
+                <span class="theme-swatch-dot" data-swatch="forest" aria-hidden="true"></span>
+                <span class="theme-opt-texts">
+                  <span class="theme-opt-name" data-i18n="themeForestName">Forest Zen · 森之禪境</span>
+                  <span class="theme-opt-desc" data-i18n="themeForestDesc">深林苔綠與自然灰綠，沉靜放鬆身心</span>
+                </span>
+              </button>
+              <button type="button" class="theme-opt-item" data-theme-opt="moonlight" role="menuitemradio" aria-checked="false">
+                <span class="theme-swatch-dot" data-swatch="moonlight" aria-hidden="true"></span>
+                <span class="theme-opt-texts">
+                  <span class="theme-opt-name" data-i18n="themeMoonlightName">Moonlight · 月光靜夜</span>
+                  <span class="theme-opt-desc" data-i18n="themeMoonlightDesc">靜夜深藍與月華銀白，適合睡前冥想助眠</span>
+                </span>
+              </button>
+            </div>
+          </div>
 
           <div class="seg-group" id="langToggleGroup" title="Switch Language / 切換介面語言">
             <button type="button" class="seg-btn active" data-lang="en" id="langEnBtn">EN</button>
@@ -2377,20 +2730,22 @@
             </div>
           </div>
 
-          <!-- Visual Centerpiece Singing Bowl Sanctuary Arena -->
-          <div class="stage-arena" id="stageArena">
-            <!-- Minimal Floating Bar inside Immersive Mode -->
-            <div class="immersive-floating-bar" id="immersiveFloatingBar">
-              <div class="seg-group" id="immMalletGroup">
-                <button type="button" class="seg-btn active" data-mallet="felt" data-i18n="malletFelt">羊毛氈</button>
-                <button type="button" class="seg-btn" data-mallet="leather" data-i18n="malletLeather">皮革棒</button>
-                <button type="button" class="seg-btn" data-mallet="wood" data-i18n="malletWood">實木棒</button>
-              </div>
+          <!-- Minimal Sticky Top Bar inside Immersive Mode -->
+          <div class="immersive-floating-bar" id="immersiveFloatingBar">
+            <div class="seg-group" id="immMalletGroup">
+              <button type="button" class="seg-btn active" data-mallet="felt" data-i18n="malletFelt">羊毛氈</button>
+              <button type="button" class="seg-btn" data-mallet="leather" data-i18n="malletLeather">皮革棒</button>
+              <button type="button" class="seg-btn" data-mallet="wood" data-i18n="malletWood">實木棒</button>
+            </div>
+            <div class="imm-actions-group">
               <button type="button" class="mini-btn" id="immReleaseBtn" data-i18n="btnReleaseAll">自然收韻</button>
               <button type="button" class="mini-btn" id="immDampBtn" data-i18n="btnDampAll">手掌止音</button>
               <button type="button" class="btn btn-primary" id="exitImmersiveBtn" data-i18n="btnExitImmersive">✕ 退出沉浸</button>
             </div>
+          </div>
 
+          <!-- Visual Centerpiece Singing Bowl Sanctuary Arena -->
+          <div class="stage-arena" id="stageArena">
             <div class="bowls-grid" id="bowlsGrid" data-count="7"></div>
           </div>
         </main>
@@ -2621,9 +2976,47 @@
             <div class="workspace-title-block">
               <div class="workspace-title-row">
                 <svg class="ui-ico" viewBox="0 0 24 24" aria-hidden="true"><line x1="4" y1="6" x2="20" y2="6"></line><line x1="4" y1="12" x2="20" y2="12"></line><line x1="4" y1="18" x2="20" y2="18"></line><circle cx="8" cy="6" r="2"></circle><circle cx="16" cy="12" r="2"></circle><circle cx="10" cy="18" r="2"></circle></svg>
-                <h2 id="wsSettingsHeading" data-i18n="wsSettingsTitle">音效與聲學設定</h2>
+                <h2 id="wsSettingsHeading" data-i18n="wsSettingsTitle">音效與視覺主題設定</h2>
               </div>
-              <p class="workspace-lead" data-i18n="wsSettingsLead">設定寺院空間殘響、物理自然環境音、A4 調律基準，以及每顆頌缽的材質器型與立體聲擺位。</p>
+              <p class="workspace-lead" data-i18n="wsSettingsLead">選擇禪意視覺主題，並設定寺院空間殘響、物理自然環境音、A4 調律基準、頌缽材質器型與立體聲擺位。</p>
+            </div>
+          </div>
+
+          <!-- Block 0: Curated Zen Visual Theme Gallery -->
+          <div class="settings-block" id="settingsThemeBlock">
+            <div class="settings-block-head">
+              <span class="settings-block-title" data-i18n="hdrVisualTheme">禪意視覺主題</span>
+              <span class="hint-text" data-i18n="hintVisualTheme">依晝夜作息或冥想情境切換低對比溫潤色系</span>
+            </div>
+            <div class="settings-theme-grid" id="settingsThemeGrid">
+              <button type="button" class="settings-theme-card active" data-theme-opt="obsidian">
+                <span class="theme-swatch-dot" data-swatch="obsidian" aria-hidden="true"></span>
+                <span class="theme-opt-texts">
+                  <span class="theme-opt-name" data-i18n="themeObsidianName">Obsidian Bronze · 黑曜青銅</span>
+                  <span class="theme-opt-desc" data-i18n="themeObsidianDesc">黑曜墨色與青銅金，適合夜間靜心使用</span>
+                </span>
+              </button>
+              <button type="button" class="settings-theme-card" data-theme-opt="sandstone">
+                <span class="theme-swatch-dot" data-swatch="sandstone" aria-hidden="true"></span>
+                <span class="theme-opt-texts">
+                  <span class="theme-opt-name" data-i18n="themeSandstoneName">Warm Sandstone · 暖沙宣紙</span>
+                  <span class="theme-opt-desc" data-i18n="themeSandstoneDesc">溫潤暖沙與米白色，適合日間練習使用</span>
+                </span>
+              </button>
+              <button type="button" class="settings-theme-card" data-theme-opt="forest">
+                <span class="theme-swatch-dot" data-swatch="forest" aria-hidden="true"></span>
+                <span class="theme-opt-texts">
+                  <span class="theme-opt-name" data-i18n="themeForestName">Forest Zen · 森之禪境</span>
+                  <span class="theme-opt-desc" data-i18n="themeForestDesc">深林苔綠與自然灰綠，沉靜放鬆身心</span>
+                </span>
+              </button>
+              <button type="button" class="settings-theme-card" data-theme-opt="moonlight">
+                <span class="theme-swatch-dot" data-swatch="moonlight" aria-hidden="true"></span>
+                <span class="theme-opt-texts">
+                  <span class="theme-opt-name" data-i18n="themeMoonlightName">Moonlight · 月光靜夜</span>
+                  <span class="theme-opt-desc" data-i18n="themeMoonlightDesc">靜夜深藍與月華銀白，適合睡前冥想助眠</span>
+                </span>
+              </button>
             </div>
           </div>
 
@@ -2805,17 +3198,17 @@
 
         <label for="editBowlTint" data-i18n="lblBowlTint">視覺色澤</label>
         <select id="editBowlTint">
-          <option value="#c89648" data-i18n="tintBronze">古銅鎏金 (Aged Bronze)</option>
-          <option value="#d47a4a" data-i18n="tintCopper">暖紅響銅 (Warm Bell Copper)</option>
-          <option value="#948774" data-i18n="tintPatina">玄鐵古磬 (Dark Patina)</option>
-          <option value="#d9e4ec" data-i18n="tintQuartz">純白磨砂石英 (Frosted Quartz)</option>
-          <option value="#c95b5b" data-i18n="tintRoot">海底輪赤紅 (Root C)</option>
-          <option value="#d98245" data-i18n="tintSacral">生殖輪琥珀 (Sacral D)</option>
-          <option value="#d6b247" data-i18n="tintSolar">太陽輪暖金 (Solar E)</option>
-          <option value="#5fa378" data-i18n="tintHeart">心輪翠玉 (Heart F)</option>
-          <option value="#5898b8" data-i18n="tintThroat">喉輪天青 (Throat G)</option>
-          <option value="#6c7eb8" data-i18n="tintThirdEye">眉心輪靛藍 (Third Eye A)</option>
-          <option value="#ab84b8" data-i18n="tintCrown">頂輪蓮紫 (Crown B)</option>
+          <option value="#b88d52" data-i18n="tintBronze">青銅鎏金 (Aged Bronze)</option>
+          <option value="#bf7e58" data-i18n="tintCopper">溫潤響銅 (Warm Bell Copper)</option>
+          <option value="#8e8271" data-i18n="tintPatina">玄鐵古磬 (Dark Patina)</option>
+          <option value="#d8e0e6" data-i18n="tintQuartz">霧白磨砂石英 (Misty Quartz)</option>
+          <option value="#b56b60" data-i18n="tintRoot">海底輪窯變赭紅 (Root C)</option>
+          <option value="#c28858" data-i18n="tintSacral">生殖輪暖沙琥珀 (Sacral D)</option>
+          <option value="#c4a662" data-i18n="tintSolar">太陽輪舊金暖沙 (Solar E)</option>
+          <option value="#6c947d" data-i18n="tintHeart">心輪禪意灰綠 (Heart F)</option>
+          <option value="#6a8ba3" data-i18n="tintThroat">喉輪低飽和霧藍 (Throat G)</option>
+          <option value="#737f99" data-i18n="tintThirdEye">眉心輪靜夜暮藍 (Third Eye A)</option>
+          <option value="#938199" data-i18n="tintCrown">頂輪煙霞灰紫 (Crown B)</option>
         </select>
       </div>
       <div style="display: flex; justify-content: space-between; align-items: center; padding-top: 8px; border-top: 1px solid var(--border-subtle);">
@@ -2985,7 +3378,7 @@
           tipZenDim: '降低介面亮度，專注於缽音與水紋共鳴',
           themeToLight: '切換為淺色主題',
           themeToDark: '切換為暗色主題',
-          tipTheme: '切換玄黑古銅或暖沙宣紙主題',
+          tipTheme: '切換禪意視覺主題（Obsidian Bronze / Warm Sandstone / Forest Zen / Moonlight）',
 
           lblSpace: '寺院空間場域',
           spaceTea: '靜謐茶室 (1.8s)',
@@ -3152,17 +3545,17 @@
           panLeft: '左 {n}%',
           panRight: '右 {n}%',
           lblBowlTint: '視覺色澤',
-          tintBronze: '古銅鎏金 (Aged Bronze)',
-          tintCopper: '暖紅響銅 (Warm Bell Copper)',
+          tintBronze: '青銅鎏金 (Aged Bronze)',
+          tintCopper: '溫潤響銅 (Warm Bell Copper)',
           tintPatina: '玄鐵古磬 (Dark Patina)',
-          tintQuartz: '純白磨砂石英 (Frosted Quartz)',
-          tintRoot: '海底輪赤紅 (Root C)',
-          tintSacral: '生殖輪琥珀 (Sacral D)',
-          tintSolar: '太陽輪暖金 (Solar E)',
-          tintHeart: '心輪翠玉 (Heart F)',
-          tintThroat: '喉輪天青 (Throat G)',
-          tintThirdEye: '眉心輪靛藍 (Third Eye A)',
-          tintCrown: '頂輪蓮紫 (Crown B)',
+          tintQuartz: '霧白磨砂石英 (Misty Quartz)',
+          tintRoot: '海底輪窯變赭紅 (Root C)',
+          tintSacral: '生殖輪暖沙琥珀 (Sacral D)',
+          tintSolar: '太陽輪舊金暖沙 (Solar E)',
+          tintHeart: '心輪禪意灰綠 (Heart F)',
+          tintThroat: '喉輪低飽和霧藍 (Throat G)',
+          tintThirdEye: '眉心輪靜夜暮藍 (Third Eye A)',
+          tintCrown: '頂輪煙霞灰紫 (Crown B)',
           btnRemoveBowl: '刪除此缽',
           btnPreviewBowl: '試聽音色',
           btnApplyBowl: '套用設定',
@@ -3347,8 +3740,23 @@
           btnDampedOk: '✓ 已止音',
           btnReleasedOk: '✓ 自然收韻中',
 
-          wsSettingsTitle: '音效與聲學設定',
-          wsSettingsLead: '設定寺院空間殘響、物理自然環境音、A4 調律基準，以及每顆頌缽的材質器型與立體聲擺位。',
+          wsSettingsTitle: '音效與視覺主題設定',
+          wsSettingsLead: '選擇禪意視覺主題，並設定寺院空間殘響、物理自然環境音、A4 調律基準、頌缽材質器型與立體聲擺位。',
+          hdrVisualTheme: '禪意視覺主題',
+          hintVisualTheme: '依晝夜作息或冥想情境切換低對比溫潤色系',
+          themeShortObsidian: '黑曜青銅',
+          themeShortSandstone: '暖沙宣紙',
+          themeShortForest: '森之禪境',
+          themeShortMoonlight: '月光靜夜',
+          themeObsidianName: 'Obsidian Bronze · 黑曜青銅',
+          themeObsidianDesc: '黑曜墨色與青銅金，適合夜間靜心使用',
+          themeSandstoneName: 'Warm Sandstone · 暖沙宣紙',
+          themeSandstoneDesc: '溫潤暖沙與米白色，適合日間練習使用',
+          themeForestName: 'Forest Zen · 森之禪境',
+          themeForestDesc: '深林苔綠與自然灰綠，沉靜放鬆身心',
+          themeMoonlightName: 'Moonlight · 月光靜夜',
+          themeMoonlightDesc: '靜夜深藍與月華銀白，適合睡前冥想助眠',
+          toastThemeChanged: '已切換視覺主題：{name}',
           hdrReverbAmb: '空間殘響 ＆ 自然環境音',
           btnAuditionSpace: '試聽空間殘響',
           btnResetAmb: '環境音歸零',
@@ -3390,7 +3798,7 @@
           tipZenDim: 'Dim surrounding UI controls for undisturbed meditation',
           themeToLight: 'Switch to Light Theme',
           themeToDark: 'Switch to Dark Theme',
-          tipTheme: 'Switch between Obsidian Bronze and Warm Sandstone themes',
+          tipTheme: 'Switch Zen visual theme (Obsidian Bronze / Warm Sandstone / Forest Zen / Moonlight)',
 
           lblSpace: 'Acoustic Space',
           spaceTea: 'Quiet Tea Room (1.8s)',
@@ -3752,8 +4160,23 @@
           btnDampedOk: '✓ Muted',
           btnReleasedOk: '✓ Fading Out',
 
-          wsSettingsTitle: 'Sound & Acoustic Settings',
-          wsSettingsLead: 'Configure temple space reverb, physical Foley ambience, A4 tuning reference, bowl materials/shapes, and stereo panning.',
+          wsSettingsTitle: 'Sound & Visual Theme Settings',
+          wsSettingsLead: 'Select a Zen visual theme, and configure temple space reverb, physical Foley ambience, A4 tuning reference, bowl materials/shapes, and stereo panning.',
+          hdrVisualTheme: 'Visual Theme',
+          hintVisualTheme: 'Low-contrast Zen color palettes for night, day, nature, or sleep meditation',
+          themeShortObsidian: 'Obsidian Bronze',
+          themeShortSandstone: 'Warm Sandstone',
+          themeShortForest: 'Forest Zen',
+          themeShortMoonlight: 'Moonlight',
+          themeObsidianName: 'Obsidian Bronze',
+          themeObsidianDesc: 'Obsidian black & bronze gold — ideal for night meditation',
+          themeSandstoneName: 'Warm Sandstone',
+          themeSandstoneDesc: 'Warm sand & cream rice-paper — ideal for daytime sessions',
+          themeForestName: 'Forest Zen',
+          themeForestDesc: 'Deep forest moss & natural sage tones',
+          themeMoonlightName: 'Moonlight',
+          themeMoonlightDesc: 'Deep night blue & moonlight silver — ideal for sleep',
+          toastThemeChanged: 'Theme switched: {name}',
           hdrReverbAmb: 'Space Reverb & Nature Ambience',
           btnAuditionSpace: 'Audition Space',
           btnResetAmb: 'Reset Ambience',
@@ -4061,13 +4484,13 @@
 
       function buildEnsemblePreset(presetId, refA4 = 432) {
         const chakraMeta = [
-          { note: 'C', zh: '海底輪 · C', en: 'Root · C',      type: 'jambati',   tint: '#c95b5b', pan: -0.55 },
-          { note: 'D', zh: '生殖輪 · D', en: 'Sacral · D',    type: 'jambati',   tint: '#d98245', pan: -0.36 },
-          { note: 'E', zh: '太陽輪 · E', en: 'Solar · E',     type: 'thadobati', tint: '#d6b247', pan: -0.18 },
-          { note: 'F', zh: '心輪 · F',   en: 'Heart · F',     type: 'thadobati', tint: '#5fa378', pan: 0.00 },
-          { note: 'G', zh: '喉輪 · G',   en: 'Throat · G',    type: 'thadobati', tint: '#5898b8', pan: 0.18 },
-          { note: 'A', zh: '眉心輪 · A', en: 'Third Eye · A', type: 'manipuri',  tint: '#6c7eb8', pan: 0.36 },
-          { note: 'B', zh: '頂輪 · B',   en: 'Crown · B',     type: 'manipuri',  tint: '#ab84b8', pan: 0.55 }
+          { note: 'C', zh: '海底輪 · C', en: 'Root · C',      type: 'jambati',   tint: '#b56b60', pan: -0.55 },
+          { note: 'D', zh: '生殖輪 · D', en: 'Sacral · D',    type: 'jambati',   tint: '#c28858', pan: -0.36 },
+          { note: 'E', zh: '太陽輪 · E', en: 'Solar · E',     type: 'thadobati', tint: '#c4a662', pan: -0.18 },
+          { note: 'F', zh: '心輪 · F',   en: 'Heart · F',     type: 'thadobati', tint: '#6c947d', pan: 0.00 },
+          { note: 'G', zh: '喉輪 · G',   en: 'Throat · G',    type: 'thadobati', tint: '#6a8ba3', pan: 0.18 },
+          { note: 'A', zh: '眉心輪 · A', en: 'Third Eye · A', type: 'manipuri',  tint: '#737f99', pan: 0.36 },
+          { note: 'B', zh: '頂輪 · B',   en: 'Crown · B',     type: 'manipuri',  tint: '#938199', pan: 0.55 }
         ];
 
         switch (presetId) {
@@ -4078,36 +4501,36 @@
 
           case 'solo1_master':
             return [
-              makePresetBowl('地球 Om 母缽', 'Earth Om Master', 'jambati', '', 136.10, 0, '#c89648')
+              makePresetBowl('地球 Om 母缽', 'Earth Om Master', 'jambati', '', 136.10, 0, '#b88d52')
             ];
 
           case 'triad3_harmony':
             return [
-              makePresetBowl('大地母缽 · C3', 'Earth Root · C3', 'jambati',   'C3', midiToFreq(noteToMidi('C', 3), refA4), -0.42, '#c89648'),
-              makePresetBowl('安定五度 · G3', 'Grounded 5th · G3', 'thadobati','G3', midiToFreq(noteToMidi('G', 3), refA4), 0.00, '#d47a4a'),
-              makePresetBowl('清亮三音 · E4', 'Clear 3rd · E4',  'manipuri',  'E4', midiToFreq(noteToMidi('E', 4), refA4), 0.42,  '#d6b247')
+              makePresetBowl('大地母缽 · C3', 'Earth Root · C3', 'jambati',   'C3', midiToFreq(noteToMidi('C', 3), refA4), -0.42, '#b88d52'),
+              makePresetBowl('安定五度 · G3', 'Grounded 5th · G3', 'thadobati','G3', midiToFreq(noteToMidi('G', 3), refA4), 0.00, '#bf7e58'),
+              makePresetBowl('清亮三音 · E4', 'Clear 3rd · E4',  'manipuri',  'E4', midiToFreq(noteToMidi('E', 4), refA4), 0.42,  '#c4a662')
             ];
 
           case 'pentatonic5_zen':
             return [
-              makePresetBowl('宮音 · C4', 'Gong · C4',       'jambati',   'C4', midiToFreq(noteToMidi('C', 4), refA4), -0.50, '#c89648'),
-              makePresetBowl('商音 · D4', 'Shang · D4',      'thadobati', 'D4', midiToFreq(noteToMidi('D', 4), refA4), -0.25, '#d47a4a'),
-              makePresetBowl('角音 · E4', 'Jue · E4',        'thadobati', 'E4', midiToFreq(noteToMidi('E', 4), refA4), 0.00,  '#d6b247'),
-              makePresetBowl('徵音 · G4', 'Zhi · G4',        'manipuri',  'G4', midiToFreq(noteToMidi('G', 4), refA4), 0.25,  '#5fa378'),
-              makePresetBowl('羽音寺院鈴 · A4', 'Temple Rin · A4', 'rin', 'A4', midiToFreq(noteToMidi('A', 4), refA4), 0.50,  '#948774')
+              makePresetBowl('宮音 · C4', 'Gong · C4',       'jambati',   'C4', midiToFreq(noteToMidi('C', 4), refA4), -0.50, '#b88d52'),
+              makePresetBowl('商音 · D4', 'Shang · D4',      'thadobati', 'D4', midiToFreq(noteToMidi('D', 4), refA4), -0.25, '#bf7e58'),
+              makePresetBowl('角音 · E4', 'Jue · E4',        'thadobati', 'E4', midiToFreq(noteToMidi('E', 4), refA4), 0.00,  '#c4a662'),
+              makePresetBowl('徵音 · G4', 'Zhi · G4',        'manipuri',  'G4', midiToFreq(noteToMidi('G', 4), refA4), 0.25,  '#6c947d'),
+              makePresetBowl('羽音寺院鈴 · A4', 'Temple Rin · A4', 'rin', 'A4', midiToFreq(noteToMidi('A', 4), refA4), 0.50,  '#8e8271')
             ];
 
           case 'planetary9_cosmos':
             return [
-              makePresetBowl('太陽 Sun',      'Sun Orbit',      'jambati',   '', 126.22, -0.64, '#d6b247'),
-              makePresetBowl('地球年 Om',     'Earth Year Om',  'ultabati',  '', 136.10, -0.48, '#5fa378'),
-              makePresetBowl('水星 Mercury',  'Mercury',        'thadobati', '', 141.27, -0.32, '#5898b8'),
-              makePresetBowl('土星 Saturn',   'Saturn',         'ultabati',  '', 147.85, -0.16, '#948774'),
-              makePresetBowl('木星 Jupiter',  'Jupiter',        'jambati',   '', 183.58, 0.00,  '#d98245'),
-              makePresetBowl('地球日朗日',    'Sidereal Day',   'thadobati', '', 194.18, 0.16,  '#c95b5b'),
-              makePresetBowl('天王星 Uranus', 'Uranus',         'manipuri',  '', 207.36, 0.32,  '#6c7eb8'),
-              makePresetBowl('朔望月 Moon',   'Synodic Moon',   'crystal',   '', 210.42, 0.48,  '#d9e4ec'),
-              makePresetBowl('金星 Venus',    'Venus',          'crystal',   '', 221.23, 0.64,  '#ab84b8')
+              makePresetBowl('太陽 Sun',      'Sun Orbit',      'jambati',   '', 126.22, -0.64, '#c4a662'),
+              makePresetBowl('地球年 Om',     'Earth Year Om',  'ultabati',  '', 136.10, -0.48, '#6c947d'),
+              makePresetBowl('水星 Mercury',  'Mercury',        'thadobati', '', 141.27, -0.32, '#6a8ba3'),
+              makePresetBowl('土星 Saturn',   'Saturn',         'ultabati',  '', 147.85, -0.16, '#8e8271'),
+              makePresetBowl('木星 Jupiter',  'Jupiter',        'jambati',   '', 183.58, 0.00,  '#c28858'),
+              makePresetBowl('地球日朗日',    'Sidereal Day',   'thadobati', '', 194.18, 0.16,  '#b56b60'),
+              makePresetBowl('天王星 Uranus', 'Uranus',         'manipuri',  '', 207.36, 0.32,  '#737f99'),
+              makePresetBowl('朔望月 Moon',   'Synodic Moon',   'crystal',   '', 210.42, 0.48,  '#d8e0e6'),
+              makePresetBowl('金星 Venus',    'Venus',          'crystal',   '', 221.23, 0.64,  '#938199')
             ];
 
           case 'chromatic12_master':
@@ -4119,7 +4542,7 @@
                 `${n}4`,
                 midiToFreq(noteToMidi(n, 4), refA4),
                 +(((idx / 11) * 1.3) - 0.65).toFixed(2),
-                n.includes('#') ? '#948774' : '#c89648'
+                n.includes('#') ? '#8e8271' : '#b88d52'
               )
             );
 
@@ -4192,9 +4615,9 @@
             tuningRef: 432,
             durationSec: 80,
             bowls: [
-              makePresetBowl('深淵大圓肚母缽', 'Abyss Jambati 96Hz',  'jambati',   '', 96.00,  -0.35, '#948774'),
-              makePresetBowl('地球 Om 反口深缽', 'Earth Om Ultabati', 'ultabati',  '', 136.10, 0.00,  '#c89648'),
-              makePresetBowl('溫潤五度直壁缽', 'Warm Fifth Thadobati','thadobati', '', 204.15, 0.35,  '#d47a4a')
+              makePresetBowl('深淵大圓肚母缽', 'Abyss Jambati 96Hz',  'jambati',   '', 96.00,  -0.35, '#8e8271'),
+              makePresetBowl('地球 Om 反口深缽', 'Earth Om Ultabati', 'ultabati',  '', 136.10, 0.00,  '#b88d52'),
+              makePresetBowl('溫潤五度直壁缽', 'Warm Fifth Thadobati','thadobati', '', 204.15, 0.35,  '#bf7e58')
             ],
             events: [
               { id: 's1', time: 1.0,  bowlIndex: 1, type: 'strike', mallet: 'felt', velocity: 0.82, rim: 0.45, noteZh: 'Om 136.1 Hz 沉降心神', noteEn: 'Om 136.1 Hz settling the mind' },
@@ -4278,6 +4701,8 @@
       const STORAGE_KEY_SCORES = 'singing_bowl_studio_custom_scores_v1';
       const STORAGE_KEY_LANG = 'singing_bowl_studio_lang_v2';
       const STORAGE_KEY_VOL = 'singing_bowl_studio_master_vol_v1';
+      const STORAGE_KEY_THEME = 'singing_bowl_studio_theme_v1';
+      const VALID_THEMES = ['obsidian', 'sandstone', 'forest', 'moonlight'];
       const BASE_MASTER_GAIN = 0.85;
 
       const state = {
@@ -4290,7 +4715,7 @@
         masterVolume: 1.0, // 0.0 .. 1.2 (100% default)
         lastActiveCue: '',
 
-        theme: 'dark',
+        theme: 'obsidian',
         zenDim: false,
         keepAwake: false,
         tuningRef: 432,
@@ -4490,6 +4915,8 @@
         }
         updateAppModeUI();
         renderStageBowls();
+        const stgEl = document.getElementById('stageSection');
+        if (stgEl && next === 'immersive') stgEl.scrollTop = 0;
       }
 
       function syncScoreDescBanners() {
@@ -4550,12 +4977,57 @@
         return ev.note || '';
       }
 
-      function updateThemeToggleUI() {
-        const btn = document.getElementById('themeToggleBtn');
-        if (!btn) return;
-        const label = state.theme === 'dark' ? t('themeToLight') : t('themeToDark');
-        btn.title = label;
-        btn.setAttribute('aria-label', label);
+      const THEME_I18N_MAP = {
+        obsidian:  { shortKey: 'themeShortObsidian',  nameKey: 'themeObsidianName' },
+        sandstone: { shortKey: 'themeShortSandstone', nameKey: 'themeSandstoneName' },
+        forest:    { shortKey: 'themeShortForest',    nameKey: 'themeForestName' },
+        moonlight: { shortKey: 'themeShortMoonlight', nameKey: 'themeMoonlightName' }
+      };
+
+      function normalizeThemeKey(raw) {
+        if (raw === 'dark') return 'obsidian';
+        if (raw === 'light') return 'sandstone';
+        return VALID_THEMES.includes(raw) ? raw : 'obsidian';
+      }
+
+      function updateThemeUI() {
+        const cur = normalizeThemeKey(state.theme);
+        state.theme = cur;
+        document.documentElement.dataset.theme = cur;
+
+        const meta = THEME_I18N_MAP[cur] || THEME_I18N_MAP.obsidian;
+        const dotEl = document.getElementById('headerThemeDot');
+        if (dotEl) dotEl.dataset.swatch = cur;
+
+        const lblEl = document.getElementById('headerThemeLabel');
+        if (lblEl) lblEl.textContent = t(meta.shortKey);
+
+        const btnEl = document.getElementById('themeMenuBtn');
+        if (btnEl) {
+          const tip = t('tipTheme');
+          btnEl.title = tip;
+          btnEl.setAttribute('aria-label', `${tip}: ${t(meta.nameKey)}`);
+        }
+
+        document.querySelectorAll('[data-theme-opt]').forEach(el => {
+          const active = el.dataset.themeOpt === cur;
+          el.classList.toggle('active', active);
+          if (el.getAttribute('role') === 'menuitemradio') {
+            el.setAttribute('aria-checked', active ? 'true' : 'false');
+          }
+        });
+      }
+
+      function setVisualTheme(themeKey, showFeedback = false) {
+        const next = normalizeThemeKey(themeKey);
+        state.theme = next;
+        updateThemeUI();
+        try { localStorage.setItem(STORAGE_KEY_THEME, next); } catch (e) {}
+        drawTimeline();
+        if (showFeedback) {
+          const meta = THEME_I18N_MAP[next] || THEME_I18N_MAP.obsidian;
+          showToast(t('toastThemeChanged', { name: t(meta.nameKey) }), 2200);
+        }
       }
 
       function updateMalletFeedbackUI(showSwitchToast = false) {
@@ -4595,7 +5067,7 @@
         document.getElementById('langZhBtn').classList.toggle('active', state.lang === 'zh');
         document.getElementById('langEnBtn').classList.toggle('active', state.lang === 'en');
 
-        updateThemeToggleUI();
+        updateThemeUI();
         updateMalletFeedbackUI(false);
         updateAppModeUI();
 
@@ -4635,6 +5107,10 @@
         try {
           const savedLang = localStorage.getItem(STORAGE_KEY_LANG);
           if (savedLang === 'en' || savedLang === 'zh') state.lang = savedLang;
+        } catch (e) {}
+        try {
+          const savedTheme = localStorage.getItem(STORAGE_KEY_THEME);
+          if (savedTheme) state.theme = normalizeThemeKey(savedTheme);
         } catch (e) {}
         try {
           const savedVol = localStorage.getItem(STORAGE_KEY_VOL);
@@ -6769,8 +7245,10 @@
 
         const isMob = window.innerWidth <= 560;
         const canvasPx = isSingle
-          ? (isMob ? 256 : 306)
-          : (indices.length === 1 ? 250 : (indices.length <= 3 ? 202 : (indices.length <= 7 ? (isImmersive ? 186 : 168) : 142)));
+          ? (isMob ? 252 : 306)
+          : (isMob
+            ? (indices.length === 1 ? 228 : (indices.length <= 2 ? 162 : 142))
+            : (indices.length === 1 ? 250 : (indices.length <= 3 ? 202 : (indices.length <= 7 ? (isImmersive ? 186 : 168) : 142))));
 
         indices.forEach((idx) => {
           const bowl = state.bowls[idx];
@@ -7101,8 +7579,8 @@
         const model = BOWL_MODELS[bType] || BOWL_MODELS.thadobati;
         const isCrystal = Boolean(model.isCrystal);
         const isRin = bType === 'rin';
-        const isLight = state.theme === 'light';
-        const baseTint = bowl.tint || (isCrystal ? '#d9e4ec' : '#c89648');
+        const isLight = state.theme === 'sandstone';
+        const baseTint = bowl.tint || (isCrystal ? '#d8e0e6' : '#b88d52');
 
         const sess = rimSessions.get(idx);
         const rubE = sess ? sess.rubEnergy : 0;
@@ -8176,15 +8654,75 @@
         tlCtx.scale(dpr, dpr);
         tlCtx.clearRect(0, 0, cssW, cssH);
 
-        const isLight = state.theme === 'light';
-        const bgLaneOdd = isLight ? 'rgba(60,45,25,0.03)' : 'rgba(255,255,255,0.02)';
-        const gridLine = isLight ? 'rgba(60,45,25,0.11)' : 'rgba(255,245,230,0.09)';
-        const textMuted = isLight ? '#6f6254' : '#968b7c';
-        const textPrimary = isLight ? '#2c2219' : '#e8dfd1';
-        const goldCol = isLight ? '#996223' : '#d8a556';
+        const THEME_CANVAS_PALETTES = {
+          obsidian: {
+            isLight: false,
+            rulerBg: 'rgba(255, 244, 226, 0.04)',
+            bgLaneOdd: 'rgba(255, 244, 226, 0.022)',
+            gridLine: 'rgba(224, 204, 174, 0.09)',
+            textMuted: '#8d8173',
+            textPrimary: '#e8dfd3',
+            accentCol: '#c99b59',
+            dampCol: '#b86858',
+            dampSelCol: '#d68272',
+            trackHdrBg: '#1c1815',
+            trackRowOdd: '#1a1613',
+            trackRowEven: '#161310'
+          },
+          sandstone: {
+            isLight: true,
+            rulerBg: 'rgba(60, 45, 28, 0.055)',
+            bgLaneOdd: 'rgba(60, 45, 28, 0.028)',
+            gridLine: 'rgba(60, 45, 28, 0.105)',
+            textMuted: '#786b5d',
+            textPrimary: '#2f251c',
+            accentCol: '#8c6236',
+            dampCol: '#a65344',
+            dampSelCol: '#c46858',
+            trackHdrBg: '#ebe4d8',
+            trackRowOdd: '#efe9de',
+            trackRowEven: '#f5f0e7'
+          },
+          forest: {
+            isLight: false,
+            rulerBg: 'rgba(210, 232, 218, 0.04)',
+            bgLaneOdd: 'rgba(210, 232, 218, 0.022)',
+            gridLine: 'rgba(176, 206, 186, 0.095)',
+            textMuted: '#7a8f82',
+            textPrimary: '#dce6df',
+            accentCol: '#6fa889',
+            dampCol: '#b56d5c',
+            dampSelCol: '#cf8574',
+            trackHdrBg: '#151e19',
+            trackRowOdd: '#141c17',
+            trackRowEven: '#111814'
+          },
+          moonlight: {
+            isLight: false,
+            rulerBg: 'rgba(206, 222, 242, 0.042)',
+            bgLaneOdd: 'rgba(206, 222, 242, 0.022)',
+            gridLine: 'rgba(176, 198, 226, 0.095)',
+            textMuted: '#7b8ba1',
+            textPrimary: '#dfe6f0',
+            accentCol: '#8fa9c4',
+            dampCol: '#b06b66',
+            dampSelCol: '#ca847e',
+            trackHdrBg: '#141b26',
+            trackRowOdd: '#131a24',
+            trackRowEven: '#10161f'
+          }
+        };
+
+        const pal = THEME_CANVAS_PALETTES[state.theme] || THEME_CANVAS_PALETTES.obsidian;
+        const isLight = pal.isLight;
+        const bgLaneOdd = pal.bgLaneOdd;
+        const gridLine = pal.gridLine;
+        const textMuted = pal.textMuted;
+        const textPrimary = pal.textPrimary;
+        const goldCol = pal.accentCol;
 
         // 1. Base Ruler & Horizontal Lane Stripes (viewport width only)
-        tlCtx.fillStyle = isLight ? 'rgba(60,45,25,0.06)' : 'rgba(255,255,255,0.04)';
+        tlCtx.fillStyle = pal.rulerBg;
         tlCtx.fillRect(0, 0, cssW, TL_TOP_RULER);
 
         state.bowls.forEach((_, idx) => {
@@ -8244,7 +8782,7 @@
           if (ev.type === 'damp') {
             if (x < visLeft - 48 || x > visRight + 48) return;
             if (ev.bowlIndex === -1) {
-              tlCtx.strokeStyle = '#d45745';
+              tlCtx.strokeStyle = pal.dampCol;
               tlCtx.lineWidth = isSelected ? 2.5 : 1.5;
               tlCtx.setLineDash([4, 3]);
               tlCtx.beginPath();
@@ -8252,12 +8790,12 @@
               tlCtx.lineTo(x, cssH);
               tlCtx.stroke();
               tlCtx.setLineDash([]);
-              tlCtx.fillStyle = '#d45745';
+              tlCtx.fillStyle = pal.dampCol;
               tlCtx.font = '11px sans-serif';
               tlCtx.fillText(t('tlDampAllTag'), x + 3, TL_TOP_RULER + 12);
             } else if (ev.bowlIndex >= 0 && ev.bowlIndex < bowlCount) {
               const cy = TL_TOP_RULER + ev.bowlIndex * TL_ROW_H + TL_ROW_H / 2;
-              tlCtx.strokeStyle = '#d45745';
+              tlCtx.strokeStyle = pal.dampCol;
               tlCtx.lineWidth = 2;
               tlCtx.beginPath();
               tlCtx.moveTo(x, cy - 10);
@@ -8265,7 +8803,7 @@
               tlCtx.stroke();
               tlCtx.beginPath();
               tlCtx.arc(x, cy, 5, 0, Math.PI * 2);
-              tlCtx.fillStyle = isSelected ? '#ff7b68' : '#d45745';
+              tlCtx.fillStyle = isSelected ? pal.dampSelCol : pal.dampCol;
               tlCtx.fill();
             }
             return;
@@ -8353,7 +8891,7 @@
         tlCtx.restore();
 
         // 3. Pinned Sticky Left Bowl Track Column (viewport coordinates 0..tlLeftCol)
-        tlCtx.fillStyle = isLight ? '#ebe4d8' : '#1d1916';
+        tlCtx.fillStyle = pal.trackHdrBg;
         tlCtx.fillRect(0, 0, tlLeftCol, TL_TOP_RULER);
         tlCtx.font = '11px sans-serif';
         tlCtx.fillStyle = textMuted;
@@ -8361,9 +8899,7 @@
 
         state.bowls.forEach((b, idx) => {
           const y0 = TL_TOP_RULER + idx * TL_ROW_H;
-          tlCtx.fillStyle = idx % 2 === 1
-            ? (isLight ? '#efe9de' : '#1b1815')
-            : (isLight ? '#f5f0e7' : '#171412');
+          tlCtx.fillStyle = idx % 2 === 1 ? pal.trackRowOdd : pal.trackRowEven;
           tlCtx.fillRect(0, y0, tlLeftCol, TL_ROW_H);
 
           tlCtx.strokeStyle = gridLine;
@@ -9426,7 +9962,9 @@ ${bowlSectionEn}
         document.getElementById('editBowlVolumeVal').textContent = `${volPct}%`;
         document.getElementById('editBowlPan').value = Math.round((b.pan || 0) * 100);
         updatePanReadout(b.pan || 0);
-        document.getElementById('editBowlTint').value = b.tint || '#c89648';
+        const tintSel = document.getElementById('editBowlTint');
+        tintSel.value = b.tint || '#b88d52';
+        if (!tintSel.value) tintSel.selectedIndex = 0;
         document.getElementById('removeBowlModalBtn').disabled = state.bowls.length <= 1;
         document.getElementById('bowlEditModal').classList.add('open');
       }
@@ -9803,11 +10341,36 @@ ${bowlSectionEn}
         showToast(state.zenDim ? t('toastZenOn') : t('toastZenOff'));
       });
 
-      document.getElementById('themeToggleBtn').addEventListener('click', () => {
-        state.theme = state.theme === 'dark' ? 'light' : 'dark';
-        document.documentElement.dataset.theme = state.theme;
-        updateThemeToggleUI();
-        drawTimeline();
+      const themePickerWrapEl = document.getElementById('themePickerWrap');
+      const themeMenuBtnEl = document.getElementById('themeMenuBtn');
+
+      function closeThemePopover() {
+        if (!themePickerWrapEl || !themePickerWrapEl.classList.contains('open')) return false;
+        themePickerWrapEl.classList.remove('open');
+        if (themeMenuBtnEl) themeMenuBtnEl.setAttribute('aria-expanded', 'false');
+        return true;
+      }
+
+      themeMenuBtnEl.addEventListener('click', (e) => {
+        e.stopPropagation();
+        const isOpen = themePickerWrapEl.classList.toggle('open');
+        themeMenuBtnEl.setAttribute('aria-expanded', isOpen ? 'true' : 'false');
+      });
+
+      document.querySelectorAll('[data-theme-opt]').forEach(btn => {
+        btn.addEventListener('click', () => {
+          const nextTheme = btn.dataset.themeOpt;
+          if (nextTheme) {
+            setVisualTheme(nextTheme, true);
+          }
+          closeThemePopover();
+        });
+      });
+
+      document.addEventListener('click', (e) => {
+        if (themePickerWrapEl && themePickerWrapEl.classList.contains('open') && !themePickerWrapEl.contains(e.target)) {
+          closeThemePopover();
+        }
       });
 
       document.getElementById('ensemblePresetSelect').addEventListener('change', (e) => {
@@ -9849,7 +10412,7 @@ ${bowlSectionEn}
             `${note}4`,
             midiToFreq(noteToMidi(note, 4), state.tuningRef),
             0,
-            '#c89648'
+            '#b88d52'
           )
         );
         renderStageBowls();
@@ -10297,6 +10860,9 @@ ${bowlSectionEn}
         }
         if (e.code === 'Escape') {
           e.preventDefault();
+          if (closeThemePopover()) {
+            return;
+          }
           if (state.stageDisplayMode === 'immersive') {
             setStageDisplayMode(state.prevStageDisplayMode || 'multi');
           } else {
@@ -10486,7 +11052,13 @@ ${bowlSectionEn}
       }
 
       // Initialize Studio (100% Original Score Library · Physics v2.1 Engine · 4-Workspace Sanctuary UI)
+      let lastIsMobStage = window.innerWidth <= 560;
       window.addEventListener('resize', () => {
+        const nowMob = window.innerWidth <= 560;
+        if (nowMob !== lastIsMobStage) {
+          lastIsMobStage = nowMob;
+          if (state.studioWorkspace === 'play') renderStageBowls();
+        }
         if (state.studioWorkspace === 'compose' && state.scoreView === 'timeline') {
           drawTimeline();
         }

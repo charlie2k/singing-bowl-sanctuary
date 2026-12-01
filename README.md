@@ -32,7 +32,7 @@ A self-contained, single-file interactive **Singing Bowl Sanctuary & Visual Time
   - **Listen (`聆聽`, Default on Open)**: Distraction-free meditation player with score selection, Play/Pause/Stop, draggable playback progress bar, master volume + live output meter, standalone Meditation / Sleep Timer (`5–90 min`), and live multi-bowl resonance orbs & breathing cues.
   - **Play (`演奏`)**: Visual-centerpiece 2.5D singing bowl stage with **3 Stage Display Modes** (*Single Bowl* `單缽模式` / *Multi-Bowl* `多缽模式` / *Fullscreen Immersive* `沉浸模式`), drag-and-drop & preset spatial bowl arrangement (*Sort by Pitch*, *Center Root Bowl*, *Even Stereo Spread*), mallet material & force controls, and live lossless WAV recording.
   - **Compose (`編曲`)**: Visual sustain-tail timeline & single-line sticky-header healer script table, live score recording pads, `✦ AI Compose`, score library save (`✓` confirmation), and lossless `.wav` / `.json` export with live progress bar.
-  - **Sound Settings (`音效設定`)**: Convolution reverb space & mix, physical Foley nature ambience, `A4` tuning reference (`432 / 440 / 444 Hz` + custom `415–466 Hz`), interactive draggable **Stereo Soundstage Map**, and per-bowl metallurgy/pitch/pan lineup editor.
+  - **Sound & Theme Settings (`音效與視覺主題設定`)**: 4 curated Zen visual themes, convolution reverb space & mix, physical Foley nature ambience, `A4` tuning reference (`432 / 440 / 444 Hz` + custom `415–466 Hz`), interactive draggable **Stereo Soundstage Map**, and per-bowl metallurgy/pitch/pan lineup editor.
 - **Responsive Navigation & Progressive Disclosure**: Sticky **Left Navigation Rail** with mini now-playing pod on desktop (`>= 900px`) and ergonomic fixed **Bottom Navigation Bar (`聆聽｜演奏｜編曲｜設定`)** on mobile (`< 900px`), with secondary options tucked into collapsible panels.
 - **2.5D Material Textures & Tactile Animations**: Distinct visual rendering for hand-hammered bronze dimples, frosted silica quartz glow, and spun Sahari *Rin* on a crimson-gold silk cushion — featuring rebounding 2.5D mallet strike + impact halo animations, volume-coupled Cymatics water ripples, and an orbiting rim-rubbing wand that **stops in `0 ms`** the instant rubbing ends.
 
@@ -45,9 +45,15 @@ A self-contained, single-file interactive **Singing Bowl Sanctuary & Visual Time
   - Select between **`44.1 kHz / 16-bit` (with TPDF triangular dither)** and **`48 kHz / 24-bit` studio hi-res PCM**, accelerated via 15-second JIT windowed offline scheduling & live progress bar feedback.
   - Built-in **`-1.0 dBFS` transparent anti-clip peak ceiling protection**, dynamic bowl-decay tail sizing, full offline sympathetic multi-bowl resonance, and smooth raised-cosine fade-in/out.
 
-### 4. Mobile Wake Lock, Smart Bilingual UI & Zen Aesthetics · 行動防休眠、雙語與禪意主題
-- **Mobile Screen Wake Lock (`螢幕常亮 / Keep Awake`)**: Prevents phone and tablet screens from auto-sleeping and interrupting audio during meditation playback or countdown sessions.
-- **Smart Bilingual UI (`EN | 中文`) & Themes**: Auto-detects Traditional Chinese or English from browser locale with instant one-tap switching, paired with **Obsidian Bronze (Dark) / Warm Sandstone (Light)** themes and **Zen Dim Mode**.
+### 4. Zen Visual Aesthetic, 4 Curated Themes, Mobile Wake Lock & Bilingual UI · 禪意視覺風格、四款主題與行動防休眠
+- **Complete Zen Visual System (`禪意視覺設計系統`)**: Low-saturation mineral & botanical palette (deep ink black, bronze gold, warm sand, misty white, celadon sage green, desaturated slate blue), radial ambient halos, procedural SVG washi/mineral grain texture, translucent `backdrop-filter` glass cards, tactile cubic-bezier button micro-interactions, and high-legibility Traditional Chinese typography.
+- **4 Curated Visual Themes (`四款內建視覺主題`, persisted in `localStorage`)**:
+  - **Obsidian Bronze (`黑曜青銅`, Default)** — Obsidian ink & bronze gold, ideal for night meditation.
+  - **Warm Sandstone (`暖沙宣紙`)** — Warm sand & cream rice-paper, ideal for daytime sessions & reading scripts.
+  - **Forest Zen (`森之禪境`)** — Deep forest moss & natural sage tones for grounding relaxation.
+  - **Moonlight (`月光靜夜`)** — Quiet night blue & moonlight silver-white, ideal for pre-sleep meditation.
+- **Mobile Screen Wake Lock (`螢幕常亮 / Keep Awake`) & Zen Dim Mode (`微光專注`)**: Prevents phone/tablet screens from auto-sleeping during meditation playback and dims surrounding UI chrome on demand.
+- **Smart Bilingual UI (`EN | 中文`)**: Auto-detects Traditional Chinese or English from browser locale with instant one-tap switching.
 
 ---
 
