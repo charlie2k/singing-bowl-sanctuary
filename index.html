@@ -675,11 +675,19 @@
 
     #timelineCanvas {
       display: block;
+      position: sticky;
+      left: 0;
       cursor: crosshair;
       -webkit-user-select: none;
       user-select: none;
       -webkit-touch-callout: none;
       touch-action: pan-y;
+    }
+
+    .timeline-scroll-sizer {
+      height: 1px;
+      margin-top: -1px;
+      pointer-events: none;
     }
 
     .event-inspector {
@@ -1455,7 +1463,7 @@
             <span class="control-label" data-i18n="lblAutoFollow">自動跟隨進度</span>
           </label>
           <span class="control-label" data-i18n="lblZoom">時間軸縮放</span>
-          <input type="range" id="timelineZoomSlider" min="10" max="56" value="24" style="width: 90px;" />
+          <input type="range" id="timelineZoomSlider" min="6" max="56" value="24" style="width: 90px;" />
           <button type="button" class="btn studio-only" id="clearEventsBtn" data-i18n="btnClearEvents">清空事件</button>
         </div>
       </div>
@@ -1464,6 +1472,7 @@
       <div class="timeline-view-wrap" id="timelineViewWrap">
         <div class="timeline-scroll-wrap" id="timelineScrollWrap">
           <canvas id="timelineCanvas" width="1100" height="260"></canvas>
+          <div class="timeline-scroll-sizer" id="timelineScrollSizer" aria-hidden="true"></div>
         </div>
 
         <div class="event-inspector studio-only" id="eventInspector">
@@ -2395,97 +2404,139 @@
       };
 
       /* =========================================================================
-       * 1. ACOUSTIC SHELL MODAL DEFINITIONS & TUNING CONSTANTS
+       * 1. ACOUSTIC SHELL METALLURGY, MODAL DEFINITIONS & TUNING CONSTANTS
        * ========================================================================= */
       const BOWL_MODELS = {
         jambati: {
-          shortTagZh: 'Jambati 深腹銅缽',
-          shortTagEn: 'Jambati Deep Bronze',
+          shortTagZh: 'Jambati 深腹鍛造銅缽',
+          shortTagEn: 'Jambati Forged Bronze',
+          alloy: 'bell_bronze_forged', // High-tin (~22% Sn) quenched beta-bronze (Panchaloha)
           isCrystal: false,
           bloomMs: 38,
-          reverbBoost: 1.05,
-          singResponse: 0.74,
+          bloomHoldSec: 0.46,
+          splitBalance: 0.64,
+          nonlinearOctave: 0.048,
+          meridionalRatio: 1.97,
+          meridionalAmp: 0.052,
+          sympatheticRecv: 1.12,
+          reverbBoost: 1.06,
+          singResponse: 0.76,
           modes: [
-            { ratio: 1.0000, splitHz: 0.56, amp: 1.00, decay: 22.0, singWeight: 1.00 },
-            { ratio: 2.7140, splitHz: 1.24, amp: 0.58, decay: 15.8, singWeight: 0.50 },
-            { ratio: 5.1520, splitHz: 1.85, amp: 0.24, decay: 9.0,  singWeight: 0.10 },
-            { ratio: 8.1300, splitHz: 2.65, amp: 0.09, decay: 4.6,  singWeight: 0.02 },
-            { ratio: 11.620, splitHz: 3.40, amp: 0.035, decay: 2.2, singWeight: 0.00 }
+            { ratio: 1.0000, splitHz: 0.92, amp: 1.00, tau: 17.6, decay: 22.0, singWeight: 1.00 },
+            { ratio: 2.7800, splitHz: 1.54, amp: 0.56, tau: 13.4, decay: 15.8, singWeight: 0.50 },
+            { ratio: 5.2100, splitHz: 2.15, amp: 0.23, tau: 7.2,  decay: 9.0,  singWeight: 0.10 },
+            { ratio: 8.1800, splitHz: 2.95, amp: 0.085, tau: 3.4, decay: 4.6,  singWeight: 0.02 },
+            { ratio: 11.650, splitHz: 3.80, amp: 0.032, tau: 1.6, decay: 2.2,  singWeight: 0.00 }
           ]
         },
         thadobati: {
-          shortTagZh: 'Thadobati 直壁缽',
-          shortTagEn: 'Thadobati Bronze',
+          shortTagZh: 'Thadobati 直壁鍛銅缽',
+          shortTagEn: 'Thadobati Forged Bronze',
+          alloy: 'bell_bronze_forged',
           isCrystal: false,
           bloomMs: 26,
-          reverbBoost: 1.0,
+          bloomHoldSec: 0.34,
+          splitBalance: 0.66,
+          nonlinearOctave: 0.040,
+          meridionalRatio: 2.04,
+          meridionalAmp: 0.045,
+          sympatheticRecv: 1.02,
+          reverbBoost: 1.00,
           singResponse: 1.05,
           modes: [
-            { ratio: 1.0000, splitHz: 1.42, amp: 0.95, decay: 16.5, singWeight: 0.85 },
-            { ratio: 2.7650, splitHz: 2.15, amp: 0.56, decay: 11.8, singWeight: 0.68 },
-            { ratio: 5.2800, splitHz: 3.05, amp: 0.21, decay: 6.4,  singWeight: 0.13 },
-            { ratio: 8.4100, splitHz: 4.10, amp: 0.075, decay: 3.1, singWeight: 0.02 },
-            { ratio: 12.050, splitHz: 5.20, amp: 0.025, decay: 1.6, singWeight: 0.00 }
+            { ratio: 1.0000, splitHz: 1.48, amp: 0.95, tau: 14.2, decay: 16.5, singWeight: 0.85 },
+            { ratio: 2.7750, splitHz: 2.18, amp: 0.56, tau: 10.6, decay: 11.8, singWeight: 0.68 },
+            { ratio: 5.2900, splitHz: 3.05, amp: 0.21, tau: 5.4,  decay: 6.4,  singWeight: 0.13 },
+            { ratio: 8.4100, splitHz: 4.10, amp: 0.075, tau: 2.5, decay: 3.1,  singWeight: 0.02 },
+            { ratio: 12.050, splitHz: 5.20, amp: 0.025, tau: 1.2, decay: 1.6,  singWeight: 0.00 }
           ]
         },
         manipuri: {
-          shortTagZh: 'Manipuri 淺口缽',
-          shortTagEn: 'Manipuri Shallow',
+          shortTagZh: 'Manipuri 淺口鍛銅缽',
+          shortTagEn: 'Manipuri Shallow Bronze',
+          alloy: 'bell_bronze_forged',
           isCrystal: false,
           bloomMs: 16,
-          reverbBoost: 0.95,
+          bloomHoldSec: 0.22,
+          splitBalance: 0.68,
+          nonlinearOctave: 0.032,
+          meridionalRatio: 2.09,
+          meridionalAmp: 0.036,
+          sympatheticRecv: 0.92,
+          reverbBoost: 0.96,
           singResponse: 1.28,
           modes: [
-            { ratio: 1.0000, splitHz: 1.85, amp: 0.88, decay: 13.5, singWeight: 0.76 },
-            { ratio: 2.8120, splitHz: 2.55, amp: 0.62, decay: 10.2, singWeight: 0.82 },
-            { ratio: 5.3800, splitHz: 3.40, amp: 0.28, decay: 5.6,  singWeight: 0.18 },
-            { ratio: 8.5600, splitHz: 4.40, amp: 0.10, decay: 2.8,  singWeight: 0.03 },
-            { ratio: 12.240, splitHz: 5.50, amp: 0.04, decay: 1.4,  singWeight: 0.00 }
+            { ratio: 1.0000, splitHz: 1.85, amp: 0.90, tau: 10.4, decay: 13.5, singWeight: 0.76 },
+            { ratio: 2.8120, splitHz: 2.55, amp: 0.60, tau: 8.2,  decay: 10.2, singWeight: 0.82 },
+            { ratio: 5.3800, splitHz: 3.40, amp: 0.26, tau: 4.3,  decay: 5.6,  singWeight: 0.18 },
+            { ratio: 8.5600, splitHz: 4.40, amp: 0.095, tau: 2.1, decay: 2.8,  singWeight: 0.03 },
+            { ratio: 12.240, splitHz: 5.50, amp: 0.038, tau: 1.0, decay: 1.4,  singWeight: 0.00 }
           ]
         },
         ultabati: {
-          shortTagZh: 'Ultabati 反口缽',
-          shortTagEn: 'Ultabati Inward Rim',
+          shortTagZh: 'Ultabati 反口厚腹缽',
+          shortTagEn: 'Ultabati Heavy Bronze',
+          alloy: 'bell_bronze_forged',
           isCrystal: false,
           bloomMs: 44,
+          bloomHoldSec: 0.52,
+          splitBalance: 0.65,
+          nonlinearOctave: 0.044,
+          meridionalRatio: 1.94,
+          meridionalAmp: 0.058,
+          sympatheticRecv: 1.16,
           reverbBoost: 1.12,
           singResponse: 0.80,
           modes: [
-            { ratio: 1.0000, splitHz: 0.72, amp: 1.05, decay: 21.0, singWeight: 1.00 },
-            { ratio: 2.6680, splitHz: 1.38, amp: 0.44, decay: 14.5, singWeight: 0.42 },
-            { ratio: 5.0400, splitHz: 2.05, amp: 0.15, decay: 7.5,  singWeight: 0.06 },
-            { ratio: 7.9600, splitHz: 2.90, amp: 0.05, decay: 3.6,  singWeight: 0.01 },
-            { ratio: 11.300, splitHz: 3.80, amp: 0.015, decay: 1.8, singWeight: 0.00 }
+            { ratio: 1.0000, splitHz: 0.76, amp: 1.05, tau: 16.0, decay: 21.0, singWeight: 1.00 },
+            { ratio: 2.8800, splitHz: 1.38, amp: 0.50, tau: 12.4, decay: 14.5, singWeight: 0.44 },
+            { ratio: 5.4200, splitHz: 2.05, amp: 0.18, tau: 6.2,  decay: 7.5,  singWeight: 0.06 },
+            { ratio: 8.3600, splitHz: 2.90, amp: 0.055, tau: 2.9, decay: 3.6,  singWeight: 0.01 },
+            { ratio: 11.700, splitHz: 3.80, amp: 0.018, tau: 1.4, decay: 1.8,  singWeight: 0.00 }
           ]
         },
         crystal: {
-          shortTagZh: 'Quartz 磨砂水晶缽',
-          shortTagEn: 'Frosted Quartz Crystal',
+          shortTagZh: 'Quartz 純石英水晶缽',
+          shortTagEn: 'Fused Quartz Crystal',
+          alloy: 'fused_quartz', // High-purity amorphous SiO2 (ultra-high Q, minimal upper grain loss)
           isCrystal: true,
           bloomMs: 46,
+          bloomHoldSec: 0.44,
+          splitBalance: 0.56,
+          nonlinearOctave: 0.005,
+          meridionalRatio: 2.02,
+          meridionalAmp: 0.010,
+          sympatheticRecv: 1.22,
           reverbBoost: 1.22,
-          singResponse: 1.22,
+          singResponse: 1.24,
           modes: [
-            { ratio: 1.0000, splitHz: 0.36, amp: 1.00, decay: 26.0, singWeight: 1.00 },
-            { ratio: 2.7920, splitHz: 0.62, amp: 0.17, decay: 12.5, singWeight: 0.15 },
-            { ratio: 5.3400, splitHz: 0.95, amp: 0.055, decay: 5.4, singWeight: 0.03 },
-            { ratio: 8.5200, splitHz: 1.30, amp: 0.02, decay: 2.4,  singWeight: 0.00 },
-            { ratio: 12.100, splitHz: 1.70, amp: 0.008, decay: 1.2, singWeight: 0.00 }
+            { ratio: 1.0000, splitHz: 0.36, amp: 1.00, tau: 20.5, decay: 26.0, singWeight: 1.00 },
+            { ratio: 2.7920, splitHz: 0.62, amp: 0.17, tau: 10.2, decay: 12.5, singWeight: 0.15 },
+            { ratio: 5.3400, splitHz: 0.95, amp: 0.055, tau: 4.5, decay: 5.4,  singWeight: 0.03 },
+            { ratio: 8.5200, splitHz: 1.30, amp: 0.020, tau: 2.0, decay: 2.4,  singWeight: 0.00 },
+            { ratio: 12.100, splitHz: 1.70, amp: 0.008, tau: 1.0, decay: 1.2,  singWeight: 0.00 }
           ]
         },
         rin: {
-          shortTagZh: 'Rin / Dobachi 寺院磬',
-          shortTagEn: 'Temple Rin / Dobachi',
+          shortTagZh: 'Rin / 佐波理寺院磬',
+          shortTagEn: 'Sahari Temple Rin',
+          alloy: 'cast_sahari', // Cast & lathe-turned high-tin Sahari bell-bronze
           isCrystal: false,
           bloomMs: 11,
-          reverbBoost: 1.02,
-          singResponse: 0.95,
+          bloomHoldSec: 0.18,
+          splitBalance: 0.60,
+          nonlinearOctave: 0.024,
+          meridionalRatio: 2.00,
+          meridionalAmp: 0.025,
+          sympatheticRecv: 0.96,
+          reverbBoost: 1.04,
+          singResponse: 0.96,
           modes: [
-            { ratio: 1.0000, splitHz: 1.32, amp: 0.88, decay: 15.5, singWeight: 0.70 },
-            { ratio: 2.6200, splitHz: 2.25, amp: 0.64, decay: 11.0, singWeight: 0.86 },
-            { ratio: 4.8900, splitHz: 3.15, amp: 0.35, decay: 6.5,  singWeight: 0.24 },
-            { ratio: 7.7400, splitHz: 4.40, amp: 0.16, decay: 3.6,  singWeight: 0.05 },
-            { ratio: 11.150, splitHz: 5.80, amp: 0.07, decay: 1.9,  singWeight: 0.00 }
+            { ratio: 1.0000, splitHz: 1.12, amp: 0.90, tau: 11.8, decay: 15.5, singWeight: 0.70 },
+            { ratio: 2.6350, splitHz: 2.05, amp: 0.62, tau: 8.8,  decay: 11.0, singWeight: 0.86 },
+            { ratio: 4.9100, splitHz: 3.05, amp: 0.34, tau: 5.2,  decay: 6.5,  singWeight: 0.24 },
+            { ratio: 7.7600, splitHz: 4.30, amp: 0.15, tau: 2.8,  decay: 3.6,  singWeight: 0.05 },
+            { ratio: 11.150, splitHz: 5.60, amp: 0.065, tau: 1.4, decay: 1.9,  singWeight: 0.00 }
           ]
         }
       };
@@ -2493,34 +2544,40 @@
       const MALLET_MODELS = {
         felt: {
           i18nKey: 'malletFelt',
-          modeTilt: [1.10, 0.66, 0.24, 0.08, 0.02],
-          atkScale: 1.38,
-          thumpGain: 0.065,
-          clickFreq: 235, clickQ: 0.95, clickGain: 0.19, clickDur: 0.038,
+          contactMs: 8.2, // Soft wool-felt Hertzian compression contact time
+          fiberGrain: 0.09,
+          modeTilt: [1.12, 0.75, 0.26, 0.08, 0.02],
+          atkScale: 0.82,
+          thumpGain: 0.095,
+          clickFreq: 245, clickQ: 0.82, clickGain: 0.21, clickDur: 0.034,
           rubFreq: 340, rubQ: 1.4, rubGain: 0.013
         },
         leather: {
           i18nKey: 'malletLeather',
-          modeTilt: [0.96, 1.02, 0.68, 0.34, 0.14],
-          atkScale: 1.00,
-          thumpGain: 0.030,
-          clickFreq: 760, clickQ: 1.45, clickGain: 0.18, clickDur: 0.021,
+          contactMs: 3.4, // Suede-wrapped stick medium compliance
+          fiberGrain: 0.15,
+          modeTilt: [0.98, 1.04, 0.68, 0.34, 0.13],
+          atkScale: 0.62,
+          thumpGain: 0.048,
+          clickFreq: 720, clickQ: 1.20, clickGain: 0.20, clickDur: 0.019,
           rubFreq: 860, rubQ: 1.85, rubGain: 0.021
         },
         wood: {
           i18nKey: 'malletWood',
-          modeTilt: [0.72, 1.18, 1.20, 0.96, 0.72],
-          atkScale: 0.58,
-          thumpGain: 0.008,
-          clickFreq: 2280, clickQ: 2.35, clickGain: 0.23, clickDur: 0.010,
+          contactMs: 1.35, // Hard rosewood stick fast elastic rebound
+          fiberGrain: 0.21,
+          modeTilt: [0.74, 1.18, 1.20, 0.94, 0.70],
+          atkScale: 0.38,
+          thumpGain: 0.015,
+          clickFreq: 2180, clickQ: 2.00, clickGain: 0.24, clickDur: 0.010,
           rubFreq: 1920, rubQ: 2.45, rubGain: 0.028
         }
       };
 
       const REVERB_SPACES = {
-        tea:  { duration: 1.8, decayRate: 3.1, dampStart: 0.52, earlyMs: [9, 17, 26, 39] },
-        zen:  { duration: 3.2, decayRate: 2.1, dampStart: 0.46, earlyMs: [13, 23, 37, 53, 79] },
-        cave: { duration: 5.0, decayRate: 1.32, dampStart: 0.38, earlyMs: [19, 34, 58, 89, 127, 173] }
+        tea:  { duration: 2.1, decayRate: 2.85, dampStart: 0.50, warmth: 0.32, earlyMs: [8, 14, 21, 31, 44, 61] },
+        zen:  { duration: 3.9, decayRate: 1.72, dampStart: 0.44, warmth: 0.46, earlyMs: [11, 19, 29, 43, 59, 78, 97, 121] },
+        cave: { duration: 5.8, decayRate: 1.14, dampStart: 0.36, warmth: 0.56, earlyMs: [17, 29, 47, 71, 103, 139, 181, 229] }
       };
 
       const KEY_SHORTCUTS = ['1', '2', '3', '4', '5', '6', '7', '8', '9', '0', '-', '='];
@@ -2562,21 +2619,76 @@
         const unit = (shift) => ((((h >>> shift) & 0xff) / 127.5) - 1);
         return {
           ratioSkew: [0, unit(0) * 0.0032, unit(5) * 0.0036, unit(11) * 0.0042, unit(17) * 0.0046],
-          splitSkew: 1 + unit(21) * 0.075
+          splitSkew: 1 + unit(21) * 0.075,
+          balSkew: unit(13) * 0.035
         };
       }
 
-      function getEffectiveDecay(bowlCfg) {
+      function getModalRadiationScale(fHz) {
+        // Acoustic radiation efficiency (ka)^4 + Zener thermoelastic damping above ~180 Hz
+        return 1 / (1 + Math.pow(Math.max(0, (fHz || 220) - 180) / 520, 1.58));
+      }
+
+      function getBowlModeSpec(bowlCfg, idx) {
         const model = BOWL_MODELS[bowlCfg.type] || BOWL_MODELS.thadobati;
-        const freqScale = Math.min(1.35, Math.max(0.70, Math.pow(220 / Math.max(60, bowlCfg.freq), 0.24)));
-        return model.modes[0].decay * freqScale;
+        const m = model.modes[idx] || model.modes[0];
+        const forge = getBowlForgeTraits(bowlCfg);
+        const ac = (bowlCfg && bowlCfg.acoustics && typeof bowlCfg.acoustics === 'object') ? bowlCfg.acoustics : null;
+
+        let ratio = m.ratio * (1 + (forge.ratioSkew[idx] || 0));
+        if (ac) {
+          if (idx === 1 && Number.isFinite(ac.r1)) ratio = ac.r1;
+          else if (idx === 2 && Number.isFinite(ac.r2)) ratio = ac.r2;
+        }
+        const fCenter = (bowlCfg.freq || 220) * ratio;
+
+        let amp = m.amp;
+        if (ac) {
+          if (idx === 1 && Number.isFinite(ac.amp1)) amp = ac.amp1;
+          else if (idx === 2 && Number.isFinite(ac.amp2)) amp = ac.amp2;
+        }
+
+        let split = m.splitHz * forge.splitSkew;
+        if (ac && idx === 0 && Number.isFinite(ac.splitHz)) {
+          split = ac.splitHz;
+        } else if (ac && idx === 1 && Number.isFinite(ac.split1Hz)) {
+          split = ac.split1Hz;
+        }
+
+        let tau = Math.max(0.55, (m.tau || 10.0) * getModalRadiationScale(fCenter));
+        if (ac) {
+          if (idx === 0 && Number.isFinite(ac.tau0)) tau = ac.tau0;
+          else if (idx === 1 && Number.isFinite(ac.tau1)) tau = ac.tau1;
+          else if (idx >= 2 && Number.isFinite(ac.tau0)) {
+            const baseScale = ac.tau0 / Math.max(1.5, (model.modes[0].tau || 12.0) * getModalRadiationScale(bowlCfg.freq || 220));
+            tau = Math.max(0.45, tau * Math.min(1.5, Math.max(0.65, baseScale)));
+          }
+        }
+
+        const baseBal = (ac && idx === 0 && Number.isFinite(ac.splitBalance))
+          ? ac.splitBalance
+          : ((model.splitBalance || 0.64) + forge.balSkew);
+        const splitBalance = Math.min(0.82, Math.max(0.52, baseBal));
+
+        return { ratio, fCenter, amp, split, tau, splitBalance, singWeight: m.singWeight };
+      }
+
+      function getEffectiveTau0(bowlCfg) {
+        return getBowlModeSpec(bowlCfg, 0).tau;
+      }
+
+      function getEffectiveDecay(bowlCfg) {
+        // Audible -25 dB sustain horizon (~2.9 * tau0) for visual sustain-tails & buffer bounds
+        return Math.min(54.0, Math.max(9.5, getEffectiveTau0(bowlCfg) * 2.9));
       }
 
       /* =========================================================================
        * 2. BILINGUAL ENSEMBLE PRESETS (1 to 12 Bowls)
        * ========================================================================= */
-      function makePresetBowl(labelZh, labelEn, type, noteSpec, freq, pan, tint, volume = 1.0) {
-        return { label: labelEn, labelZh, labelEn, customLabel: '', type, noteSpec, freq, pan, tint, volume: +Number(volume).toFixed(2) };
+      function makePresetBowl(labelZh, labelEn, type, noteSpec, freq, pan, tint, volume = 1.0, acoustics = null) {
+        const obj = { label: labelEn, labelZh, labelEn, customLabel: '', type, noteSpec, freq, pan, tint, volume: +Number(volume).toFixed(2) };
+        if (acoustics && typeof acoustics === 'object') obj.acoustics = { ...acoustics };
+        return obj;
       }
 
       function buildEnsemblePreset(presetId, refA4 = 432) {
@@ -3107,26 +3219,41 @@
         const sr = ctx.sampleRate;
         const len = Math.floor(sr * cfg.duration);
         const buf = ctx.createBuffer(2, len, sr);
+        const warmth = cfg.warmth ?? 0.44;
 
         for (let ch = 0; ch < 2; ch++) {
           const data = buf.getChannelData(ch);
           cfg.earlyMs.forEach((ms, idx) => {
-            const pos = Math.floor(((ms + ch * 5) / 1000) * sr);
-            if (pos < len) data[pos] = (idx % 2 === 0 ? 1 : -1) * (0.28 / (idx + 1));
+            const jitterMs = ms + (ch === 0 ? (idx % 2 === 0 ? -1.4 : 2.1) : (idx % 2 === 0 ? 3.3 : -1.8));
+            const pos = Math.max(4, Math.floor((jitterMs / 1000) * sr));
+            const sign = ((idx + ch) % 2 === 0) ? 1 : -1;
+            const amp = sign * (0.24 / Math.pow(idx + 1, 0.72));
+            // Smooth 3-sample micro-kernel instead of harsh single-sample Dirac spike
+            if (pos + 2 < len) {
+              data[pos - 1] += amp * 0.25;
+              data[pos] += amp * 0.55;
+              data[pos + 1] += amp * 0.25;
+            }
           });
-          let seed = 1337 + ch * 9973;
+          let seed = 1337 + ch * 17977;
           const nextRand = () => {
             seed = (seed * 16807) % 2147483647;
             return (seed / 1073741823.5) - 1;
           };
-          let lp = 0;
+          let lpMid = 0;
+          let lpWarm = 0;
+          const warmCoef = Math.min(0.18, 1750 / sr);
+          const modFreq = ch === 0 ? 0.41 : 0.53;
           for (let i = 0; i < len; i++) {
             const t = i / sr;
-            const env = Math.exp(-t * cfg.decayRate) * (1 - Math.exp(-t * 38));
+            const envFast = Math.exp(-t * cfg.decayRate) * (1 - Math.exp(-t * 32));
+            const envWarm = Math.exp(-t * (cfg.decayRate * 0.76)) * (1 - Math.exp(-t * 18));
             const white = nextRand();
-            const damp = Math.max(0.06, cfg.dampStart * Math.exp(-t * 0.75));
-            lp += damp * (white - lp);
-            data[i] += lp * env * 0.30;
+            const damp = Math.max(0.045, cfg.dampStart * Math.exp(-t * 0.68));
+            lpMid += damp * (white - lpMid);
+            lpWarm += warmCoef * (lpMid - lpWarm);
+            const airMod = 1 + 0.06 * Math.sin(2 * Math.PI * modFreq * t);
+            data[i] += ((lpMid - lpWarm) * envFast * 0.24 + lpWarm * envWarm * (0.28 + 0.16 * warmth)) * airMod;
           }
         }
         return buf;
@@ -3613,14 +3740,14 @@
           audioCtx = new AC();
 
           masterComp = audioCtx.createDynamicsCompressor();
-          masterComp.threshold.value = -13;
-          masterComp.knee.value = 18;
-          masterComp.ratio.value = 4.2;
-          masterComp.attack.value = 0.005;
-          masterComp.release.value = 0.24;
+          masterComp.threshold.value = -8.5;
+          masterComp.knee.value = 16;
+          masterComp.ratio.value = 2.8;
+          masterComp.attack.value = 0.012;
+          masterComp.release.value = 0.48;
 
           masterGain = audioCtx.createGain();
-          masterGain.gain.value = 0.76;
+          masterGain.gain.value = 0.90;
 
           dryBus = audioCtx.createGain();
           dryBus.gain.value = 1.0;
@@ -3644,13 +3771,47 @@
         }
       }
 
+      function absorbPriorBowlVoices(voiceList, bowlIndex, malletKey, when) {
+        // Physical single-shell re-strike mechanics: when a mallet touches an already-vibrating bowl,
+        // the compliant mallet head smoothly absorbs prior oscillation over the 36-50ms contact window
+        // (eliminating multi-voice anti-phase cancellation) while transferring surviving shell momentum
+        // coherently into the newly excited vibration.
+        const absorbDur = malletKey === 'felt' ? 0.036 : (malletKey === 'leather' ? 0.044 : 0.052);
+        let remEnergy = 0;
+        for (let i = 0; i < voiceList.length; i++) {
+          const v = voiceList[i];
+          if (v.bowlIndex !== bowlIndex || v.isSing || v.absorbed) continue;
+          const vStart = v.startTime ?? 0;
+          if (when <= vStart + 0.025 || when >= v.endTime - 0.08) continue;
+
+          if (!v.isSympathetic) {
+            const elapsed = Math.max(0, when - vStart);
+            const rem = (v.initVel || 0.5) * Math.exp(-elapsed / Math.max(1.0, v.tau0 || 10.0));
+            remEnergy += rem * rem;
+          }
+
+          v.absorbed = true;
+          v.endTime = Math.min(v.endTime, when + absorbDur + 0.06);
+          try {
+            const gParam = v.voiceGain.gain;
+            gParam.cancelScheduledValues(when);
+            gParam.setValueAtTime(Math.max(0.0001, v.bowlVol || 1.0), when);
+            gParam.exponentialRampToValueAtTime(0.00001, when + absorbDur);
+          } catch (e) {}
+        }
+        return Math.min(1.0, Math.sqrt(remEnergy));
+      }
+
       function scheduleModalStrike(ctx, dryDest, wetDest, bowlCfg, opts, when) {
         const model = BOWL_MODELS[bowlCfg.type] || BOWL_MODELS.thadobati;
-        const mallet = MALLET_MODELS[opts.mallet] || MALLET_MODELS.felt;
+        const malletKey = opts.mallet || 'felt';
+        const mallet = MALLET_MODELS[malletKey] || MALLET_MODELS.felt;
         const velocity = Math.min(1, Math.max(0.08, opts.velocity ?? 0.8));
         const rim = Math.min(1, Math.max(0.1, opts.rim ?? 0.68));
+        const remAmp = Math.min(1.0, Math.max(0, opts.remAmp || 0));
         const bowlVol = getBowlVolume(bowlCfg);
         const forge = getBowlForgeTraits(bowlCfg);
+        const basePan = bowlCfg.pan || 0;
 
         const voiceGain = ctx.createGain();
         voiceGain.gain.setValueAtTime(bowlVol, when);
@@ -3662,119 +3823,373 @@
         voiceGain.connect(wetSend);
         wetSend.connect(wetDest);
 
-        const noiseLen = Math.floor(ctx.sampleRate * 0.068);
-        const noiseBuf = ctx.createBuffer(1, noiseLen, ctx.sampleRate);
-        const nd = noiseBuf.getChannelData(0);
-        const clickTau = mallet.clickDur * (1.16 - 0.28 * velocity);
-        for (let i = 0; i < noiseLen; i++) {
-          nd[i] = (Math.random() * 2 - 1) * Math.exp(-i / (ctx.sampleRate * clickTau));
+        // Shared stereo doublet panners for the bowl (dramatically reduces active AudioNode count)
+        const panA = ctx.createStereoPanner();
+        const panB = ctx.createStereoPanner();
+        panA.pan.setValueAtTime(Math.max(-1, Math.min(1, basePan - 0.20)), when);
+        panB.pan.setValueAtTime(Math.max(-1, Math.min(1, basePan + 0.20)), when);
+        panA.connect(voiceGain);
+        panB.connect(voiceGain);
+
+        // Hertzian nonlinear elastic mallet-shell contact pulse + RBJ bandpass & shell thump
+        // Striking an already-vibrating bronze wall (remAmp > 0) produces enhanced relative contact articulation
+        const contactSec = Math.max(0.0009, ((mallet.contactMs || 4.0) / 1000) * Math.pow(velocity, -0.18));
+        const impDur = Math.min(0.060, Math.max(0.032, contactSec * 4.6));
+        const impLen = Math.max(64, Math.floor(ctx.sampleRate * impDur));
+        const impBuf = ctx.createBuffer(1, impLen, ctx.sampleRate);
+        const idata = impBuf.getChannelData(0);
+        const contactSmp = Math.max(8, Math.floor(contactSec * ctx.sampleRate));
+        const clickTau = mallet.clickDur * (1.14 - 0.24 * velocity);
+        const grainAmt = mallet.fiberGrain ?? 0.12;
+        const clickJitter = 1 + (Math.random() * 2 - 1) * 0.048;
+        const clickAmpJitter = 1 + (Math.random() * 2 - 1) * 0.06;
+        const reStrikeContactBoost = 1 + 0.36 * Math.min(1.0, remAmp * 1.45);
+
+        const fClick = Math.min(
+          ctx.sampleRate * 0.42,
+          mallet.clickFreq * (0.78 + 0.42 * rim) * (0.88 + 0.26 * velocity) * clickJitter
+        );
+        const w0 = (2 * Math.PI * fClick) / ctx.sampleRate;
+        const alpha = Math.sin(w0) / (2 * Math.max(0.4, mallet.clickQ));
+        const a0 = 1 + alpha;
+        const nb0 = alpha / a0;
+        const nb2 = -alpha / a0;
+        const na1 = (-2 * Math.cos(w0)) / a0;
+        const na2 = (1 - alpha) / a0;
+
+        // Gentle sub-linear velocity curve (0.78 / 0.76) keeps soft mallet touches tactile & audible
+        const cGain = mallet.clickGain * Math.pow(velocity, 0.78) * reStrikeContactBoost * clickAmpJitter * 0.5;
+        const tGain = (mallet.thumpGain || 0) * Math.pow(velocity, 0.76) * reStrikeContactBoost * 0.5;
+        const thumpCoef = Math.min(0.45, (2 * Math.PI * Math.min(320, Math.max(95, bowlCfg.freq * 0.98))) / ctx.sampleRate);
+
+        let x1 = 0, x2 = 0, y1 = 0, y2 = 0, lpThump = 0;
+        for (let i = 0; i < impLen; i++) {
+          const hertzPulse = i < contactSmp ? Math.pow(Math.sin(Math.PI * (i / contactSmp)), 1.6) : 0;
+          const grain = (Math.random() * 2 - 1) * grainAmt * Math.exp(-i / (ctx.sampleRate * clickTau));
+          const x0 = hertzPulse * 0.76 + grain;
+          const bpOut = nb0 * x0 + nb2 * x2 - na1 * y1 - na2 * y2;
+          x2 = x1; x1 = x0; y2 = y1; y1 = bpOut;
+          lpThump += thumpCoef * (x0 - lpThump);
+          const fadeEnd = i > impLen - 24 ? (impLen - i) / 24 : 1.0;
+          const thumpEnv = Math.exp(-i / (ctx.sampleRate * 0.014));
+          idata[i] = (bpOut * cGain + lpThump * tGain * thumpEnv) * fadeEnd;
         }
         const noiseSrc = ctx.createBufferSource();
-        noiseSrc.buffer = noiseBuf;
-
-        const clickJitter = 1 + (Math.random() * 2 - 1) * 0.055;
-        const bp = ctx.createBiquadFilter();
-        bp.type = 'bandpass';
-        bp.frequency.setValueAtTime(
-          Math.min(ctx.sampleRate * 0.42, mallet.clickFreq * (0.76 + 0.44 * rim) * (0.86 + 0.28 * velocity) * clickJitter),
-          when
-        );
-        bp.Q.setValueAtTime(mallet.clickQ, when);
-
-        const clickGain = ctx.createGain();
-        const clickAmpJitter = 1 + (Math.random() * 2 - 1) * 0.07;
-        clickGain.gain.setValueAtTime(mallet.clickGain * Math.pow(velocity, 1.08) * clickAmpJitter, when);
-        const clickPan = ctx.createStereoPanner();
-        clickPan.pan.setValueAtTime(bowlCfg.pan || 0, when);
-
-        noiseSrc.connect(bp);
-        bp.connect(clickGain);
-        clickGain.connect(clickPan);
-        clickPan.connect(voiceGain);
-
-        if (mallet.thumpGain > 0.005) {
-          const thumpLP = ctx.createBiquadFilter();
-          thumpLP.type = 'lowpass';
-          thumpLP.frequency.setValueAtTime(Math.min(280, Math.max(95, bowlCfg.freq * 0.92)), when);
-          const thumpGain = ctx.createGain();
-          thumpGain.gain.setValueAtTime(mallet.thumpGain * Math.pow(velocity, 0.92), when);
-          thumpGain.gain.exponentialRampToValueAtTime(0.0001, when + 0.048);
-          noiseSrc.connect(thumpLP);
-          thumpLP.connect(thumpGain);
-          thumpGain.connect(clickPan);
-        }
+        noiseSrc.buffer = impBuf;
+        noiseSrc.connect(panA);
+        noiseSrc.connect(panB);
         noiseSrc.start(when);
+        noiseSrc.stop(when + impDur + 0.005);
 
-        const freqScale = Math.min(1.35, Math.max(0.70, Math.pow(220 / Math.max(60, bowlCfg.freq), 0.24)));
-        const velDecayScale = 0.80 + 0.28 * Math.pow(velocity, 0.65);
-        let maxDecay = 1;
+        let maxStopOffset = 1.5;
         let longestOsc = null;
         const oscList = [];
+        const retainCoef = malletKey === 'felt' ? 0.68 : (malletKey === 'leather' ? 0.74 : 0.80);
 
         model.modes.forEach((m, idx) => {
-          const forgedRatio = m.ratio * (1 + (forge.ratioSkew[idx] || 0));
-          const fCenter = bowlCfg.freq * forgedRatio;
+          const spec = getBowlModeSpec(bowlCfg, idx);
+          const fCenter = spec.fCenter;
           if (fCenter >= ctx.sampleRate * 0.45) return;
 
-          const rimFactor = idx === 0 ? (1.06 - 0.14 * rim) : (0.42 + 0.78 * Math.pow(rim, 0.9 + idx * 0.12));
+          const rimFactor = idx === 0 ? (1.06 - 0.14 * rim) : (0.46 + 0.74 * Math.pow(rim, 0.85 + idx * 0.12));
+          // Coherently combine surviving fundamental shell momentum with fresh mallet impulse
           const velNonlinear = idx === 0
-            ? Math.pow(velocity, 0.86)
-            : Math.pow(velocity, 0.90 + idx * 0.28);
-          const humanVar = 1 + (Math.random() * 2 - 1) * 0.045;
-          const amp = m.amp * mallet.modeTilt[idx] * rimFactor * velNonlinear * humanVar * 0.235;
-          if (amp < 0.00035) return;
+            ? Math.min(1.06, Math.hypot(Math.pow(velocity, 0.86), remAmp * retainCoef))
+            : Math.pow(velocity, 0.86 + idx * 0.22) * (idx === 1 && remAmp > 0.06 ? 1.12 : 1.0);
+          // Finite Hertzian mallet contact patch naturally softens high-kHz clang on wool-felt strikes
+          const hertzFilter = idx === 0
+            ? 1.0
+            : (1 / (1 + Math.pow(Math.max(0, fCenter - 820) * contactSec * 0.20, 1.45)));
+          const humanVar = 1 + (Math.random() * 2 - 1) * 0.035;
+          const amp = spec.amp * mallet.modeTilt[idx] * rimFactor * velNonlinear * hertzFilter * humanVar * 0.215;
+          if (amp < (idx >= 3 ? 0.00055 : 0.00025)) return;
 
-          const decay = m.decay * freqScale * velDecayScale * (1 + (Math.random() * 2 - 1) * 0.03);
-          const split = m.splitHz * forge.splitSkew;
+          const tauMode = spec.tau * (0.94 + 0.12 * Math.pow(velocity, 0.55)) * (1 + (Math.random() * 2 - 1) * 0.025);
+          const split = spec.split;
           const pair = [fCenter - split * 0.5, fCenter + split * 0.5];
-          const basePhase = Math.random();
-          const spatialOffset = Math.random() * 0.35;
-          const splitBal = 0.515 + (Math.random() * 2 - 1) * 0.025;
+          const spatialOffset = 0.10 + Math.random() * 0.16;
+          const splitBal = Math.min(0.84, Math.max(0.51, spec.splitBalance + (Math.random() * 2 - 1) * 0.018));
 
           pair.forEach((freq, pIdx) => {
             const osc = ctx.createOscillator();
             osc.type = 'sine';
-            const phaseFrac = (basePhase + (pIdx === 0 ? 0 : spatialOffset)) % 1;
-            const phaseDelay = phaseFrac / Math.max(55, freq);
-            const bloomCents = Math.pow(velocity, 1.25) * (idx === 0 ? 4.5 : 2.3);
-            osc.frequency.setValueAtTime(freq * Math.pow(2, bloomCents / 1200), when);
-            osc.frequency.exponentialRampToValueAtTime(freq, when + 0.068);
+            const phaseDelay = (pIdx === 0 ? 0 : spatialOffset) / Math.max(90, freq);
+            const t0 = when + phaseDelay;
+
+            // Subtle nonlinear hoop-tension pitch glide on initial high-velocity shell deflection
+            const bloomCents = Math.pow(velocity, 1.25) * (idx === 0 ? 3.8 : 2.1);
+            osc.frequency.setValueAtTime(freq * Math.pow(2, bloomCents / 1200), t0);
+            osc.frequency.exponentialRampToValueAtTime(freq, t0 + 0.068);
 
             const g = ctx.createGain();
             const peak = amp * (pIdx === 0 ? splitBal : (1 - splitBal));
+            // Crisp physical elastic shell rise matching mallet contact rebound (5ms - 19ms)
             const atk = Math.max(
               0.004,
-              (model.bloomMs / 1000) * mallet.atkScale * (1.24 - 0.32 * velocity) * (idx === 1 ? 1.32 : 0.78)
+              Math.min(0.022, (model.bloomMs / 1000) * mallet.atkScale * (1.12 - 0.28 * velocity) * (idx === 0 ? 0.85 : 0.65))
             );
-            g.gain.setValueAtTime(0.00008, when);
-            g.gain.linearRampToValueAtTime(peak, when + atk);
-            g.gain.exponentialRampToValueAtTime(0.00008, when + decay);
+            const tAtk = t0 + atk;
+            // Nonlinear flexural-to-(2,0) energy transfer swell plateau before exponential decay
+            const bloomHold = idx === 0
+              ? (model.bloomHoldSec || 0.34) * (0.65 + 0.45 * velocity)
+              : (idx === 1 ? (model.bloomHoldSec || 0.34) * 0.22 : 0);
+            const tBloom = tAtk + bloomHold;
+            const initPeak = bloomHold > 0.01 ? peak * (idx === 0 ? (0.89 - 0.05 * velocity) : 0.94) : peak;
 
-            const panNode = ctx.createStereoPanner();
-            const spread = (pIdx === 0 ? -0.22 : 0.22) * (1 - idx * 0.14);
-            panNode.pan.setValueAtTime(Math.max(-1, Math.min(1, (bowlCfg.pan || 0) + spread)), when);
+            // Two-stage metallurgical thermoelastic relaxation + true 1/e tau exponential decay
+            const earlySec = Math.min(1.6, tauMode * 0.22);
+            const tauEarly = tauMode * (0.94 - 0.14 * velocity);
+            const vEarly = Math.max(0.000012, peak * Math.exp(-earlySec / Math.max(0.25, tauEarly)));
+            const ringDur = Math.min(58.0, tauMode * 4.6);
+            const endVal = Math.max(0.000004, vEarly * Math.exp(-ringDur / tauMode));
+            const tEarly = tBloom + earlySec;
+            const tRingEnd = tEarly + ringDur;
+            const tStop = tRingEnd + 0.35;
+
+            g.gain.setValueAtTime(0.000008, t0);
+            g.gain.linearRampToValueAtTime(Math.max(0.00002, initPeak), tAtk);
+            if (bloomHold > 0.01) {
+              g.gain.linearRampToValueAtTime(Math.max(0.00002, peak), tBloom);
+            }
+            g.gain.exponentialRampToValueAtTime(vEarly, tEarly);
+            g.gain.exponentialRampToValueAtTime(endVal, tRingEnd);
+            g.gain.linearRampToValueAtTime(0.000001, tStop);
 
             osc.connect(g);
-            g.connect(panNode);
-            panNode.connect(voiceGain);
+            g.connect(pIdx === 0 ? panA : panB);
 
-            osc.start(when + phaseDelay);
-            osc.stop(when + decay + 0.08);
+            osc.start(t0);
+            osc.stop(tStop + 0.03);
             oscList.push(osc);
-            if (decay >= maxDecay) {
-              maxDecay = decay;
+            const totalOffset = (tStop + 0.03) - when;
+            if (totalOffset >= maxStopOffset) {
+              maxStopOffset = totalOffset;
               longestOsc = osc;
             }
           });
         });
 
+        // Curved-shell Von Karman quadratic nonlinearity (2*f0 shimmer on bronze strikes)
+        const spec0 = getBowlModeSpec(bowlCfg, 0);
+        const nlCoef = model.nonlinearOctave || 0;
+        const f2nl = (spec0.fCenter - spec0.split * 0.5) * 2.0;
+        if (nlCoef > 0.006 && velocity > 0.24 && f2nl < ctx.sampleRate * 0.44) {
+          const nlAmp = spec0.amp * nlCoef * Math.pow(velocity, 1.50) * (0.75 + 0.35 * rim) * 0.215 * 0.5;
+          if (nlAmp > 0.00008) {
+            const nlTau = Math.max(0.8, spec0.tau * 0.48);
+            const nlDur = Math.min(26.0, nlTau * 4.0);
+            const nlOsc = ctx.createOscillator();
+            nlOsc.type = 'sine';
+            nlOsc.frequency.setValueAtTime(f2nl * 1.0018, when);
+            nlOsc.frequency.exponentialRampToValueAtTime(f2nl, when + 0.065);
+            const nlGain = ctx.createGain();
+            nlGain.gain.setValueAtTime(0.000004, when);
+            nlGain.gain.linearRampToValueAtTime(nlAmp, when + 0.016);
+            nlGain.gain.exponentialRampToValueAtTime(Math.max(0.000002, nlAmp * Math.exp(-nlDur / nlTau)), when + 0.016 + nlDur);
+            nlGain.gain.linearRampToValueAtTime(0.000001, when + 0.016 + nlDur + 0.25);
+            nlOsc.connect(nlGain);
+            nlGain.connect(panA);
+            nlGain.connect(panB);
+            nlOsc.start(when);
+            nlOsc.stop(when + 0.016 + nlDur + 0.28);
+            oscList.push(nlOsc);
+          }
+        }
+
+        // Meridional (2,1) axial-rim shell warmth mode on hand-forged bronze bowls
+        const merAmpCoef = model.meridionalAmp || 0;
+        const fMer = (bowlCfg.freq || 220) * (model.meridionalRatio || 1.98) * (1 + (forge.ratioSkew[2] || 0));
+        if (merAmpCoef > 0.012 && fMer < ctx.sampleRate * 0.44) {
+          const merAmp = merAmpCoef * mallet.modeTilt[1] * Math.pow(velocity, 0.92) * (0.85 - 0.25 * rim) * 0.215 * 0.5;
+          if (merAmp > 0.00008) {
+            const merTau = Math.max(0.9, spec0.tau * 0.34 * getModalRadiationScale(fMer));
+            const merDur = Math.min(20.0, merTau * 3.8);
+            const merOsc = ctx.createOscillator();
+            merOsc.type = 'sine';
+            merOsc.frequency.setValueAtTime(fMer, when);
+            const merGain = ctx.createGain();
+            merGain.gain.setValueAtTime(0.000004, when);
+            merGain.gain.linearRampToValueAtTime(merAmp, when + 0.020);
+            merGain.gain.exponentialRampToValueAtTime(Math.max(0.000002, merAmp * Math.exp(-merDur / merTau)), when + 0.020 + merDur);
+            merGain.gain.linearRampToValueAtTime(0.000001, when + 0.020 + merDur + 0.25);
+            merOsc.connect(merGain);
+            merGain.connect(panA);
+            merGain.connect(panB);
+            merOsc.start(when);
+            merOsc.stop(when + 0.020 + merDur + 0.28);
+            oscList.push(merOsc);
+          }
+        }
+
         if (longestOsc) {
           longestOsc.onended = () => {
-            try { voiceGain.disconnect(); wetSend.disconnect(); } catch (e) {}
+            try { panA.disconnect(); panB.disconnect(); voiceGain.disconnect(); wetSend.disconnect(); } catch (e) {}
           };
         }
 
-        return { voiceGain, endTime: when + maxDecay, oscList };
+        return { voiceGain, wetSend, bowlVol, tau0: spec0.tau, endTime: when + maxStopOffset, oscList };
+      }
+
+      function scheduleSympatheticResonance(ctx, dryDest, wetDest, ensembleBowls, sourceIndex, opts, when) {
+        if (!Array.isArray(ensembleBowls) || ensembleBowls.length < 2) return [];
+        const srcBowl = ensembleBowls[sourceIndex];
+        if (!srcBowl) return [];
+        const velocity = Math.min(1, Math.max(0.08, opts.velocity ?? 0.8));
+        if (velocity < 0.22) return [];
+
+        const srcVol = getBowlVolume(srcBowl);
+        const src0 = getBowlModeSpec(srcBowl, 0);
+        const src1 = getBowlModeSpec(srcBowl, 1);
+        const src2 = getBowlModeSpec(srcBowl, 2);
+        const srcRadiators = [
+          { f: src0.fCenter, w: 1.00 },
+          { f: src1.fCenter, w: 0.64 },
+          { f: src2.fCenter, w: 0.28 }
+        ];
+        const massDrive = Math.min(1.45, Math.pow(260 / Math.max(75, src0.fCenter), 0.44));
+
+        const candidates = [];
+        ensembleBowls.forEach((tgtBowl, j) => {
+          if (j === sourceIndex || !tgtBowl) return;
+          const tgtModel = BOWL_MODELS[tgtBowl.type] || BOWL_MODELS.thadobati;
+          const tgt0 = getBowlModeSpec(tgtBowl, 0);
+          const tgt1 = getBowlModeSpec(tgtBowl, 1);
+
+          // 1. Direct acoustic modal proximity (e.g. 404/411/420/435 Hz microtonal cluster or overtone coincidence)
+          let prox0 = 0;
+          let prox1 = 0;
+          srcRadiators.forEach(rad => {
+            const d0 = Math.abs(rad.f - tgt0.fCenter) / Math.max(60, tgt0.fCenter);
+            prox0 = Math.max(prox0, rad.w / (1 + Math.pow(d0 / 0.052, 1.85)));
+            const d1 = Math.abs(rad.f - tgt1.fCenter) / Math.max(80, tgt1.fCenter);
+            prox1 = Math.max(prox1, (rad.w * 0.65) / (1 + Math.pow(d1 / 0.042, 1.90)));
+          });
+
+          // 2. Harmonic integer / fifth air-column coupling (octave 2:1, fifth 3:2, twelfth 3:1, double-octave 4:1)
+          const hi = Math.max(src0.fCenter, tgt0.fCenter);
+          const lo = Math.max(55, Math.min(src0.fCenter, tgt0.fCenter));
+          const ratio = hi / lo;
+          let harmScore = 0;
+          [
+            { r: 1.5, w: 0.55 },
+            { r: 2.0, w: 0.72 },
+            { r: 3.0, w: 0.64 },
+            { r: 4.0, w: 0.52 }
+          ].forEach(h => {
+            const hd = Math.abs(ratio - h.r) / h.r;
+            harmScore = Math.max(harmScore, h.w / (1 + Math.pow(hd / 0.034, 2.0)));
+          });
+
+          // 3. Shared floor mat / cushion structural coupling
+          const panDist = Math.abs((srcBowl.pan || 0) - (tgtBowl.pan || 0));
+          const matScore = (0.15 * massDrive) / (1 + panDist * 1.35);
+
+          const recv = tgtModel.sympatheticRecv || 1.0;
+          const score = (prox0 * 0.76 + prox1 * 0.38 + harmScore * 0.48 + matScore) * recv;
+          if (score > 0.12) {
+            candidates.push({ bowlIndex: j, tgtBowl, tgtModel, tgt0, tgt1, score, prox1 });
+          }
+        });
+
+        candidates.sort((a, b) => b.score - a.score);
+        const topNeighbors = candidates.slice(0, 3);
+        const spawnedVoices = [];
+
+        topNeighbors.forEach((c, rank) => {
+          const tgtVol = getBowlVolume(c.tgtBowl);
+          const sympPeak = Math.min(0.042, c.score * 0.038 * Math.pow(velocity, 1.10) * srcVol);
+          if (sympPeak < 0.0012) return;
+
+          const sympVoice = ctx.createGain();
+          sympVoice.gain.setValueAtTime(tgtVol, when);
+
+          const sympWet = ctx.createGain();
+          sympWet.gain.setValueAtTime((c.tgtModel.reverbBoost || 1.0) * 1.24, when);
+
+          const sympPan = ctx.createStereoPanner();
+          sympPan.pan.setValueAtTime(c.tgtBowl.pan || 0, when);
+          sympPan.connect(sympVoice);
+
+          sympVoice.connect(dryDest);
+          sympVoice.connect(sympWet);
+          sympWet.connect(wetDest);
+
+          // Clickless slow acoustic-pumping swell (0.95s - 2.1s) followed by target bowl's natural tau0 decay
+          const startDelay = 0.06 + rank * 0.05;
+          const swellSec = 0.95 + 0.80 * (1 - Math.min(1, c.score)) + rank * 0.22;
+          const holdSec = 0.45 + 0.35 * velocity;
+          const tauSymp = Math.max(2.4, c.tgt0.tau * 0.95);
+          const ringDur = Math.min(48.0, tauSymp * 4.1);
+          const tStart = when + startDelay;
+          const tPeak = tStart + swellSec;
+          const tDecayStart = tPeak + holdSec;
+          const tRingEnd = tDecayStart + ringDur;
+          const tStop = tRingEnd + 0.35;
+
+          const pair = [c.tgt0.fCenter - c.tgt0.split * 0.5, c.tgt0.fCenter + c.tgt0.split * 0.5];
+          const bal = c.tgt0.splitBalance;
+          let cleanupOsc = null;
+
+          pair.forEach((freq, pIdx) => {
+            if (freq >= ctx.sampleRate * 0.45) return;
+            const osc = ctx.createOscillator();
+            osc.type = 'sine';
+            osc.frequency.setValueAtTime(freq, tStart);
+
+            const g = ctx.createGain();
+            const pAmp = sympPeak * (pIdx === 0 ? bal : (1 - bal));
+            const endVal = Math.max(0.000003, pAmp * Math.exp(-ringDur / tauSymp));
+            g.gain.setValueAtTime(0.000004, tStart);
+            g.gain.linearRampToValueAtTime(Math.max(0.00002, pAmp), tPeak);
+            g.gain.setValueAtTime(Math.max(0.00002, pAmp), tDecayStart);
+            g.gain.exponentialRampToValueAtTime(endVal, tRingEnd);
+            g.gain.linearRampToValueAtTime(0.000001, tStop);
+
+            osc.connect(g);
+            g.connect(sympPan);
+
+            osc.start(tStart);
+            osc.stop(tStop + 0.03);
+            cleanupOsc = osc;
+          });
+
+          // Optional sympathetic (3,0) upper shimmer when driven near target bowl's singing overtone
+          if (c.prox1 > 0.26 && c.tgt1.fCenter < ctx.sampleRate * 0.44) {
+            const p1Amp = sympPeak * 0.36 * c.prox1;
+            if (p1Amp > 0.0005) {
+              const tau1 = Math.max(1.4, c.tgt1.tau * 0.9);
+              const dur1 = Math.min(24.0, tau1 * 3.8);
+              const osc1 = ctx.createOscillator();
+              osc1.type = 'sine';
+              osc1.frequency.setValueAtTime(c.tgt1.fCenter, tStart);
+              const g1 = ctx.createGain();
+              g1.gain.setValueAtTime(0.000003, tStart);
+              g1.gain.linearRampToValueAtTime(p1Amp, tStart + swellSec * 0.85);
+              g1.gain.exponentialRampToValueAtTime(Math.max(0.000002, p1Amp * Math.exp(-dur1 / tau1)), tStart + swellSec * 0.85 + dur1);
+              g1.gain.linearRampToValueAtTime(0.000001, tStart + swellSec * 0.85 + dur1 + 0.25);
+              osc1.connect(g1);
+              g1.connect(sympPan);
+              osc1.start(tStart);
+              osc1.stop(tStart + swellSec * 0.85 + dur1 + 0.28);
+            }
+          }
+
+          if (cleanupOsc) {
+            cleanupOsc.onended = () => {
+              try { sympPan.disconnect(); sympVoice.disconnect(); sympWet.disconnect(); } catch (e) {}
+            };
+          }
+
+          spawnedVoices.push({
+            bowlIndex: c.bowlIndex,
+            voiceGain: sympVoice,
+            wetSend: sympWet,
+            endTime: tStop + 0.03,
+            visualGlow: Math.min(0.42, sympPeak * 9.5)
+          });
+        });
+
+        return spawnedVoices;
       }
 
       function scheduleModalSingSegment(ctx, dryDest, wetDest, bowlCfg, opts, when, durationSec) {
@@ -3782,20 +4197,23 @@
         const mallet = MALLET_MODELS[opts.mallet] || MALLET_MODELS.leather;
         const velocity = Math.min(1, Math.max(0.15, opts.velocity ?? 0.72));
         const bowlVol = getBowlVolume(bowlCfg);
-        const forge = getBowlForgeTraits(bowlCfg);
         const dur = Math.max(1.2, durationSec || 8.0);
         const singResp = model.singResponse || 1.0;
         const fadeIn = Math.min(dur * 0.42, Math.max(0.85, 1.95 / singResp));
-        const effDecay = getEffectiveDecay(bowlCfg);
-        const releaseTail = Math.min(18.0, effDecay * 0.82);
-        const stopAt = when + dur + releaseTail + 0.25;
+        const spec0 = getBowlModeSpec(bowlCfg, 0);
+        const spec1 = getBowlModeSpec(bowlCfg, 1);
+        const tauRelease = Math.max(2.2, spec0.tau * 0.82);
+        const releaseTail = Math.min(42.0, tauRelease * 4.2);
+        const stopAt = when + dur + releaseTail + 0.35;
 
         const voiceGain = ctx.createGain();
-        const targetGain = 0.25 * Math.pow(velocity, 0.95) * bowlVol;
+        const targetGain = 0.23 * Math.pow(velocity, 0.95) * bowlVol;
+        const endGain = Math.max(0.000005, targetGain * Math.exp(-releaseTail / tauRelease));
         voiceGain.gain.setValueAtTime(0.00008, when);
         voiceGain.gain.linearRampToValueAtTime(targetGain, when + fadeIn);
         voiceGain.gain.setValueAtTime(targetGain, when + dur);
-        voiceGain.gain.exponentialRampToValueAtTime(0.00008, when + dur + releaseTail);
+        voiceGain.gain.exponentialRampToValueAtTime(endGain, when + dur + releaseTail);
+        voiceGain.gain.linearRampToValueAtTime(0.000001, stopAt - 0.03);
 
         const breathGain = ctx.createGain();
         breathGain.gain.setValueAtTime(0.94, when);
@@ -3839,7 +4257,7 @@
         fricBP.Q.setValueAtTime(mallet.rubQ, when);
         const fricRes = ctx.createBiquadFilter();
         fricRes.type = 'peaking';
-        fricRes.frequency.setValueAtTime(Math.min(ctx.sampleRate * 0.4, bowlCfg.freq * model.modes[1].ratio), when);
+        fricRes.frequency.setValueAtTime(Math.min(ctx.sampleRate * 0.4, spec1.fCenter), when);
         fricRes.Q.setValueAtTime(3.2, when);
         fricRes.gain.setValueAtTime(5.5, when);
         const fricGain = ctx.createGain();
@@ -3859,14 +4277,16 @@
         let longestOsc = panLfo;
         model.modes.forEach((m, idx) => {
           if (m.singWeight <= 0.005) return;
-          const fCenter = bowlCfg.freq * m.ratio * (1 + (forge.ratioSkew[idx] || 0));
+          const spec = getBowlModeSpec(bowlCfg, idx);
+          const fCenter = spec.fCenter;
           if (fCenter >= ctx.sampleRate * 0.45) return;
 
           const woodHarmonicBoost = (opts.mallet === 'wood' && idx === 1) ? 1.48 : 1.0;
           const weight = m.singWeight * mallet.modeTilt[idx] * woodHarmonicBoost;
-          const modeDecayRatio = m.decay / model.modes[0].decay;
-          const modeTail = Math.max(0.9, releaseTail * modeDecayRatio);
-          const split = m.splitHz * forge.splitSkew;
+          const modeTauRatio = Math.min(1.0, spec.tau / Math.max(0.8, spec0.tau));
+          const modeTail = Math.max(1.2, releaseTail * modeTauRatio);
+          const split = spec.split;
+          const bal = spec.splitBalance;
           const phaseBase = Math.random();
 
           [fCenter - split * 0.5, fCenter + split * 0.5].forEach((freq, pIdx) => {
@@ -3875,11 +4295,12 @@
             const phaseDelay = ((phaseBase + pIdx * 0.22) % 1) / Math.max(55, freq);
             osc.frequency.setValueAtTime(freq, when);
             const g = ctx.createGain();
-            const baseW = weight * (pIdx === 0 ? 0.52 : 0.48);
+            const baseW = weight * (pIdx === 0 ? bal : (1 - bal));
             g.gain.setValueAtTime(baseW, when);
-            if (idx >= 1) {
+            if (idx >= 1 && modeTauRatio < 0.92) {
+              const extraDrop = Math.max(0.0001, baseW * Math.exp(-modeTail * (1 / Math.max(0.5, spec.tau) - 1 / tauRelease)));
               g.gain.setValueAtTime(baseW, when + dur);
-              g.gain.exponentialRampToValueAtTime(Math.max(0.0001, baseW * 0.06), when + dur + modeTail);
+              g.gain.exponentialRampToValueAtTime(extraDrop, when + dur + modeTail);
             }
             osc.connect(g);
             g.connect(voiceGain);
@@ -3901,7 +4322,7 @@
           fricGain,
           endTime: stopAt,
           singEndAt: when + dur,
-          naturalTau: Math.max(0.9, effDecay / 9.4),
+          naturalTau: tauRelease,
           oscList
         };
       }
@@ -3919,8 +4340,56 @@
         const rim = opts.rim ?? 0.68;
         const now = audioCtx.currentTime;
 
-        const scheduled = scheduleModalStrike(audioCtx, dryBus, reverbConvolver, bowlCfg, { mallet, velocity, rim }, now);
-        liveVoices.push({ bowlIndex, voiceGain: scheduled.voiceGain, endTime: scheduled.endTime });
+        // Prune expired voices & protect mobile CPU polyphony under rapid manual tapping
+        liveVoices = liveVoices.filter(v => v.endTime > now + 0.05);
+        if (liveVoices.length > 96) {
+          const excess = liveVoices.splice(0, liveVoices.length - 84);
+          excess.forEach(v => {
+            v.absorbed = true;
+            try {
+              v.voiceGain.gain.cancelScheduledValues(now);
+              v.voiceGain.gain.setTargetAtTime(0.00001, now, 0.12);
+            } catch (e) {}
+          });
+        }
+
+        const remAmp = absorbPriorBowlVoices(liveVoices, bowlIndex, mallet, now);
+        const scheduled = scheduleModalStrike(audioCtx, dryBus, reverbConvolver, bowlCfg, { mallet, velocity, rim, remAmp }, now);
+        liveVoices.push({
+          bowlIndex,
+          voiceGain: scheduled.voiceGain,
+          wetSend: scheduled.wetSend,
+          startTime: now,
+          endTime: scheduled.endTime,
+          bowlVol: scheduled.bowlVol,
+          initVel: velocity,
+          tau0: scheduled.tau0,
+          isSympathetic: false,
+          absorbed: false
+        });
+
+        // Multi-bowl acoustic & floor-mat sympathetic resonance across stage neighbors
+        if (state.bowls.length > 1) {
+          const sympVoices = scheduleSympatheticResonance(
+            audioCtx, dryBus, reverbConvolver, state.bowls, bowlIndex, { mallet, velocity, rim }, now
+          );
+          sympVoices.forEach(sv => {
+            liveVoices.push({
+              bowlIndex: sv.bowlIndex,
+              voiceGain: sv.voiceGain,
+              wetSend: sv.wetSend,
+              startTime: now,
+              endTime: sv.endTime,
+              bowlVol: getBowlVolume(state.bowls[sv.bowlIndex]),
+              isSympathetic: true,
+              absorbed: false
+            });
+            const nVis = bowlVisuals[sv.bowlIndex];
+            if (nVis && sv.visualGlow > 0.02) {
+              nVis.modes[0] = Math.min(1.15, nVis.modes[0] + sv.visualGlow);
+            }
+          });
+        }
 
         const vis = bowlVisuals[bowlIndex];
         if (vis) {
@@ -3990,13 +4459,15 @@
         const bowlCfg = state.bowls[bowlIndex];
         if (!bowlCfg) return;
         const bowlVol = getBowlVolume(bowlCfg);
-        const sig = `${bowlCfg.type}_${bowlCfg.freq}_${bowlCfg.pan}_${bowlVol}`;
+        const acSig = bowlCfg.acoustics ? JSON.stringify(bowlCfg.acoustics) : '';
+        const sig = `${bowlCfg.type}_${bowlCfg.freq}_${bowlCfg.pan}_${bowlVol}_${acSig}`;
         if (sess.bank && sess.bank.sig === sig) return;
         destroyInteractiveSingBank(bowlIndex);
 
         const model = BOWL_MODELS[bowlCfg.type] || BOWL_MODELS.thadobati;
-        const forge = getBowlForgeTraits(bowlCfg);
         const mallet = MALLET_MODELS[state.globalMallet] || MALLET_MODELS.leather;
+        const spec0 = getBowlModeSpec(bowlCfg, 0);
+        const spec1 = getBowlModeSpec(bowlCfg, 1);
         const now = audioCtx.currentTime;
 
         const master = audioCtx.createGain();
@@ -4022,7 +4493,7 @@
         fricBP.Q.setValueAtTime(mallet.rubQ, now);
         const fricRes = audioCtx.createBiquadFilter();
         fricRes.type = 'peaking';
-        fricRes.frequency.setValueAtTime(Math.min(audioCtx.sampleRate * 0.4, bowlCfg.freq * model.modes[1].ratio), now);
+        fricRes.frequency.setValueAtTime(Math.min(audioCtx.sampleRate * 0.4, spec1.fCenter), now);
         fricRes.Q.setValueAtTime(3.2, now);
         fricRes.gain.setValueAtTime(5.5, now);
         const fricGain = audioCtx.createGain();
@@ -4036,14 +4507,16 @@
         const modeNodes = [];
         model.modes.forEach((m, idx) => {
           if (m.singWeight <= 0.005) return;
-          const fCenter = bowlCfg.freq * m.ratio * (1 + (forge.ratioSkew[idx] || 0));
+          const spec = getBowlModeSpec(bowlCfg, idx);
+          const fCenter = spec.fCenter;
           if (fCenter >= audioCtx.sampleRate * 0.45) return;
 
           const mg = audioCtx.createGain();
           mg.gain.setValueAtTime(m.singWeight, now);
           mg.connect(master);
 
-          const split = m.splitHz * forge.splitSkew;
+          const split = spec.split;
+          const bal = spec.splitBalance;
           const oscA = audioCtx.createOscillator();
           const oscB = audioCtx.createOscillator();
           oscA.type = 'sine';
@@ -4053,8 +4526,8 @@
 
           const gA = audioCtx.createGain();
           const gB = audioCtx.createGain();
-          gA.gain.value = 0.52;
-          gB.gain.value = 0.48;
+          gA.gain.value = bal;
+          gB.gain.value = 1 - bal;
           oscA.connect(gA); gA.connect(mg);
           oscB.connect(gB); gB.connect(mg);
           oscA.start(now);
@@ -4063,7 +4536,7 @@
           modeNodes.push({
             idx,
             weight: m.singWeight,
-            decayRatio: m.decay / model.modes[0].decay,
+            decayRatio: spec.tau / Math.max(0.8, spec0.tau),
             mg,
             oscA,
             oscB
@@ -4128,8 +4601,9 @@
           const now = audioCtx.currentTime;
           liveVoices.forEach(v => {
             if (v.bowlIndex === bowlIndex) {
+              v.absorbed = true;
               v.voiceGain.gain.cancelScheduledValues(now);
-              v.voiceGain.gain.setTargetAtTime(0.00008, now, 0.08);
+              v.voiceGain.gain.setTargetAtTime(0.00001, now, 0.08);
             }
           });
         }
@@ -4409,23 +4883,27 @@
           const sr = spec.sampleRate;
           const speed = state.seqSpeed || 1.0;
           const maxBowlDecay = state.bowls.reduce((m, b) => Math.max(m, getEffectiveDecay(b)), 12);
-          const tailSec = Math.min(16.0, Math.max(9.5, maxBowlDecay * 0.55));
           const scoreDur = Math.max(5, state.score.durationSec / speed);
-          const totalSec = scoreDur + tailSec;
+          const lastEvEnd = state.score.events.reduce((mx, ev) => {
+            const end = ev.type === 'sing' ? (ev.time + (ev.duration || 8)) : ev.time;
+            return Math.max(mx, end / speed);
+          }, 0);
+          const neededRing = Math.min(26.0, Math.max(10.0, maxBowlDecay * 0.55));
+          const totalSec = Math.max(scoreDur + 2.5, lastEvEnd + neededRing);
           const offlineCtx = new (window.OfflineAudioContext || window.webkitOfflineAudioContext)(
             2, Math.ceil(totalSec * sr), sr
           );
 
           const offComp = offlineCtx.createDynamicsCompressor();
-          offComp.threshold.value = -12;
-          offComp.knee.value = 18;
-          offComp.ratio.value = 3.8;
-          offComp.attack.value = 0.005;
-          offComp.release.value = 0.24;
+          offComp.threshold.value = -8.5;
+          offComp.knee.value = 16;
+          offComp.ratio.value = 2.8;
+          offComp.attack.value = 0.012;
+          offComp.release.value = 0.48;
 
           const offMaster = offlineCtx.createGain();
-          offMaster.gain.setValueAtTime(0.76, 0);
-          offMaster.gain.setValueAtTime(0.76, Math.max(0, totalSec - 3.0));
+          offMaster.gain.setValueAtTime(0.90, 0);
+          offMaster.gain.setValueAtTime(0.90, Math.max(0, totalSec - 3.2));
           offMaster.gain.linearRampToValueAtTime(0.0001, totalSec - 0.04);
 
           const offDry = offlineCtx.createGain();
@@ -4448,13 +4926,16 @@
           const sorted = [...state.score.events].sort((a, b) => a.time - b.time);
           const activeOfflineVoices = [];
 
-          sorted.forEach(ev => {
+          const scheduleOneOfflineEvent = (ev) => {
             const when = Math.max(0.02, ev.time / speed);
             if (ev.type === 'damp') {
               activeOfflineVoices.forEach(v => {
                 if (ev.bowlIndex === -1 || v.bowlIndex === ev.bowlIndex) {
-                  if (when < v.endTime) {
-                    v.voiceGain.gain.setTargetAtTime(0.00008, when, 0.09);
+                  if (when < v.endTime && !v.absorbed) {
+                    v.absorbed = true;
+                    v.voiceGain.gain.setValueAtTime(Math.max(0.0001, v.bowlVol || 1.0), when);
+                    v.voiceGain.gain.exponentialRampToValueAtTime(0.00001, when + 0.14);
+                    v.endTime = Math.min(v.endTime, when + 0.18);
                   }
                 }
               });
@@ -4464,20 +4945,98 @@
             if (!bowlCfg) return;
 
             if (ev.type === 'strike') {
-              const res = scheduleModalStrike(offlineCtx, offDry, offConv, bowlCfg, {
-                mallet: ev.mallet || 'felt',
-                velocity: ev.velocity ?? 0.8,
-                rim: ev.rim ?? 0.68
-              }, when);
-              activeOfflineVoices.push({ bowlIndex: ev.bowlIndex, voiceGain: res.voiceGain, endTime: res.endTime });
+              const malletKey = ev.mallet || 'felt';
+              const velVal = ev.velocity ?? 0.8;
+              const remAmp = absorbPriorBowlVoices(activeOfflineVoices, ev.bowlIndex, malletKey, when);
+              const strikeOpts = {
+                mallet: malletKey,
+                velocity: velVal,
+                rim: ev.rim ?? 0.68,
+                remAmp
+              };
+              const res = scheduleModalStrike(offlineCtx, offDry, offConv, bowlCfg, strikeOpts, when);
+              activeOfflineVoices.push({
+                bowlIndex: ev.bowlIndex,
+                voiceGain: res.voiceGain,
+                wetSend: res.wetSend,
+                startTime: when,
+                endTime: res.endTime,
+                bowlVol: res.bowlVol,
+                initVel: velVal,
+                tau0: res.tau0,
+                isSympathetic: false,
+                absorbed: false
+              });
+              if (state.bowls.length > 1) {
+                const sympVoices = scheduleSympatheticResonance(
+                  offlineCtx, offDry, offConv, state.bowls, ev.bowlIndex, strikeOpts, when
+                );
+                sympVoices.forEach(sv => {
+                  activeOfflineVoices.push({
+                    bowlIndex: sv.bowlIndex,
+                    voiceGain: sv.voiceGain,
+                    wetSend: sv.wetSend,
+                    startTime: when,
+                    endTime: sv.endTime,
+                    bowlVol: getBowlVolume(state.bowls[sv.bowlIndex]),
+                    isSympathetic: true,
+                    absorbed: false
+                  });
+                });
+              }
             } else if (ev.type === 'sing') {
               const res = scheduleModalSingSegment(offlineCtx, offDry, offConv, bowlCfg, {
                 mallet: ev.mallet || 'leather',
                 velocity: ev.velocity ?? 0.72
               }, when, (ev.duration || 8) / speed);
-              activeOfflineVoices.push({ bowlIndex: ev.bowlIndex, voiceGain: res.voiceGain, endTime: res.endTime });
+              activeOfflineVoices.push({
+                bowlIndex: ev.bowlIndex,
+                voiceGain: res.voiceGain,
+                startTime: when,
+                endTime: res.endTime,
+                bowlVol: getBowlVolume(bowlCfg),
+                isSing: true,
+                absorbed: false
+              });
             }
-          });
+          };
+
+          const WIN_SEC = 15;
+          if (typeof offlineCtx.suspend === 'function' && totalSec > WIN_SEC + 5) {
+            let evIdx = 0;
+            while (evIdx < sorted.length && Math.max(0.02, sorted[evIdx].time / speed) < WIN_SEC) {
+              scheduleOneOfflineEvent(sorted[evIdx]);
+              evIdx++;
+            }
+            for (let cp = WIN_SEC; cp < totalSec - 0.5; cp += WIN_SEC) {
+              const checkpoint = cp;
+              const isLast = (cp + WIN_SEC >= totalSec - 0.5);
+              offlineCtx.suspend(checkpoint).then(() => {
+                for (let i = activeOfflineVoices.length - 1; i >= 0; i--) {
+                  const v = activeOfflineVoices[i];
+                  if (v.endTime + 0.15 < checkpoint) {
+                    try {
+                      v.voiceGain.disconnect();
+                      if (v.wetSend) v.wetSend.disconnect();
+                    } catch (e) {}
+                    activeOfflineVoices.splice(i, 1);
+                  }
+                }
+                const upper = isLast ? Infinity : (checkpoint + WIN_SEC);
+                while (evIdx < sorted.length && Math.max(0.02, sorted[evIdx].time / speed) < upper) {
+                  scheduleOneOfflineEvent(sorted[evIdx]);
+                  evIdx++;
+                }
+                const pct = Math.min(99, Math.round((checkpoint / totalSec) * 100));
+                exportBtn.textContent = `${t('btnRenderingWav')} (${pct}%)`;
+                offlineCtx.resume();
+              }).catch(() => {
+                try { offlineCtx.resume(); } catch (e) {}
+              });
+            }
+          } else {
+            sorted.forEach(scheduleOneOfflineEvent);
+          }
 
           const renderedBuffer = await offlineCtx.startRendering();
           const wavBlob = encodeStereoWavFromBuffers(
@@ -4880,6 +5439,14 @@
           applyOptionalScoreEnvironment({ ambience: { rain: 0, stream: 0, wind: 0 } }, false);
         }
 
+        if (typeof state.score.recommendLoop === 'boolean') {
+          state.seqLoop = state.score.recommendLoop;
+          document.getElementById('seqLoopCheckbox').checked = state.seqLoop;
+        } else if (state.score.builtin) {
+          state.seqLoop = true;
+          document.getElementById('seqLoopCheckbox').checked = true;
+        }
+
         document.getElementById('scoreDurationInput').value = state.score.durationSec;
         syncScoreDescBanners();
         refreshScoreLibraryDropdown();
@@ -5243,8 +5810,9 @@
         if (!wrapEl) return;
 
         const tlLeftCol = getTlLeftCol();
-        const viewW = wrapEl.clientWidth;
-        const totalW = timelineCanvas.clientWidth || wrapEl.scrollWidth;
+        const dur = state.score ? Math.max(10, state.score.durationSec) : 60;
+        const viewW = wrapEl.clientWidth || 1080;
+        const totalW = Math.max(viewW, Math.round(tlLeftCol + dur * state.pxPerSec + 48));
         const maxScroll = Math.max(0, totalW - viewW);
         if (maxScroll <= 0) {
           autoScrollPos = 0;
@@ -5279,9 +5847,16 @@
         const bowlCount = Math.max(1, state.bowls.length);
         const dur = Math.max(10, state.score.durationSec);
         const wrapEl = document.getElementById('timelineScrollWrap');
-        const minWrapW = (wrapEl && wrapEl.clientWidth) ? wrapEl.clientWidth : 1080;
-        const scrollX = wrapEl ? wrapEl.scrollLeft : 0;
-        const cssW = Math.max(minWrapW, Math.round(tlLeftCol + dur * state.pxPerSec + 48));
+        const viewW = (wrapEl && wrapEl.clientWidth) ? wrapEl.clientWidth : 1080;
+        const totalVirtualW = Math.max(viewW, Math.round(tlLeftCol + dur * state.pxPerSec + 48));
+        const sizerEl = document.getElementById('timelineScrollSizer');
+        if (sizerEl && sizerEl.style.width !== totalVirtualW + 'px') {
+          sizerEl.style.width = totalVirtualW + 'px';
+        }
+
+        const maxScroll = Math.max(0, totalVirtualW - viewW);
+        const scrollX = wrapEl ? Math.max(0, Math.min(maxScroll, wrapEl.scrollLeft)) : 0;
+        const cssW = viewW;
         const cssH = TL_TOP_RULER + bowlCount * TL_ROW_H + 8;
         const dpr = window.devicePixelRatio || 1;
 
@@ -5303,7 +5878,7 @@
         const textPrimary = isLight ? '#2c2219' : '#e8dfd1';
         const goldCol = isLight ? '#996223' : '#d8a556';
 
-        // 1. Base Ruler & Horizontal Lane Stripes
+        // 1. Base Ruler & Horizontal Lane Stripes (viewport width only)
         tlCtx.fillStyle = isLight ? 'rgba(60,45,25,0.06)' : 'rgba(255,255,255,0.04)';
         tlCtx.fillRect(0, 0, cssW, TL_TOP_RULER);
 
@@ -5320,16 +5895,22 @@
           tlCtx.stroke();
         });
 
-        // 2. Scrollable Timeline Content Clipped to Right of Sticky Track Column
+        // 2. Scrollable Virtualized Timeline Content Clipped to Right of Sticky Track Column
         tlCtx.save();
         tlCtx.beginPath();
-        tlCtx.rect(scrollX + tlLeftCol, 0, Math.max(1, cssW - scrollX - tlLeftCol), cssH);
+        tlCtx.rect(tlLeftCol, 0, Math.max(1, cssW - tlLeftCol), cssH);
         tlCtx.clip();
+        tlCtx.translate(-scrollX, 0);
 
-        const stepSec = state.pxPerSec >= 28 ? 2 : (state.pxPerSec >= 16 ? 5 : 10);
+        const visLeft = scrollX + tlLeftCol - 36;
+        const visRight = scrollX + cssW + 36;
+
+        const stepSec = state.pxPerSec >= 28 ? 2 : (state.pxPerSec >= 16 ? 5 : (state.pxPerSec >= 9 ? 10 : 20));
+        const sStart = Math.max(0, Math.floor((scrollX - 60) / state.pxPerSec / stepSec) * stepSec);
+        const sEnd = Math.min(dur, Math.ceil((scrollX + cssW + 60) / state.pxPerSec / stepSec) * stepSec);
         tlCtx.font = '11px ui-monospace, monospace';
         tlCtx.fillStyle = textMuted;
-        for (let s = 0; s <= dur; s += stepSec) {
+        for (let s = sStart; s <= sEnd; s += stepSec) {
           const x = tlLeftCol + s * state.pxPerSec;
           tlCtx.strokeStyle = gridLine;
           tlCtx.beginPath();
@@ -5356,6 +5937,7 @@
           const isSelected = state.appMode === 'studio' && ev.id === state.selectedEventId;
 
           if (ev.type === 'damp') {
+            if (x < visLeft - 48 || x > visRight + 48) return;
             if (ev.bowlIndex === -1) {
               tlCtx.strokeStyle = '#d45745';
               tlCtx.lineWidth = isSelected ? 2.5 : 1.5;
@@ -5394,6 +5976,7 @@
             const naturalTail = Math.min(dur - ev.time, getEffectiveDecay(bowl) * 0.72);
             const tailSec = Math.max(0.4, Math.min(naturalTail, cutoff - ev.time));
             const tailW = tailSec * state.pxPerSec;
+            if (x - 14 > visRight || x + tailW < visLeft) return;
             const radius = 4.5 + (ev.velocity || 0.8) * 3.8;
 
             const grad = tlCtx.createLinearGradient(x, cy, x + tailW, cy);
@@ -5420,6 +6003,7 @@
           } else if (ev.type === 'sing') {
             const singDur = Math.max(1.2, Math.min(ev.duration || 8, cutoff - ev.time));
             const barW = singDur * state.pxPerSec;
+            if (x - 10 > visRight || x + barW + 10 < visLeft) return;
             const barH = 16;
 
             tlCtx.fillStyle = hexToRgba(col, 0.28);
@@ -5444,46 +6028,48 @@
         });
 
         const playX = tlLeftCol + state.seqTime * state.pxPerSec;
-        tlCtx.strokeStyle = goldCol;
-        tlCtx.lineWidth = 2;
-        tlCtx.beginPath();
-        tlCtx.moveTo(playX, 0);
-        tlCtx.lineTo(playX, cssH);
-        tlCtx.stroke();
+        if (playX >= visLeft - 12 && playX <= visRight + 12) {
+          tlCtx.strokeStyle = goldCol;
+          tlCtx.lineWidth = 2;
+          tlCtx.beginPath();
+          tlCtx.moveTo(playX, 0);
+          tlCtx.lineTo(playX, cssH);
+          tlCtx.stroke();
 
-        tlCtx.fillStyle = goldCol;
-        tlCtx.beginPath();
-        tlCtx.moveTo(playX - 5, 0);
-        tlCtx.lineTo(playX + 5, 0);
-        tlCtx.lineTo(playX, 8);
-        tlCtx.closePath();
-        tlCtx.fill();
+          tlCtx.fillStyle = goldCol;
+          tlCtx.beginPath();
+          tlCtx.moveTo(playX - 5, 0);
+          tlCtx.lineTo(playX + 5, 0);
+          tlCtx.lineTo(playX, 8);
+          tlCtx.closePath();
+          tlCtx.fill();
+        }
 
         tlCtx.restore();
 
-        // 3. Pinned Sticky Left Bowl Track Column (always visible during horizontal scroll)
+        // 3. Pinned Sticky Left Bowl Track Column (viewport coordinates 0..tlLeftCol)
         tlCtx.fillStyle = isLight ? '#ebe4d8' : '#1d1916';
-        tlCtx.fillRect(scrollX, 0, tlLeftCol, TL_TOP_RULER);
+        tlCtx.fillRect(0, 0, tlLeftCol, TL_TOP_RULER);
         tlCtx.font = '11px sans-serif';
         tlCtx.fillStyle = textMuted;
-        tlCtx.fillText(t('tlTrackHeader'), scrollX + 10, 18);
+        tlCtx.fillText(t('tlTrackHeader'), 10, 18);
 
         state.bowls.forEach((b, idx) => {
           const y0 = TL_TOP_RULER + idx * TL_ROW_H;
           tlCtx.fillStyle = idx % 2 === 1
             ? (isLight ? '#efe9de' : '#1b1815')
             : (isLight ? '#f5f0e7' : '#171412');
-          tlCtx.fillRect(scrollX, y0, tlLeftCol, TL_ROW_H);
+          tlCtx.fillRect(0, y0, tlLeftCol, TL_ROW_H);
 
           tlCtx.strokeStyle = gridLine;
           tlCtx.beginPath();
-          tlCtx.moveTo(scrollX, y0 + TL_ROW_H);
-          tlCtx.lineTo(scrollX + tlLeftCol, y0 + TL_ROW_H);
+          tlCtx.moveTo(0, y0 + TL_ROW_H);
+          tlCtx.lineTo(tlLeftCol, y0 + TL_ROW_H);
           tlCtx.stroke();
 
           tlCtx.fillStyle = b.tint || goldCol;
           tlCtx.beginPath();
-          tlCtx.arc(scrollX + 10, y0 + TL_ROW_H / 2, 4.2, 0, Math.PI * 2);
+          tlCtx.arc(10, y0 + TL_ROW_H / 2, 4.2, 0, Math.PI * 2);
           tlCtx.fill();
 
           tlCtx.font = isMobileCol ? '11.5px sans-serif' : '12px sans-serif';
@@ -5496,21 +6082,21 @@
             }
             shortTitle += '…';
           }
-          tlCtx.fillText(shortTitle, scrollX + 19, y0 + 21);
+          tlCtx.fillText(shortTitle, 19, y0 + 21);
         });
 
         tlCtx.strokeStyle = gridLine;
         tlCtx.beginPath();
-        tlCtx.moveTo(scrollX + tlLeftCol, 0);
-        tlCtx.lineTo(scrollX + tlLeftCol, cssH);
+        tlCtx.moveTo(tlLeftCol, 0);
+        tlCtx.lineTo(tlLeftCol, cssH);
         tlCtx.stroke();
 
         if (scrollX > 1) {
-          const shadowGrad = tlCtx.createLinearGradient(scrollX + tlLeftCol, 0, scrollX + tlLeftCol + 9, 0);
+          const shadowGrad = tlCtx.createLinearGradient(tlLeftCol, 0, tlLeftCol + 9, 0);
           shadowGrad.addColorStop(0, isLight ? 'rgba(40,28,15,0.14)' : 'rgba(0,0,0,0.38)');
           shadowGrad.addColorStop(1, 'rgba(0,0,0,0)');
           tlCtx.fillStyle = shadowGrad;
-          tlCtx.fillRect(scrollX + tlLeftCol, 0, 9, cssH);
+          tlCtx.fillRect(tlLeftCol, 0, 9, cssH);
         }
 
         tlCtx.restore();
@@ -5521,8 +6107,8 @@
         const rect = timelineCanvas.getBoundingClientRect();
         const wrapEl = document.getElementById('timelineScrollWrap');
         const scrollX = wrapEl ? wrapEl.scrollLeft : 0;
-        const x = e.clientX - rect.left;
-        const visualX = x - scrollX;
+        const visualX = e.clientX - rect.left;
+        const x = visualX + scrollX;
         const y = e.clientY - rect.top;
         const sec = Math.max(0, Math.min(state.score.durationSec, (x - tlLeftCol) / state.pxPerSec));
         const lane = Math.floor((y - TL_TOP_RULER) / TL_ROW_H);
@@ -5959,6 +6545,7 @@
           exportedAt: new Date().toISOString(),
           title,
           description: getScoreDesc(state.score),
+          ...(typeof state.score.recommendLoop === 'boolean' ? { recommendLoop: state.score.recommendLoop } : {}),
           tuningRef: state.tuningRef,
           durationSec: state.score.durationSec,
           reverbSpace: state.reverbSpace,
@@ -6111,7 +6698,7 @@
             );
           }
           const lbl = String(b.label || `Bowl #${idx + 1}`).slice(0, 28);
-          return {
+          const normBowl = {
             label: lbl,
             labelZh: String(b.labelZh || lbl),
             labelEn: String(b.labelEn || lbl),
@@ -6123,6 +6710,10 @@
             pan: +Math.max(-1, Math.min(1, Number(b.pan) || 0)).toFixed(2),
             tint: String(b.tint || '#c89648')
           };
+          if (b.acoustics && typeof b.acoustics === 'object' && !Array.isArray(b.acoustics)) {
+            normBowl.acoustics = { ...b.acoustics };
+          }
+          return normBowl;
         });
 
         const bowlCount = Math.max(1, bowls.length);
@@ -6186,6 +6777,7 @@
         const durationSec = Math.max(10, Math.min(600, Math.ceil(Math.max(reqDur, maxEventEnd))));
         const title = String(data.title || 'AI Singing Bowl Score').slice(0, 50);
         const desc = String(data.description || '').slice(0, 160);
+        const recommendLoop = typeof data.recommendLoop === 'boolean' ? data.recommendLoop : undefined;
         const reverbSpace = REVERB_SPACES[data.reverbSpace] ? data.reverbSpace : undefined;
         const reverbMix = Number.isFinite(Number(data.reverbMix))
           ? +Math.max(0, Math.min(0.85, Number(data.reverbMix))).toFixed(2)
@@ -6201,6 +6793,7 @@
         return {
           id: uid('score'),
           builtin: false,
+          recommendLoop,
           title,
           customTitle: title,
           description: desc,
@@ -6573,9 +7166,14 @@ ${bowlSectionEn}
           b.customLabel = typedName;
           b.label = typedName;
         }
-        b.type = document.getElementById('editBowlType').value;
+        const nextType = document.getElementById('editBowlType').value;
+        const nextFreq = +Math.max(55, Math.min(1200, parseFloat(document.getElementById('editBowlFreq').value) || 256)).toFixed(2);
+        if (b.acoustics && (nextType !== b.type || Math.abs(nextFreq - b.freq) > 1.5)) {
+          delete b.acoustics;
+        }
+        b.type = nextType;
         b.noteSpec = document.getElementById('editBowlNoteSelect').value;
-        b.freq = +Math.max(55, Math.min(1200, parseFloat(document.getElementById('editBowlFreq').value) || 256)).toFixed(2);
+        b.freq = nextFreq;
         b.volume = +Math.max(0.2, Math.min(1.4, (parseInt(document.getElementById('editBowlVolume').value, 10) || 100) / 100)).toFixed(2);
         b.pan = +(parseInt(document.getElementById('editBowlPan').value, 10) / 100).toFixed(2);
         b.tint = document.getElementById('editBowlTint').value;
@@ -7087,6 +7685,12 @@ ${bowlSectionEn}
         }
       }, { passive: true });
 
+      tlScrollWrap.addEventListener('touchmove', () => {
+        if (!tlDrag) {
+          manualScrollPauseUntil = performance.now() + 3500;
+        }
+      }, { passive: true });
+
       tlScrollWrap.addEventListener('pointerdown', (e) => {
         if (e.target === tlScrollWrap) {
           manualScrollPauseUntil = performance.now() + 3500;
@@ -7171,7 +7775,7 @@ ${bowlSectionEn}
           const sess = rimSessions.get(idx);
           const vis = bowlVisuals[idx];
           if (sess) {
-            const effDecay = getEffectiveDecay(bowl);
+            const tau0 = getEffectiveTau0(bowl);
             const model = BOWL_MODELS[bowl.type] || BOWL_MODELS.thadobati;
             const singResp = model.singResponse || 1.0;
 
@@ -7190,16 +7794,16 @@ ${bowlSectionEn}
               sess.angularSpeed *= Math.exp(-dt / 0.11);
               sess.contactLevel *= Math.exp(-dt / 0.09);
               const tauHeld = sess.angularSpeed < 0.35
-                ? Math.max(2.2, effDecay / 16.0)
-                : Math.max(4.5, effDecay / 8.5);
+                ? Math.max(2.4, tau0 * 0.32)
+                : Math.max(5.0, tau0 * 0.65);
               sess.rubEnergy *= Math.exp(-dt / tauHeld);
             } else {
               sess.angularSpeed = 0;
               sess.contactLevel *= Math.exp(-dt / 0.032);
-              const tauFree = Math.max(1.2, effDecay / 8.8);
+              const tauFree = Math.max(2.2, tau0 * 0.62);
               sess.rubEnergy *= Math.exp(-dt / tauFree);
-              sess.upperRelease *= Math.exp(-dt / (tauFree * 0.58));
-              if (sess.bank && sess.rubEnergy < 0.00025 && sess.contactLevel < 0.002) {
+              sess.upperRelease *= Math.exp(-dt / (tauFree * 0.52));
+              if (sess.bank && sess.rubEnergy < 0.00020 && sess.contactLevel < 0.002) {
                 sess.rubEnergy = 0;
                 sess.contactLevel = 0;
                 destroyInteractiveSingBank(idx);
@@ -7211,7 +7815,7 @@ ${bowlSectionEn}
               const mallet = MALLET_MODELS[state.globalMallet] || MALLET_MODELS.leather;
               const bowlVol = getBowlVolume(bowl);
               const targetMaster = sess.rubEnergy > 0.00025
-                ? (0.255 * Math.pow(sess.rubEnergy, 1.05) * bowlVol)
+                ? (0.24 * Math.pow(sess.rubEnergy, 1.05) * bowlVol)
                 : 0.00008;
               sess.bank.master.gain.setTargetAtTime(targetMaster, t, 0.065);
 
@@ -7249,17 +7853,17 @@ ${bowlSectionEn}
           }
 
           if (vis) {
-            const dec = getEffectiveDecay(bowl);
-            vis.modes[0] *= Math.pow(0.5, dt / Math.max(1.4, dec * 0.28));
-            vis.modes[1] *= Math.pow(0.5, dt / Math.max(1.0, dec * 0.20));
-            vis.modes[2] *= Math.pow(0.5, dt / Math.max(0.6, dec * 0.12));
+            const tau0 = getEffectiveTau0(bowl);
+            vis.modes[0] *= Math.pow(0.5, dt / Math.max(1.8, tau0 * 0.48));
+            vis.modes[1] *= Math.pow(0.5, dt / Math.max(1.1, tau0 * 0.26));
+            vis.modes[2] *= Math.pow(0.5, dt / Math.max(0.6, tau0 * 0.14));
             if (state.appMode === 'studio') {
               drawSingleBowlCanvas(idx, sec);
             }
           }
         });
 
-        if (audioCtx && liveVoices.length > 24) {
+        if (audioCtx && liveVoices.length > 32) {
           const tNow = audioCtx.currentTime;
           liveVoices = liveVoices.filter(v => v.endTime > tNow + 0.1);
         }
@@ -7319,6 +7923,7 @@ ${bowlSectionEn}
         ctx.closePath();
       }
 
+      // Initialize Studio (100% Original Score Library · Physics v2.1 Engine)
       window.addEventListener('resize', drawTimeline);
       loadSavedStateFromStorage();
       applyStaticTranslations();
