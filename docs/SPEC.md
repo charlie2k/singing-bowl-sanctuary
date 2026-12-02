@@ -1,124 +1,155 @@
-# 頌缽網頁播放與編譜程式 — 系統規格書
+# Singing Bowl Sanctuary — System & Acoustic Specification
+
+**English** | [繁體中文](./SPEC.zh-TW.md)
 
 > [!IMPORTANT]
-> **交付形式與版權保證**：單一可攜式 HTML 檔案（`singing-bowl-studio.html`），採用 100% 原生手寫 HTML5、CSS3、SVG 與 JavaScript（`Web Audio API` + `Canvas 2D`）。**不引用任何外部字型、CDN、圖片或第三方音源檔，零版權爭議、免架設伺服器、支援完全離線點擊即開**。
+> **Delivery Format & Zero-Asset Guarantee**: Delivered as a single portable HTML file (`index.html` / `singing-bowl-studio.html`) written in 100% original HTML5, CSS3, SVG, and vanilla JavaScript (`Web Audio API` + `Canvas 2D`). **Zero external fonts, CDNs, images, audio samples, or third-party libraries are used — ensuring zero copyright encumbrance, no server setup requirement, and full offline execution.**
 
 ---
 
-## 一、主畫面資訊架構與響應式導覽設計
+## 1. Information Architecture & Responsive Navigation
 
-### 1. 四大專屬工作區架構（預設開啟「聆聽」）
-系統直接整合為職責單純的**四大專屬工作區**，免除多餘的頂層雙重模式切換；開啟時預設進入**「聆聽（`Listen`）」**工作區，讓初次使用或單純想冥想助眠的使用者一眼即可選曲播放，需要互動敲缽、編曲或調校聲學時再由導覽列一鍵切換：
+### 1.1 Unified 4-Workspace Architecture (Defaults to `Listen`)
+The application is organized into **four dedicated workspaces** without redundant top-level mode toggles. Launching the app opens directly into **Mindful Listening (`Listen`)**, allowing first-time or meditation-focused users to press Play immediately while keeping performance, composition, and deep sound design one tap away:
 
 ```mermaid
 flowchart TD
-  App["Singing Bowl Sanctuary 主畫面導覽"] --> WS1["1. 聆聽 (Listen，預設開啟)<br/>選曲 · 播放控制 · 主音量 · 冥想倒數 · 共鳴狀態"]
-  App --> WS2["2. 演奏 (Play)<br/>2.5D 頌缽舞台 · 2D 空間擺位 · 音色 A/B 試聽 · 槌頭力道 · 現場錄音"]
-  App --> WS3["3. 編曲 (Compose)<br/>餘韻時間軸 · 30 步復原/重做 · 自動儲存快照 · AI 輔助編曲 · WAV 匯出"]
-  App --> WS4["4. 音效與主題設定 (Settings)<br/>禪意主題 · 5 軌擬真環境音混音器 · 頌缽收藏櫃 · 材質器型與 2D 舞台配置"]
+  App["Singing Bowl Sanctuary Navigation"] --> WS1["1. Listen (Default on Launch)<br/>Piece Selector · Transport · Master Volume · Sleep Timer · Live Resonance Orbs"]
+  App --> WS2["2. Play (Interactive Stage)<br/>2.5D Bowl Stage · 3 View Modes · Mallet/Force · Timbre A/B Lab · 2D Spatial Stage · Live WAV Rec"]
+  App --> WS3["3. Compose (Timeline Studio)<br/>Sustain-Tail Timeline · 30-Step Undo/Redo · Snapshots & Autosave · AI Compose · WAV/JSON Export"]
+  App --> WS4["4. Sound Settings<br/>4 Zen Themes · Reverb & 5-Ch Foley Mixer · A4 Tuning · 2D Spatial Layouts · Bowl Collection Vault"]
 ```
 
-* **四大專屬工作區職責**：
-  1. **聆聽（`Listen`，預設開啟）**：選擇冥想曲目、播放／暫停／停止、主音量與播放時間進度控制、冥想倒數計時（5～90 分鐘），以及即時頌缽共鳴能量球與呼吸引導狀態顯示；次要播放參數（循環、語速、倒數收尾、五軌環境微調）收納於可展開面板。
-  2. **演奏（`Play`）**：以頌缽為視覺主體的互動演奏舞台，提供敲擊與繞缽摩擦操作、槌頭材質（羊毛氈／皮革棒／實木棒）與力道調整、**「🔊 音色試聽與 A/B 比較」實驗室**、單缽獨立樂器調校、**2D 立體聲景深舞台拖曳與配置儲存**，以及即時無損 WAV 現場錄音。
-  3. **編曲（`Compose`）**：視覺化物理餘韻時間軸與音療師文字流程譜雙視圖、**30 步復原／重做（Undo / Redo）＋ 定期快照與防關頁自動儲存復原**、新增與拖曳編輯敲缽／磨缽／止音事件、免金鑰 `✦ AI 提示詞編譜助手`、樂譜儲存與無損 `.wav`／`.json` 匯出。
-  4. **音效與視覺主題設定（`Settings`）**：四款禪意視覺主題畫廊、寺院空間殘響、**五軌高擬真自然環境音混音器（細雨添水／幽谷溪流／松林微風／山寺蟲鳴／禪堂暖爐）**、`A4` 調律基準、**頌缽收藏櫃（自訂預設庫）**、單缽材質／合金／音色管理，以及 2D 空間舞台配置管理。
+* **Workspace Responsibilities**:
+  1. **Listen (`listen`, Default)**: Select a meditation piece, control Play / Pause / Stop, drag the seek bar, adjust Master Volume (`0%–120%`, default `100%`, `BASE_MASTER_GAIN = 0.85`), run the standalone Meditation / Sleep Timer (`Off, 5, 10, 15, 20, 30, 45, 60, 90 min`), and observe live multi-bowl resonance orbs and breathing cues. Secondary options (Loop, Pace `0.75x / 1.0x / 1.25x`, Timer Finish mode, and quick 5-channel ambience faders) are tucked inside a collapsible `<details>` panel.
+  2. **Play (`play`)**: Interactive 2.5D singing bowl stage featuring strike and continuous rim-rubbing gestures, mallet material (*Wool Felt*, *Suede Leather*, *Hardwood*) and strike force controls, **Timbre Preview & A/B Comparison Lab**, **Single / Multi-Bowl / Fullscreen Immersive** stage views, **2D Spatial Soundstage** arrangement, and real-time lossless stereo WAV performance recording.
+  3. **Compose (`compose`)**: Dual-view score editor combining a viewport-virtualized **Visual Sustain-Tail Timeline** (`6–56 px/s` zoom, `10–600 s` cycle length) and a sticky-header **Readable Session Script** table, equipped with **30-step Undo/Redo**, **periodic/manual version snapshots**, **crash-safe Autosave**, live quick-record pads, zero-key `✦ AI Prompt Score Composer`, and mastered `.wav` / `.bowlscore.json` / `.txt` export.
+  4. **Sound & Visual Theme Settings (`settings`)**: Gallery of 4 Zen visual themes, convolution temple reverb spaces with one-tap space audition, **5-Channel Organic Foley Ambience Mixer** with scene presets and warmth LPF, `A4` tuning reference (`432 / 440 / 444 Hz` + custom `415–466 Hz`), **2D Spatial Soundstage Map**, per-bowl instrument tuning, and the **Bowl Collection Vault**.
 
-### 2. 跨裝置導覽與操作層級
-* **桌面版（`>= 900px`）**：採用固定於左側的**工作室導覽列（Left Navigation Rail）**，內建工作區圖示標題與迷你播放控制卡（跨工作區即時顯示目前曲目與播放／暫停狀態）。
-* **手機與小平板版（`< 900px`）**：自動切換為符合人體工學的**底部固定導覽列（`"聆聽｜演奏｜編曲｜設定"`）**，搭配 `env(safe-area-inset-bottom)` 安全區留白。
-* **清楚的層級分離**：每個工作區頂部均保留明確標題、一致的線條圖示與操作引導提示；主要行動按鈕（播放、槌頭切換、復原／重做、儲存樂譜、匯出 WAV）與不常用的進階參數（收納於 `<details>` 折疊面板）嚴格分離。
+### 1.2 Cross-Device Navigation & Progressive Disclosure
+* **Desktop (`>= 900px`)**: Sticky **Left Navigation Rail** displaying workspace icons, subtitles, and a persistent mini Now-Playing pod for cross-workspace transport control.
+* **Mobile & Compact Tablet (`< 900px`)**: Ergonomic fixed **Bottom Navigation Bar** (`Listen | Play | Compose | Settings`) respecting `env(safe-area-inset-bottom)`, verified for zero horizontal overflow down to `360px` viewports.
+* **Clear Action Hierarchy**: Primary actions (Play, Mallet Switch, Undo/Redo, Save Score, Export WAV) remain prominent, while advanced acoustic and file-management controls are progressively disclosed.
 
 ---
 
-## 二、純物理建模聲學引擎規格（冶金材質、殼體振動與多缽交感共鳴）
+## 2. Physical Modal Acoustic Synthesis Engine
 
-### 1. 六種頌缽器型與五種獨立冶金材質模型
-每種器型皆建立**冶金合金阻尼特性**（手工鍛造七金屬高錫青銅 Panchaloha $\sim 78\%\text{ Cu}, 22\%\text{ Sn}$、古法鍛造溫潤紅銅 Copper、佐波理鑄造響銅 Sahari、高純度熔融石英晶體 $\text{SiO}_2$，並支援單缽獨立覆寫材質與器型組合）、**非整數彈性殼體模態比 `(2,0)`–`(6,0)` 與經向 `(2,1)` 殼體暖音模態**、**手工鍛造壁厚不對稱雙峰分裂（自然拍頻起伏）**、**Von Kármán 曲殼二次非線性倍頻泛音（$2 f_0$）**，以及依實際模態頻率計算聲輻射效率 $(ka)^4$ 與熱彈性內摩擦的**真實物理 $1/e$ 時間常數 $\tau$（對應 $T_{60} \approx 6.91\tau$）**：
+### 2.1 Six Vessel Geometries & Four Metallurgical / Crystal Profiles
+Each bowl synthesizes **5 non-integer elastic flexural shell modes `(2,0)`–`(6,0)`**, a **meridional `(2,1)` warmth mode**, **Von Kármán curved-shell quadratic $2 f_0$ octave bloom**, **asymmetric hand-forged wall-thickness doublet splitting (`52:48`–`82:18`)**, and **frequency-dependent $(ka)^4$ acoustic radiation + Zener thermoelastic damping** ($T_{60} = \ln(1000)\,\tau \approx 6.91\,\tau$):
 
-| 預設冶金材質 | 器型／名稱 | 2.5D 舞台材質質感與聲學特徵 | 基音 $\tau_0$（真實 $T_{60}$ 餘韻） |
+| Default Material | Vessel Model | 2.5D Surface Texture & Acoustic Character | Fundamental $\tau_0$ ($T_{60}$ Sustain) | Modal Ratios `(2,0)`–`(6,0)` |
+| :--- | :--- | :--- | :--- | :--- |
+| Panchaloha Bronze (`~78% Cu, 22% Sn`) | **Jambati** | Golden-angle hammer dimples, deep curved belly; rich sub-fundamental & $2f_0$ bloom | $\tau_0 \approx 13\text{–}19\text{ s}$ ($T_{60} \approx 90\text{–}130\text{ s}$) | `1.000, 2.780, 5.210, 8.180, 11.650` |
+| Panchaloha Bronze | **Thadobati** | Straight-walled antique forged bronze; balanced `(3,0)` singing overtone & clear beating | $\tau_0 \approx 10\text{–}14.2\text{ s}$ ($T_{60} \approx 70\text{–}98\text{ s}$) | `1.000, 2.775, 5.290, 8.410, 12.050` |
+| Panchaloha Bronze | **Manipuri** | Shallow flared bright bronze; agile attack & luminous upper overtones | $\tau_0 \approx 4.5\text{–}10.4\text{ s}$ ($T_{60} \approx 30\text{–}72\text{ s}$) | `1.000, 2.812, 5.380, 8.560, 12.240` |
+| Panchaloha Bronze | **Ultabati** | Dark heavy inward-curving rim; deep chest-resonating low-frequency hum | $\tau_0 \approx 12\text{–}16.0\text{ s}$ ($T_{60} \approx 83\text{–}110\text{ s}$) | `1.000, 2.880, 5.420, 8.360, 11.700` |
+| Fused Quartz ($\text{SiO}_2$) | **Crystal** | Translucent frosted silica halo; ultra-high-$Q$ pure fundamental with subtle slow beating | $\tau_0 \approx 16\text{–}20.5\text{ s}$ ($T_{60} \approx 110\text{–}142\text{ s}$) | `1.000, 2.792, 5.340, 8.520, 12.100` |
+| Cast Sahari Bell-Bronze | **Rin / Dobachi** | Spun concentric bronze atop a crimson-gold silk cushion; crystalline bell overtones | $\tau_0 \approx 5\text{–}11.8\text{ s}$ ($T_{60} \approx 35\text{–}82\text{ s}$) | `1.000, 2.635, 4.910, 7.760, 11.150` |
+
+* **Per-Bowl Metallurgy Override (`MATERIAL_ALLOYS`)**: Any vessel shape can follow `auto` (its default material) or override $Q$-factor, doublet beat rate, overtone brightness, nonlinear octave bloom, and 2.5D visual rendering with `bronze` (*High-Tin Panchaloha Bronze*), `copper` (*Warm Forged Bell Copper*: `qScale 0.88, harmBright 0.78, nlScale 1.18`), `sahari` (*Cast Sahari Bell Metal*: `qScale 1.10, harmBright 1.30`), or `quartz` (*High-Purity Fused Quartz*: `qScale 1.34, beatScale 0.45, harmBright 0.56`).
+* **Hertzian Mallet Contact Models (`MALLET_MODELS`)**:
+  * **Wool Felt (`felt`)**: `8.2 ms` soft compression contact, warm fundamental tilt `[1.12, 0.75, 0.26, 0.08, 0.02]`, `340 Hz` rim friction band.
+  * **Suede Leather (`leather`)**: `3.4 ms` medium compliance, singing `(3,0)` emphasis `[0.98, 1.04, 0.68, 0.34, 0.13]`, `860 Hz` rim friction band.
+  * **Hardwood (`wood`)**: `1.35 ms` fast elastic rebound, luminous upper partials `[0.74, 1.18, 1.20, 0.94, 0.70]`, `1920 Hz` rim friction band.
+
+### 2.2 Sympathetic Multi-Bowl Resonance, Single-Shell Re-Strike & 2D Depth Acoustics
+* **Multi-Bowl Sympathetic Resonance**: Striking a bowl excites neighboring bowls on stage through Lorentzian modal proximity, harmonic intervals (`3:2`, `2:1`, `3:1`, `4:1`), and shared floor-mat coupling with a clickless `0.95–2.1 s` attack swell.
+* **Single-Shell Re-Strike Articulation**: Re-striking a vibrating bowl smoothly absorbs prior voices over the `36–52 ms` compliant mallet contact window while transferring surviving shell energy coherently in phase ($A_{\text{eff}} = \sqrt{E_{\text{new}} + \eta E_{\text{rem}}}$), eliminating multi-voice phase cancellation.
+* **2D Stage Depth Acoustics (`computeDepthAcoustics`)**: For normalized depth $d \in [0, 1]$ (`0` = Front intimate stage, `1` = Back hall stage):
+  $$\text{dryScale} = 1.06 - 0.34\,d, \qquad \text{wetScale} = 0.82 + 0.72\,d, \qquad f_{\text{airLPF}} = 14000 \times 0.24^{\,d}\text{ Hz}$$
+  mapping air-absorption low-pass filtering smoothly from `14,000 Hz` (front) down to `3,360 Hz` (back).
+
+---
+
+## 3. Interactive 2.5D Stage & Explicit Action Feedback
+
+### 3.1 2.5D Material Rendering, Tactile Animations & Cymatics Ripples
+* **Material-Accurate 2.5D Canvas**: Draws forged hammer dimples, warm copper patina, frosted silica glow, or lathe-turned Sahari *Rin* bells tinted dynamically with each bowl's custom mineral/hex color.
+* **Rebounding Mallet Strike & `0 ms` Wand Stop**: Strikes animate a 2.5D rebounding felt/leather/wood mallet head with an expanding impact halo at the exact radial hit point. Rim-singing orbits a tangential 2.5D wand around the rim that **vanishes in `0 ms`** the instant the user releases the pointer, stops singing, or triggers Natural Fade / Palm Damp.
+* **Volume-Coupled Cymatics Water Waves**: Nodal `(2,0)` 4-lobe and `(3,0)` 6-lobe standing water ripples scale physically with `bowlVolume × masterVolume × modalEnergy`.
+
+### 3.2 Three Stage Display Modes
+* **Single Bowl Mode (`single`)**: Enlarges one selected bowl (`306px`) with a quick-switcher pill bar, inline shape/volume/pan sliders, and one-click `★ Save to Collection`.
+* **Multi-Bowl Mode (`multi`)**: Displays all stage bowls (`1–12`) with `#index`, custom name, frequency, note, pan badge, keyboard shortcut badge, and toggleable 2D Spatial Arrange mode.
+* **Immersive Mode (`immersive`)**: Fullscreen distraction-free stage hiding navigation rails and chrome; mobile viewports pin a compact safe-area top bar (`safe-area-inset-top`) with natural vertical scrolling.
+
+### 3.3 Explicit Visual & Stateful Feedback (Anti-Double-Trigger Design)
+* **Strike / Rim Sing / Stop**: Immediate mallet rebound + card glow on strike; instant wand stop + `✓ Fading Out` / `✓ Muted` button state confirmation on release/damp.
+* **Master Volume & Mallet Switch**: Synchronizes all 3 master volume sliders (`Header`, `Listen`, `Play`) with live `%` readout and 60 fps output meter; switching mallets pops the acoustic trait badge and shows a confirmation toast.
+* **Save Score & Export WAV**: Displays `✓ Score Saved` badge on save, and embeds an inline fill progress bar (`⏳ Rendering 45%...` → `✓ WAV Exported`) during offline WAV rendering.
+
+---
+
+## 4. Timeline Studio, Built-in Scores, AI Composer & Mastered WAV Export
+
+1. **Dual-View Composition & Live Transcription**: Supports live score recording (via Compose quick pads, stage bowls, or keys `1`–`=`), viewport-virtualized sustain-tail timeline editing (`strike`, `sing`, `damp` events with horizontal drag & inspector fine-tuning), and a single-line sticky-header session script table (`.txt` copy/download).
+2. **7 Stage Ensemble Lineups (`buildEnsemblePreset`)**: *7 Chakras Standard (Bronze C3–B3)*, *7 Chakras Crystal (Quartz C4–B4)*, *Solo Master Bowl (Earth Om 136.10 Hz)*, *Harmony Triad (C3–G3–E4)*, *Pentatonic Zen (C4–D4–E4–G4–A4 Rin)*, *Planetary Cosmos (9 Bowls · Cosmic Octave)*, and *12-Note Chromatic Master (C4–B4)*.
+3. **6 Original Royalty-Free Therapeutic Scores**: *Perfect Fifths · Grounding Breath* (`60s`), *7-Chakra Crystal Ascension Journey* (`96s`), *Himalayan Deep Sleep Sub-Bass Bath* (`80s`), *Mountain Temple Dawn · Mindful Clarity* (`50s`), *Mountain Rain · Stress Relief Sanctuary* (`72s`), and *Valley Stream · Flowing Serenity* (`68s`).
+4. **Zero-Key `✦ AI Prompt Score Composer`**: Builds tailored acoustic prompts (configuring length, bowl mode, pacing density, register, and ambience policy) and validates pasted LLM JSON replies with localized line-and-field diagnostics.
+5. **JIT-Windowed Mastered `.wav` Export (`44.1kHz/16-bit` TPDF Dither & `48kHz/24-bit`)**: Renders in 15-second JIT windows with `-1.0 dBFS` anti-clip ceiling protection, dynamic decay tail sizing, sympathetic resonance, per-bowl timbre/depth acoustics, and 5-channel Foley ambience.
+
+---
+
+## 5. Zen Visual Design System & Four Curated Themes
+
+* **Design Principles**: Low-saturation mineral and botanical palette (deep ink black, bronze gold, warm sand, misty white, celadon sage green, desaturated slate blue, kiln terracotta), multi-layer gradients with soft radial halos, inline SVG `feTurbulence` washi/mineral micro-grain, translucent `backdrop-filter: blur(14px)` glass cards, and high-legibility system CJK/Latin typography.
+
+| Theme Key | Theme Name | Palette & Atmosphere | Recommended Context |
 | :--- | :--- | :--- | :--- |
-| 七金屬鍛造青銅 | **Jambati（深腹鍛造銅缽）** | 手工鍛打錘紋光澤、厚唇深腹；渾厚基音與 `2f0` 曲殼泛音 | $\tau_0 \approx 13\text{–}19\text{ s}$（$T_{60} \approx 90\text{–}130\text{ s}$） |
-| 七金屬鍛造青銅 | **Thadobati（直壁鍛銅缽）** | 古銅鍛造錘印、直壁均衡；`(3,0)` 歌唱泛音鮮明、拍頻清晰 | $\tau_0 \approx 10\text{–}14\text{ s}$（$T_{60} \approx 70\text{–}98\text{ s}$） |
-| 七金屬鍛造青銅 | **Manipuri（淺口鍛銅缽）** | 淺口外張亮銅質感；中高頻靈敏清透、極易起鳴 | $\tau_0 \approx 4.5\text{–}9\text{ s}$（$T_{60} \approx 30\text{–}62\text{ s}$） |
-| 古法溫潤紅銅／青銅 | **Ultabati（反口厚腹缽）** | 暗銅深邃內收缽口與密實錘紋；鎖住極低頻與低中頻嗡鳴 | $\tau_0 \approx 12\text{–}16\text{ s}$（$T_{60} \approx 83\text{–}110\text{ s}$） |
-| 熔融純石英 $\text{SiO}_2$ | **Quartz Crystal（純石英水晶缽）** | 半透明乳白磨砂石英光暈與高光缽壁；超高 $Q$ 值純淨長延音 | $\tau_0 \approx 16\text{–}20\text{ s}$（$T_{60} \approx 110\text{–}140\text{ s}$） |
-| 佐波理鑄造響銅 | **Rin / 佐波理寺院磬** | 朱紅金錦緞座墊、精密車削同心圓紋與厚金缽緣；銀鈴泛音悠遠 | $\tau_0 \approx 5\text{–}11\text{ s}$（$T_{60} \approx 35\text{–}76\text{ s}$） |
-
-### 2. 多缽交感共鳴引擎、同缽再敲擊耦合與 2D 景深聲學定位
-* **多缽交感共鳴（Sympathetic Multi-Bowl Resonance）**：敲擊任一顆頌缽時，透過空氣聲壓耦合與共用缽墊傳導驅動場上鄰近頻率與五度／八度諧振頌缽緩慢浮現無槌擊聲的交感共鳴。
-* **同缽再敲擊物理耦合（Single-Shell Re-Strike Articulation）**：同一顆長鳴頌缽再次受槌頭敲擊時，模擬 `36–52 ms` 槌頭接觸柔性吸音與殘餘殼體動量同相守恆疊加（$\sqrt{E_{\text{new}} + \eta E_{\text{rem}}}$），消除反相抵銷。
-* **2D 舞台景深物理聲學（Stereo Pan × Stage Depth）**：每顆頌缽同時具備左右聲道擺位（`pan`）與前後舞台景深（`depth: 0..1`）；後排遠景頌缽自動套用空氣高頻吸收低通濾波（Air Absorption LPF）並提升早期空間殘響比例，前排近場則保留飽滿直接音與清晰觸擊感。
+| `obsidian` | **Obsidian Bronze** (Default) | Deep obsidian ink, bronze gold accents, misty warm-sand text | Night meditation, studio composing, low-glare sessions |
+| `sandstone` | **Warm Sandstone** | Warm sand & cream rice-paper surface, antique bronze & deep umber ink | Bright daytime practice, teaching, reading session scripts |
+| `forest` | **Forest Zen** | Deep forest moss gradient, celadon sage accents & hinoki copper warmth | Grounding relaxation, rain & valley stream nature baths |
+| `moonlight` | **Moonlight** | Quiet midnight blue gradient, moonlight silver-white & slate accents | Pre-sleep meditation, sub-bass sleep baths, dim bedrooms |
 
 ---
 
-## 三、頌缽互動演奏舞台與即時操作回饋規格
+## 6. Advanced Studio Expansion Modules
 
-### 1. 2.5D 材質視覺呈現、敲擊／磨缽動畫與音量連動水紋
-* **材質專屬 2.5D 視覺**：依每顆頌缽實際選用之器型、冶金材質與自訂釉色，即時繪製手工鍛打錘紋、紅銅暖澤、佐波理車削金環或半透明石英光暈。
-* **清楚的槌頭敲擊動畫與鬆手 `0 ms` 停止磨缽動畫**：點擊頌缽或樂譜觸發敲擊時繪製 2.5D 槌頭叩擊回彈與擴散光暈；磨缽時槌棒貼合外緣運行，鬆手或止音時槌棒於 `0 ms` 內立即消失停止。
-* **音量與共鳴連動音波水紋**：缽外擴散光環與缽內 `(2,0)`／`(3,0)` 駐波水紋振幅與 `單缽音量 × 主音量 × 即時模態能量` 物理連動。
+### 6.1 Bowl Collection Vault & Per-Bowl Instrument Management
+Every bowl on stage functions as an independent, customizable musical instrument:
+* **Per-Bowl Instrument & Timbre Modal (`#bowlEditModal`)**:
+  * **Identity & Finish**: Custom name (up to 32 chars), **11 mineral/chakra color presets** + arbitrary **Custom Hex Color Picker** (`<input type="color">`).
+  * **Pitch & 2D Placement**: Musical note selector or exact fundamental (`55–1200 Hz`, `0.01 Hz` step), Bowl Volume (`20%–140%`), Stereo Pan (`L85%–R85%`), and Front/Back Stage Depth (`0%–100%`).
+  * **Independent Metallurgy & 4 Timbre Sliders**: Vessel shape (`6`), Material override (`Default`, `Panchaloha Bronze`, `Warm Copper`, `Sahari Bell Metal`, `Fused Quartz`), **Sustain Scale (`50%–160%`)**, **Doublet Beating (`25%–220%`)**, **Overtone Brightness (`50%–165%`)**, and **Overtone Detune (`-40%–+40%`)**.
+* **Bowl Duplication & Persistent Collection Vault (`#bowlCollectionBlock`, `STORAGE_KEY_VAULT`)**:
+  * One-click **Duplicate Bowl (`⧉`)** clones full acoustic/visual settings onto the stage while shifting subsequent timeline `bowlIndex` references safely.
+  * Includes **4 Built-in Artisan Vault Presets** (*Full-Moon Forged Master · Om 136.10 Hz*, *Rose Quartz Heart Bowl · F4 341.33 Hz*, *Kyoto Sahari Temple Rin · 528 Hz*, *Himalayan Warm Copper Sub-Bowl · 96 Hz*) plus unlimited user-saved custom presets with Audition, `+ Add to Stage`, and `Apply to Selected`.
 
-### 2. 三種舞台顯示模式
-* **單缽模式（`Single Bowl Mode`）**：放大單顆頌缽（`306px`），上方提供快速切缽列、即時器型／音量／擺位控制與「存入收藏櫃」快捷鈕。
-* **多缽模式（`Multi-Bowl Mode`）**：顯示舞台全部頌缽（1～12 顆）、編號、自訂名稱與方位標籤，支援一鍵開啟 2D 空間舞台位置編輯。
-* **沉浸模式（`Immersive Mode`）**：全螢幕隱藏導覽列與周圍控制面板，手機版支援頂部安全區貼齊與自然捲動。
+### 6.2 Bowl Timbre Preview & A/B Comparison Lab (`#timbrePreviewModal`)
+* **7-Dimension Isolated Audition**: Compare **Vessel Shape**, **Material / Metallurgy**, **Scale Note & Exact Hz (`55–1200 Hz`)**, **Mallet (`Felt / Leather / Wood`)**, **Strike Velocity (`15%–100%`)**, **Radial Strike Position (`10%–95%` Center→Rim, plus interactive clicking anywhere on the `184×184` 2.5D target bowl canvas)**, and **Preview Reverb Space (`Tea / Zen / Cave`) + Mix (`0%–85%`)**.
+* **Slot A / Slot B Workflow**: Independent `Slot A` and `Slot B` memory banks, `Copy A → B` for controlled single-variable tests, `⇄ Compare A → B` automated sequential audition, `★ Save as Preset`, `+ Add Bowl to Stage`, and `Apply to Selected Bowl`.
+
+### 6.3 2D Spatial Soundstage Editor & Saved Stage Layouts
+* **Interactive Pan × Depth Canvas (`#playSpatialStageCanvas` & `#settingsSpatialStageCanvas`)**: Drag `#index + name` tokens horizontally (`L85% ↔ Center ↔ R85%`) and vertically (`Front 0% ↔ Back 100%`) with perspective orb scaling and automatic release audition.
+* **Quick Formations & Saved Layouts (`STORAGE_KEY_LAYOUTS`)**: 4 quick-arrange buttons (*Zen Semicircle Arc*, *Spread Stereo Evenly*, *Sort Low → High Pitch*, *Center Bass · Spread Highs*), 3 built-in spatial formations (*Classic Semicircle Arc*, *Two-Row Depth Array*, *Horseshoe Sanctuary Ring*), and persistent custom multi-bowl stage layouts.
+
+### 6.4 5-Channel Organic Foley Ambience Mixer & Convolution Spaces
+* **3 Convolution Reverb Spaces**: *Quiet Tea Room (`1.8s` label / `2.1s` IR)*, *Wooden Zen Hall (`3.2s` label / `3.9s` IR)*, and *Stone Cave Temple (`5.0s` label / `5.8s` IR)*.
+* **5 Procedural Stereo Foley Channels**:
+  1. **Mountain Rain (`rain`)**: Dual-layer foliage mist, stereo eaves drips, and Japanese *tsukubai* stone-basin upward-chirping Helmholtz water-cavity plinks.
+  2. **Valley Stream (`stream`)**: Warm pebble-bank flow, dual high-$Q$ rock-eddy sweeps, and 3D Minnaert bubble chirps.
+  3. **Pine Wind (`wind`)**: Coprime long-period cross-valley wind drift and dual-formant Aeolian pine-needle sighing.
+  4. **Temple Night Crickets (`night`)**: Multi-depth stridulation tooth-comb envelopes paired with `~4.3 kHz` dual-harmonic *Suzumushi* bell-insects.
+  5. **Zen Hearth Fire (`hearth`)**: Warm *irori* charcoal convection low-end bed with stereo pinewood resin micro-crackles.
+* **4 Curated Soundscape Scenes & Warmth LPF**: *Temple Night Rain*, *Pine & Brook Breeze*, *Autumn Night Crickets*, and *Warm Hearth & Rain*, routed through a `-2.4 dB` `250 Hz` clarity EQ dip and master **Ambience Warmth LPF** ($f_c = 9800 \times 0.21^{\,w}\text{ Hz}$, spanning `9,800 Hz` at `0%` down to `~2,058 Hz` at `100%`).
+
+### 6.5 30-Step Undo/Redo, Periodic Snapshots & Crash-Safe Autosave
+* **30-Step Undo / Redo (`MAX_HISTORY_STEPS = 30`)**: Captures full `{ score, bowls, tuningRef, selectedEventId }` bundles across timeline and stage edits via toolbar buttons (`↶ Undo (n)` / `↷ Redo (n)`) and global shortcuts (`Ctrl/Cmd + Z`, `Ctrl/Cmd + Y`, `Ctrl/Cmd + Shift + Z`).
+* **Crash-Safe Working Draft Autosave (`STORAGE_KEY_DRAFT`)**: Debounces edits at **`480 ms`** and flushes synchronously on `visibilitychange` (`hidden`), `pagehide`, and `beforeunload`. Custom saved scores update `STORAGE_KEY_SCORES` automatically, while uncommitted drafts are seamlessly recovered on next launch (`tryRestoreAutosaveDraftOnBoot()`) with a live `✓ Last saved HH:MM:SS` badge.
+* **Periodic & Manual Snapshots (`STORAGE_KEY_SNAPSHOTS`)**: Automatically records timestamped snapshots every **`40 s`** while actively editing (retaining up to **`14` snapshots**) alongside one-click manual `+ Snapshot` creation and instant historical restore.
 
 ---
 
-## 四、時間軸編曲、內建原創譜庫與無損 WAV 匯出
+## 7. Local Persistence Keys (`localStorage`)
 
-1. **三模式編譜工作流**：支援「即時錄譜」、「視覺化餘韻時間軸點擊／拖曳編輯 + 音療師文字流程譜」，以及「免金鑰 `✦ AI 提示詞編譜助手`」。
-2. **內建 6 首零版權原創音療範本**：*《完全五度・安定呼吸譜》*、*《七脈輪・由根至頂清理旅程》*、*《喜馬拉雅・深層助眠低頻浴》*、*《山寺晨鐘・正念清醒譜》*、*《山林聽雨・壓力舒緩自然療癒譜》*、*《幽谷溪流・焦慮釋放靜心譜》*。
-3. **母帶級無損立體聲 `.wav` 匯出（`44.1kHz/16-bit` TPDF 抖動 ＆ `48kHz/24-bit`）**：完整納入單缽獨立音色參數、前後景深聲學與五軌擬真環境音混音進行離線高速算繪匯出。
-
----
-
-## 五、禪意視覺設計系統與四款主題規格
-
-| 主題代碼 | 主題名稱 | 視覺色調與氛圍 | 適用情境 |
-| :--- | :--- | :--- | :--- |
-| `obsidian` | **Obsidian Bronze（黑曜青銅，預設）** | 深墨黑曜背景、青銅金主色、霧白暖沙文字與灰綠／霧藍輔助色 | 夜間靜心、日常冥想與長時間專注編譜 |
-| `sandstone` | **Warm Sandstone（暖沙宣紙）** | 溫潤暖沙與米白宣紙基底、古銅棕主色、深墨褐文字與柔和光暈 | 日間明亮環境、正念教學與音療師現場看譜 |
-| `forest` | **Forest Zen（森之禪境）** | 深林苔墨漸層、竹影灰綠主色、檜木暖銅點綴與霧白文字 | 自然放鬆、山林聽雨／幽谷溪流環境音療癒 |
-| `moonlight` | **Moonlight（月光靜夜）** | 靜夜深藍漸層、月華銀白與低飽和霧藍主色、極低視覺刺激 | 睡前冥想、深層助眠低頻浴與夜間微光聆聽 |
-
----
-
-## 六、進階功能擴充規格（五大核心模組）
-
-### 1. 頌缽收藏櫃與個別頌缽獨立樂器管理
-將舞台上的每一顆頌缽視為擁有完整個性的獨立樂器：
-* **個別頌缽深度調校（`#bowlEditModal`）**：
-  * **基本識別與外觀**：自訂頌缽名稱、8 款礦物禪意色票 ＋ 任意自訂色盤（`<input type="color">`）。
-  * **音高與空間定位**：自訂音名或精確基頻（`40–2400 Hz`）、個別音量（`0–150%`）、個別立體聲位置（`L85..R85`）與舞台前後景深（`0–100%`）。
-  * **獨立冶金材質與音色微調**：可獨立指定器型與冶金材質（跟隨器型／七金屬鍛造青銅／古法溫潤紅銅／佐波理響銅／高純度熔融石英），並微調**延音倍率（`tauScale: 0.45–1.80×`）**、**手工鍛打拍頻深度（`beatScale: 0–2.50×`）**、**泛音明亮度（`harmBright: -12..+12 dB`）**與**泛音非諧偏移（`inharmShift: -8..+8%`）**。
-* **複製頌缽與自訂預設收藏櫃（`#bowlCollectionBlock`）**：
-  * 支援一鍵**「⧉ 複製此缽至舞台」**（完整複製所有音色、顏色與空間參數）。
-  * 內建 **4 款名缽典藏預設**（*喜馬拉雅滿月深腹母缽*、*古法紅銅暖腹靜心缽*、*高純度白水晶天頂缽*、*京都佐波理寺院鳴磬*），並支援將任意調校好的頌缽**「★ 存為自訂預設」**永久保存於 `localStorage`，隨時一鍵加入舞台或套用至現有頌缽。
-
-### 2. 頌缽音色預覽與 A/B 比較實驗室（`#timbrePreviewModal`）
-在正式演奏或改動舞台配置前，可開啟獨立的**音色試聽與 A/B 比較實驗室**：
-* **七維度即時試聽**：自由切換**器型**、**冶金材質**、**音名／自訂基頻 Hz**、**槌頭材質**、**敲擊力道**、**敲擊位置（缽心 `0%` 至缽緣 `100%`，支援直接點擊互動式 2.5D 預覽缽面不同半徑落點即時發聲）**，以及**預覽專屬空間殘響（場域種類 ＋ 濕聲比例）**，所有變更皆不干擾主舞台現有設定。
-* **A / B 雙槽快速切換與連續對比**：提供 `A 組設定` 與 `B 組設定` 獨立記憶槽、**「A 複製至 B」**對照微調，以及**「⇄ A → B 連續比較」**一鍵依序敲擊 A 與 B 兩組設定，並可將滿意的音色直接新增至舞台、套用至選中缽或存入收藏櫃。
-
-### 3. 2D 可視化頌缽舞台位置編輯與配置儲存
-於「演奏」工作區（開啟調整位置）與「音效設定」工作區同步提供 **2D 立體聲景深舞台畫布（`#playSpatialStageCanvas` / `#settingsSpatialStageCanvas`）**：
-* **直覺 2D 拖曳定位**：橫軸對應左右聲道立體聲擺位（`L85 ↔ C ↔ R85`），縱軸對應前後景深排列（前排近場清晰直接音 ↔ 後排遠景溫潤殘響與遠近透視縮放），每顆圓標清楚顯示 `#編號` 與頌缽名稱，拖曳放開自動敲擊試聽新方位。
-* **一鍵自動排列陣型**：內建**「禪意半圓弧陣」**、**「平均展開立體聲」**、**「依音高左低右高」**與**「母缽前排置中」**四種陣列演算法。
-* **儲存與載入舞台配置（`STORAGE_KEY_LAYOUTS`）**：可命名儲存多組自訂舞台空間陣列（含所有頌缽的左右聲道與前後景深座標），隨時一鍵切換不同演奏編制。
-
-### 4. 五軌高擬真自然環境音混音器（Organic Foley Ambience Mixer）
-全面升級純 `Web Audio API` 物理擬音合成真實度（零外部音檔、支援離線 WAV 算繪匯出）：
-* **五軌立體聲自然擬音通道**：
-  1. **山林細雨・添水缽滴（`rain`）**：雙層柔和葉面霧雨粉紅噪音 ＋ 隨機立體聲屋簷水珠，新增日式庭園**添水石鉢（Tsukubai）水滴空腔向上滑音共鳴（Helmholtz Bubble Plink）**。
-  2. **幽谷溪流・石澗水聲（`stream`）**：溫潤鵝卵石河床低通水流 ＋ 雙高 $Q$ 緩慢掃頻岩石水渦 ＋ 豐富立體聲 **Minnaert 氣泡微啁啾聲**。
-  3. **松林微風・山谷氣流（`wind`）**：雙通道互質長週期 LFO 驅動之山谷左右橫移風場 ＋ 松針雙共振峰（Aeolian Pine Sigh）呼吸起伏。
-  4. **山寺靜夜・草蟲鈴蟲（`night`）**：模擬真實昆蟲發音器齒梳包絡之遠近多層次夏夜蟋蟀鳴聲，交織日本寺院**鈴蟲（Suzumushi，`~4.3 kHz` 雙泛音顫音）**清亮鳴唱。
-  5. **禪堂暖爐・圍爐微火（`hearth`）**：深沉溫暖的圍爐裏（Irori）炭火熱對流低頻底韻 ＋ 隨機立體聲陳年松木樹脂微爆裂火星聲。
-* **4 款一鍵自然音場預設與溫潤度控制**：提供「雨夜山寺」、「幽谷晨溪」、「靜夜圍爐」、「松風聽泉」情境預設，搭配**環境音溫潤度低通濾波滑桿（`1.2k–14k Hz`）**與跨音軌自然呼吸起伏調變。
-
-### 5. 編輯歷程管理、定期快照與防關頁自動儲存復原
-* **30 步復原與重做（Undo / Redo，`>= 20` 步）**：完整追蹤編曲事件新增／拖曳／刪除、舞台頌缽增刪／調校／2D 擺位、曲目參數與 AI 匯入等操作，提供編曲區頂部 `↶ 復原` ／ `↷ 重做` 按鈕（即時顯示可用步數）與鍵盤快捷鍵 `Ctrl/Cmd + Z`、`Ctrl/Cmd + Y`（或 `Ctrl/Cmd + Shift + Z`）。
-* **防關頁自動儲存工作草稿（`STORAGE_KEY_DRAFT`）**：任何編輯後 `1.2 秒` 自動寫入工作草稿，並於切換分頁或關閉視窗瞬間（`visibilitychange` / `pagehide` / `beforeunload`）強制同步寫入；下次重新開啟頁面時若偵測到未正式存檔的草稿，自動無縫還原樂譜與舞台配置並提示使用者。
-* **定期暫存快照與最後儲存時間（`STORAGE_KEY_SNAPSHOTS`）**：編輯期間每 `40 秒` 自動建立具時間戳記與事件數量的暫存版本快照（最多保留 15 組，亦支援手動點擊 `＋ 建立快照`），可隨時從下拉選單一鍵還原至任意歷史時間點，並於介面即時顯示 **`✓ 最後儲存 HH:MM:SS`** 狀態徽章。
+| Key Constant | Storage Key String | Stored Payload |
+| :--- | :--- | :--- |
+| `STORAGE_KEY_SCORES` | `singing_bowl_studio_custom_scores_v1` | User-saved custom meditation scores (including bowls & events) |
+| `STORAGE_KEY_LANG` | `singing_bowl_studio_lang_v2` | Active UI language (`en` or `zh`) |
+| `STORAGE_KEY_VOL` | `singing_bowl_studio_master_vol_v1` | Master output volume percentage (`0–120`) |
+| `STORAGE_KEY_THEME` | `singing_bowl_studio_theme_v1` | Selected Zen visual theme (`obsidian`, `sandstone`, `forest`, `moonlight`) |
+| `STORAGE_KEY_VAULT` | `singing_bowl_studio_bowl_vault_v1` | Custom saved singing bowl instrument presets |
+| `STORAGE_KEY_LAYOUTS` | `singing_bowl_studio_stage_layouts_v1` | Custom saved 2D (`pan × depth`) stage layouts |
+| `STORAGE_KEY_DRAFT` | `singing_bowl_studio_autosave_draft_v1` | Crash-safe working draft (score, bowls, tuning, reverb & 5-ch ambience) |
+| `STORAGE_KEY_SNAPSHOTS` | `singing_bowl_studio_snapshots_v1` | Rolling history of up to 14 auto/manual timestamped editor snapshots |
