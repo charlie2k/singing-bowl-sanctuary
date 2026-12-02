@@ -1,0 +1,82 @@
+{
+  "id": "./",
+  "name": "Singing Bowl Sanctuary · 靜心頌缽工作坊",
+  "short_name": "Bowl Sanctuary",
+  "description": "Standalone modal-synthesis singing bowl sanctuary, meditation timer, visual sustain-tail score studio, and lossless 16/24-bit WAV exporter — works 100% offline.",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "display_override": ["standalone", "minimal-ui"],
+  "orientation": "any",
+  "background_color": "#13100e",
+  "theme_color": "#13100e",
+  "lang": "en",
+  "categories": ["music", "health", "lifestyle", "utilities"],
+  "icons": [
+    {
+      "src": "icons/icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "icons/icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "icons/icon-maskable-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "maskable"
+    },
+    {
+      "src": "icons/icon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any"
+    }
+  ],
+  "shortcuts": [
+    {
+      "name": "Listen · 靜心聆聽",
+      "short_name": "Listen",
+      "description": "Open Mindful Listening meditation player & timer",
+      "url": "./?ws=listen",
+      "icons": [
+        {
+          "src": "icons/icon-192.png",
+          "sizes": "192x192",
+          "type": "image/png"
+        }
+      ]
+    },
+    {
+      "name": "Play Stage · 演奏舞台",
+      "short_name": "Play",
+      "description": "Open Interactive 2.5D Singing Bowl Stage",
+      "url": "./?ws=play",
+      "icons": [
+        {
+          "src": "icons/icon-192.png",
+          "sizes": "192x192",
+          "type": "image/png"
+        }
+      ]
+    },
+    {
+      "name": "Compose · 時間軸編曲",
+      "short_name": "Compose",
+      "description": "Open Visual Timeline Score Studio & WAV Exporter",
+      "url": "./?ws=compose",
+      "icons": [
+        {
+          "src": "icons/icon-192.png",
+          "sizes": "192x192",
+          "type": "image/png"
+        }
+      ]
+    }
+  ]
+}

@@ -81,6 +81,10 @@ A self-contained, single-file interactive **Singing Bowl Sanctuary & Visual Time
 - **Screen Wake Lock (`Keep Awake`) & `Zen Dim` Focus Mode**: Prevents mobile screens from sleeping during playback or timers, and dims surrounding chrome on demand.
 - **Instant Bilingual UI (`EN | 中文`)**: Auto-detects browser locale with zero-reload switching between English and Traditional Chinese.
 
+### 7. Progressive Web App (PWA) — Installable & Offline-Ready
+- **Install on Desktop, Android & iOS (`https://charlie2k.github.io/singing-bowl-sanctuary/`)**: Full Web App Manifest ([`manifest.webmanifest`](./manifest.webmanifest)) with `192×192`, `512×512`, `512×512` maskable, and `180×180` Apple Touch icons, standalone display window, iOS `black-translucent` safe-area support, dynamic `<meta name="theme-color">` synced to all 4 Zen themes, and contextual in-app **Install App** triggers (`beforeinstallprompt` + iOS guide).
+- **Zero-Network Offline Service Worker ([`sw.js`](./sw.js))**: Precaches all core app shell assets (`sbs-shell-v1.0.0`), uses network-first with 4 s timeout fallback for HTML navigation, cache-first revalidation for icons/manifest, and supports offline app shortcuts (`?ws=listen`, `?ws=play`, `?ws=compose`). Opening [`index.html`](./index.html) directly via `file://` skips Service Worker registration cleanly for zero-dependency single-file portability.
+
 ---
 
 ## Keyboard Shortcuts
@@ -100,17 +104,25 @@ A self-contained, single-file interactive **Singing Bowl Sanctuary & Visual Time
 
 ```text
 singing-bowl-sanctuary/
-├── index.html          # Complete standalone web application (zero external dependencies)
-├── README.md           # Project overview & user guide (English, primary)
-├── README.zh-TW.md     # Project overview & user guide (Traditional Chinese / 繁體中文)
-├── LICENSE             # MIT License
+├── index.html              # Complete standalone web application (zero external libraries)
+├── manifest.webmanifest    # PWA manifest, shortcuts & icon metadata for GitHub Pages
+├── sw.js                   # Offline Service Worker (precaching & network-first HTML fallback)
+├── icons/                  # Bespoke Zen bronze bowl & felt mallet PWA icons (SVG & PNG)
+│   ├── icon.svg
+│   ├── icon-192.png
+│   ├── icon-512.png
+│   ├── icon-maskable-512.png
+│   └── apple-touch-icon-180.png
+├── README.md               # Project overview & user guide (English, primary)
+├── README.zh-TW.md         # Project overview & user guide (Traditional Chinese / 繁體中文)
+├── LICENSE                 # MIT License
 └── docs/
-    ├── SPEC.md         # System & acoustic specification (English, primary)
-    └── SPEC.zh-TW.md   # System & acoustic specification (Traditional Chinese / 繁體中文)
+    ├── SPEC.md             # System & acoustic specification (English, primary)
+    └── SPEC.zh-TW.md       # System & acoustic specification (Traditional Chinese / 繁體中文)
 ```
 
 ---
 
 ## Copyright & Zero-Asset Guarantee
 
-All source code, UI graphics (Canvas 2D / SVG), procedural modal synthesis algorithms, convolution impulse responses, Foley nature soundscapes, and built-in meditation scores in this repository are **100% original procedural works** with **zero external audio recordings, fonts, images, CDNs, or third-party libraries**. Released under the [MIT License](./LICENSE).
+All source code, UI graphics (Canvas 2D / SVG / PWA icons), procedural modal synthesis algorithms, convolution impulse responses, Foley nature soundscapes, and built-in meditation scores in this repository are **100% original procedural works** with **zero external audio recordings, fonts, images, CDNs, or third-party libraries**. Released under the [MIT License](./LICENSE).

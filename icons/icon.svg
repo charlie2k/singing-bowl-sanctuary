@@ -1,0 +1,56 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512">
+  <defs>
+    <radialGradient id="bg" cx="50%" cy="42%" r="68%">
+      <stop offset="0%" stop-color="#2b2319"/>
+      <stop offset="58%" stop-color="#17130f"/>
+      <stop offset="100%" stop-color="#100d0a"/>
+    </radialGradient>
+    <radialGradient id="halo" cx="50%" cy="50%" r="50%">
+      <stop offset="0%" stop-color="#dcaf67" stop-opacity="0.30"/>
+      <stop offset="65%" stop-color="#b88d52" stop-opacity="0.09"/>
+      <stop offset="100%" stop-color="#b88d52" stop-opacity="0"/>
+    </radialGradient>
+    <radialGradient id="outerBronze" cx="34%" cy="28%" r="74%">
+      <stop offset="0%" stop-color="#efd49d"/>
+      <stop offset="32%" stop-color="#c89a56"/>
+      <stop offset="74%" stop-color="#87622f"/>
+      <stop offset="100%" stop-color="#483316"/>
+    </radialGradient>
+    <radialGradient id="rimMetal" cx="35%" cy="29%" r="70%">
+      <stop offset="0%" stop-color="#fae8c2"/>
+      <stop offset="44%" stop-color="#cfa362"/>
+      <stop offset="86%" stop-color="#8a6431"/>
+      <stop offset="100%" stop-color="#5d421d"/>
+    </radialGradient>
+    <radialGradient id="innerWell" cx="44%" cy="40%" r="66%">
+      <stop offset="0%" stop-color="#352818"/>
+      <stop offset="50%" stop-color="#5e4727"/>
+      <stop offset="85%" stop-color="#987442"/>
+      <stop offset="100%" stop-color="#c39f64"/>
+    </radialGradient>
+    <linearGradient id="malletWood" x1="0%" y1="0%" x2="100%" y2="0%">
+      <stop offset="0%" stop-color="#c49057"/>
+      <stop offset="52%" stop-color="#845730"/>
+      <stop offset="100%" stop-color="#4a2e18"/>
+    </linearGradient>
+    <radialGradient id="malletFelt" cx="34%" cy="30%" r="70%">
+      <stop offset="0%" stop-color="#faf4e8"/>
+      <stop offset="65%" stop-color="#d8ccb6"/>
+      <stop offset="100%" stop-color="#94866f"/>
+    </radialGradient>
+  </defs>
+  <rect width="512" height="512" rx="112" fill="url(#bg)"/>
+  <circle cx="256" cy="256" r="230" fill="url(#halo)"/>
+  <circle cx="256" cy="256" r="198" fill="none" stroke="#c89e5c" stroke-opacity="0.24" stroke-width="2.5"/>
+  <circle cx="256" cy="256" r="176" fill="url(#outerBronze)"/>
+  <circle cx="256" cy="256" r="161" fill="url(#rimMetal)"/>
+  <circle cx="256" cy="256" r="138" fill="url(#innerWell)" stroke="#24190d" stroke-opacity="0.45" stroke-width="2.5"/>
+  <circle cx="256" cy="256" r="114" fill="none" stroke="#e6c688" stroke-opacity="0.25" stroke-width="2"/>
+  <circle cx="256" cy="256" r="82" fill="none" stroke="#efd5a3" stroke-opacity="0.34" stroke-width="2.2"/>
+  <circle cx="256" cy="256" r="48" fill="none" stroke="#f7e5be" stroke-opacity="0.46" stroke-width="2.4"/>
+  <circle cx="256" cy="256" r="14" fill="#ecd096" fill-opacity="0.72"/>
+  <g transform="translate(362, 152) rotate(-138)">
+    <rect x="-10" y="14" width="20" height="114" rx="10" fill="url(#malletWood)" stroke="#24170c" stroke-width="2"/>
+    <ellipse cx="0" cy="0" rx="23" ry="20" fill="url(#malletFelt)" stroke="#685b47" stroke-width="2"/>
+  </g>
+</svg>

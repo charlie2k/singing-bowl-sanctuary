@@ -139,6 +139,11 @@ Every bowl on stage functions as an independent, customizable musical instrument
 * **Crash-Safe Working Draft Autosave (`STORAGE_KEY_DRAFT`)**: Debounces edits at **`480 ms`** and flushes synchronously on `visibilitychange` (`hidden`), `pagehide`, and `beforeunload`. Custom saved scores update `STORAGE_KEY_SCORES` automatically, while uncommitted drafts are seamlessly recovered on next launch (`tryRestoreAutosaveDraftOnBoot()`) with a live `✓ Last saved HH:MM:SS` badge.
 * **Periodic & Manual Snapshots (`STORAGE_KEY_SNAPSHOTS`)**: Automatically records timestamped snapshots every **`40 s`** while actively editing (retaining up to **`14` snapshots**) alongside one-click manual `+ Snapshot` creation and instant historical restore.
 
+### 6.6 Progressive Web App (PWA), Offline Service Worker & App Shortcuts
+* **Web App Manifest (`manifest.webmanifest`)**: Configured with relative subpath identity (`id: "./"`, `start_url: "./"`, `scope: "./"`), `standalone` display mode (`display_override: ["standalone", "minimal-ui"]`), four bespoke zero-external-asset icons (`icons/icon-192.png`, `icons/icon-512.png`, `icons/icon-maskable-512.png`, `icons/icon.svg`) plus `icons/apple-touch-icon-180.png`, iOS `black-translucent` safe-area integration (`env(safe-area-inset-top)` / `env(safe-area-inset-bottom)`), and three Home Screen / Dock shortcuts (`?ws=listen`, `?ws=play`, `?ws=compose`).
+* **Offline-First Service Worker (`sw.js`)**: Precaches the complete app shell (`sbs-shell-v1.0.0`) over HTTPS/localhost; routes HTML navigation via Network-First with a `4 s` timeout fallback to cached `./index.html` (`ignoreSearch: true` for app shortcuts) and static shell assets via Cache-First with background revalidation. Opening via `file://` automatically bypasses SW registration with zero console errors.
+* **In-App Install Prompts & Dynamic Theme-Color**: Dynamically updates `<meta name="theme-color" id="metaThemeColor">` across all 4 Zen themes (`#13100e`, `#efeae1`, `#0f1512`, `#0e1218`), captures Chromium `beforeinstallprompt` events (plus iOS Safari instructions), and exposes live offline/standalone status via `#pwaRuntimeBadge`.
+
 ---
 
 ## 7. Local Persistence Keys (`localStorage`)

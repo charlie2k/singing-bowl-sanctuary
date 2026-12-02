@@ -81,6 +81,10 @@
 - **行動螢幕常亮（`螢幕常亮`）與 `微光專注` 模式**：防止手機／平板在冥想播放或倒數期間自動休眠，並可一鍵淡化周圍介面。
 - **即時雙語切換（`EN | 中文`）**：自動偵測瀏覽器語系，免重新整理即時切換英文與繁體中文。
 
+### 7. Progressive Web App (PWA) — 支援主畫面安裝與完整離線執行
+- **支援安裝至桌面、Android 與 iOS 主畫面（`https://charlie2k.github.io/singing-bowl-sanctuary/`）**：提供完整 Web App Manifest（[`manifest.webmanifest`](./manifest.webmanifest)）與高解析 `192×192`、`512×512`、`512×512 Maskable` 及 `180×180` iOS 專屬圖示，支援純淨獨立視窗（Standalone）、iOS `black-translucent` 瀏海安全區留白、依四款禪意主題動態同步系統狀態列 `<meta name="theme-color">`，以及介面內「安裝 App」引導按鈕（`beforeinstallprompt` ＋ iOS 教學）。
+- **離線快取 Service Worker（[`sw.js`](./sw.js)）**：預先快取完整應用外殼資源（`sbs-shell-v1.0.0`），HTML 導覽採用「網路優先（`4 秒`逾時切換離線快取）」、圖示與 Manifest 採用快取優先背景更新，並完整支援 `?ws=listen`／`?ws=play`／`?ws=compose` 離線工作區捷徑啟動；本機以 `file://` 開啟單一 [`index.html`](./index.html) 時自動略過 SW 註冊，保有單檔零依賴可攜性。
+
 ---
 
 ## 鍵盤快捷鍵
@@ -100,17 +104,25 @@
 
 ```text
 singing-bowl-sanctuary/
-├── index.html          # 單一完整可攜式網頁應用程式（零外部依賴）
-├── README.md           # 專案總覽與使用指南（英文主版 / English）
-├── README.zh-TW.md     # 專案總覽與使用指南（繁體中文版）
-├── LICENSE             # MIT 開源授權條款
+├── index.html              # 單一完整可攜式網頁應用程式（零外部函式庫）
+├── manifest.webmanifest    # GitHub Pages PWA 應用程式描述檔、捷徑與圖示設定
+├── sw.js                   # 離線快取 Service Worker（預快取與網路優先容錯策略）
+├── icons/                  # 原創禪意青銅頌缽與羊毛氈槌頭 PWA 圖示組（SVG & PNG）
+│   ├── icon.svg
+│   ├── icon-192.png
+│   ├── icon-512.png
+│   ├── icon-maskable-512.png
+│   └── apple-touch-icon-180.png
+├── README.md               # 專案總覽與使用指南（英文主版 / English）
+├── README.zh-TW.md         # 專案總覽與使用指南（繁體中文版）
+├── LICENSE                 # MIT 開源授權條款
 └── docs/
-    ├── SPEC.md         # 系統架構與物理聲學規格書（英文主版 / English）
-    └── SPEC.zh-TW.md   # 系統架構與物理聲學規格書（繁體中文版）
+    ├── SPEC.md             # 系統架構與物理聲學規格書（英文主版 / English）
+    └── SPEC.zh-TW.md       # 系統架構與物理聲學規格書（繁體中文版）
 ```
 
 ---
 
 ## 版權與零外部素材保證
 
-本儲存庫內所有原始碼、介面視覺（Canvas 2D / SVG）、程序化模態聲學合成演算法、摺積空間脈衝響應、自然環境擬音與內建冥想樂譜皆為 **100% 原創程序化生成作品**，**未引用任何外部錄音檔、字型、圖片、CDN 或第三方函式庫**，採用 [MIT License](./LICENSE) 開源釋出。
+本儲存庫內所有原始碼、介面視覺（Canvas 2D / SVG / PWA 圖示）、程序化模態聲學合成演算法、摺積空間脈衝響應、自然環境擬音與內建冥想樂譜皆為 **100% 原創程序化生成作品**，**未引用任何外部錄音檔、字型、圖片、CDN 或第三方函式庫**，採用 [MIT License](./LICENSE) 開源釋出。

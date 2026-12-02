@@ -139,6 +139,11 @@ flowchart TD
 * **防關頁自動儲存工作草稿（`STORAGE_KEY_DRAFT`）**：編輯後經 **`480 ms`** 防抖動自動寫入，並於 `visibilitychange`（隱藏）、`pagehide` 與 `beforeunload` 事件觸發時立即同步寫入。自訂樂譜會同步更新至 `STORAGE_KEY_SCORES`，未正式存檔之草稿則於下次啟動時自動無縫還原（`tryRestoreAutosaveDraftOnBoot()`），並即時顯示 `✓ 最後儲存 HH:MM:SS` 狀態徽章。
 * **定期與手動版本快照（`STORAGE_KEY_SNAPSHOTS`）**：活躍編輯期間每 **`40 秒`**自動建立具時間戳記與事件數量的暫存版本快照（最多保留 **`14 組`**），並支援手動點擊 `＋ 建立快照` 與一鍵還原至任意歷史時間點。
 
+### 6.6 Progressive Web App (PWA)、離線快取與主畫面捷徑
+* **Web App Manifest（`manifest.webmanifest`）**：採用支援 GitHub Pages 子路徑的相對識別設計（`id: "./"`、`start_url: "./"`、`scope: "./"`），啟用 `standalone` 獨立視窗模式（`display_override: ["standalone", "minimal-ui"]`）、四款原創高解析 PNG/SVG 圖示（含 Android `maskable` 安全區圖示與 `180×180` iOS 觸控圖示）、iOS `black-translucent` 安全區留白，以及三組應用程式長按捷徑（`?ws=listen`、`?ws=play`、`?ws=compose`）。
+* **離線優先 Service Worker（`sw.js`）**：於 HTTPS / localhost 自動預先快取完整應用外殼（`sbs-shell-v1.0.0`），HTML 導覽採用「網路優先＋`4 秒`逾時回退快取（支援 `ignoreSearch: true` 離線啟動工作區捷徑）」、靜態圖示與 Manifest 採用快取優先與背景更新；若以 `file://` 直接雙擊開啟單一 HTML 檔則自動略過 SW 註冊且零錯誤。
+* **安裝引導與動態主題狀態列色（`theme-color`）**：切換四款禪意主題時即時同步更新 `<meta name="theme-color" id="metaThemeColor">`（`#13100e`、`#efeae1`、`#0f1512`、`#0e1218`），攔截 Chromium `beforeinstallprompt` 事件並整合 iOS 加入主畫面引導，於設定頁面即時顯示 `#pwaRuntimeBadge` 離線／獨立模式狀態。
+
 ---
 
 ## 七、本機持久化儲存結構（`localStorage`）

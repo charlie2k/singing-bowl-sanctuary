@@ -5,6 +5,15 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
   <title>Singing Bowl Sanctuary | Modal Synthesis &amp; Timeline Score Studio</title>
   <meta name="description" content="Standalone single-file HTML5 singing bowl sanctuary &amp; timeline score studio with Web Audio modal shell physics, 4 dedicated workspaces, 4 Zen themes, Bowl Collection Vault, Timbre A/B Lab, 2D Spatial Soundstage, 5-channel Foley ambience mixer, 30-step Undo/Redo &amp; Autosave, AI score composer, and lossless 16/24-bit WAV export." />
+  <meta name="theme-color" id="metaThemeColor" content="#13100e" />
+  <meta name="application-name" content="Bowl Sanctuary" />
+  <meta name="mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content="Bowl Sanctuary" />
+  <link rel="manifest" href="./manifest.webmanifest" />
+  <link rel="apple-touch-icon" sizes="180x180" href="./icons/apple-touch-icon-180.png" />
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='16' fill='%2313100e'/%3E%3Ccircle cx='32' cy='32' r='22' fill='%23b88d52'/%3E%3Ccircle cx='32' cy='32' r='16' fill='%234b381e'/%3E%3Ccircle cx='32' cy='32' r='9' fill='none' stroke='%23ebd09a' stroke-width='1.5' opacity='0.72'/%3E%3Ccircle cx='44' cy='20' r='4.2' fill='%23f6efe2'/%3E%3C/svg%3E" />
   <!--
     Zero Third-Party Assets Notice:
     100% original handwritten HTML5 / CSS3 / SVG / JavaScript (Web Audio API & Canvas 2D) standalone file.
@@ -248,7 +257,7 @@
       z-index: 1;
       max-width: 1400px;
       margin: 0 auto;
-      padding: 14px 18px 36px;
+      padding: calc(14px + env(safe-area-inset-top, 0px)) 18px 36px;
       display: flex;
       flex-direction: column;
       gap: 14px;
@@ -2219,6 +2228,12 @@
       border-color: var(--accent-gold);
     }
 
+    .autosave-badge.ready {
+      color: var(--accent-jade);
+      border-color: var(--accent-jade);
+      background: var(--accent-jade-soft);
+    }
+
     .color-picker-row {
       display: flex;
       align-items: center;
@@ -2606,7 +2621,7 @@
 
     @media (max-width: 768px) {
       .app-shell {
-        padding: 10px 10px calc(84px + env(safe-area-inset-bottom, 0px));
+        padding: calc(10px + env(safe-area-inset-top, 0px)) 10px calc(84px + env(safe-area-inset-bottom, 0px));
         gap: 10px;
       }
       .top-header, .workspace-panel {
@@ -2711,6 +2726,11 @@
         <!-- Global Session Utilities, Master Volume + Live Meter, Theme & Language Switches -->
         <div class="header-corner-switches">
           <span class="meditation-badge" id="headerMeditationBadge"></span>
+
+          <button type="button" class="btn btn-jade" id="pwaInstallBtn" style="display: none;" data-i18n-title="tipPwaInstall" title="安裝為獨立離線應用程式（支援手機主畫面與電腦桌面）">
+            <svg class="ui-ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v12"></path><polyline points="7 10 12 15 17 10"></polyline><path d="M5 20h14"></path></svg>
+            <span data-i18n="btnPwaInstall">安裝 App</span>
+          </button>
 
           <button type="button" class="btn" id="wakeLockBtn" data-i18n-title="tipWakeLock" title="冥想與播放期間防止手機或平板螢幕自動休眠中斷聲音">
             <svg class="ui-ico" viewBox="0 0 24 24" aria-hidden="true"><rect x="6" y="3" width="12" height="18" rx="2"></rect><line x1="12" y1="17" x2="12.01" y2="17"></line></svg>
@@ -3597,6 +3617,20 @@
               </div>
             </div>
             <div class="bowl-vault-grid" id="bowlVaultGrid"></div>
+          </div>
+
+          <!-- Block 4: Progressive Web App (PWA) & Offline App Status -->
+          <div class="settings-block" id="pwaAppBlock">
+            <div class="settings-block-head">
+              <div>
+                <span class="settings-block-title" data-i18n="hdrPwaApp">離線安裝與獨立應用程式 (PWA)</span>
+                <div class="hint-text" id="pwaStatusDesc" data-i18n="hintPwaApp">支援安裝至手機主畫面或電腦桌面，啟動後全功能離線快取與純淨無瀏覽器網址列視窗執行。</div>
+              </div>
+              <div class="header-controls">
+                <span class="autosave-badge" id="pwaRuntimeBadge" data-i18n="pwaBadgeChecking">檢查離線狀態中...</span>
+                <button type="button" class="btn btn-jade" id="settingsPwaInstallBtn" style="display: none;" data-i18n="btnPwaInstallNow">＋ 安裝至裝置主畫面</button>
+              </div>
+            </div>
           </div>
         </section>
 
@@ -4499,7 +4533,21 @@
           toastRedone: '已重做操作',
           toastSnapshotCreated: '已建立暫存版本（{time}）',
           toastSnapshotRestored: '已還原至暫存版本（{time}）',
-          toastDraftRecovered: '已自動恢復上次未完成儲存的編曲草稿（{time}）'
+          toastDraftRecovered: '已自動恢復上次未完成儲存的編曲草稿（{time}）',
+          btnPwaInstall: '安裝 App',
+          tipPwaInstall: '安裝為獨立離線應用程式（支援手機主畫面與電腦桌面）',
+          hdrPwaApp: '離線安裝與獨立應用程式 (PWA)',
+          hintPwaApp: '支援安裝至手機主畫面或電腦桌面，啟動後全功能離線快取與純淨無瀏覽器網址列視窗執行。',
+          pwaBadgeChecking: '檢查離線狀態中...',
+          pwaBadgeStandalone: '✓ 獨立視窗 App 模式執行中',
+          pwaBadgeOfflineReady: '✓ PWA 離線快取已就緒',
+          pwaBadgeLocalFile: '✓ 單機離線 HTML 模式',
+          pwaBadgeWebReady: '網頁模式（支援線上／離線執行）',
+          btnPwaInstallNow: '＋ 安裝至裝置主畫面',
+          btnPwaIosHow: '＋ 加入 iOS 主畫面教學',
+          toastPwaInstalled: '✓ 已安裝為「靜心頌缽工作坊」離線應用程式！',
+          toastPwaIosGuide: 'iPhone / iPad 安裝方式：請使用 Safari 開啟本頁 → 點擊「分享」圖示 → 選擇「加入主畫面」。',
+          toastPwaUpdated: '發現新版本並已完成背景更新，下次重整即可套用。'
         },
 
         en: {
@@ -5024,7 +5072,21 @@
           toastRedone: 'Redid edit.',
           toastSnapshotCreated: 'Created snapshot ({time}).',
           toastSnapshotRestored: 'Restored snapshot ({time}).',
-          toastDraftRecovered: 'Recovered unsaved score draft from {time}.'
+          toastDraftRecovered: 'Recovered unsaved score draft from {time}.',
+          btnPwaInstall: 'Install App',
+          tipPwaInstall: 'Install as a standalone offline app on your home screen or desktop',
+          hdrPwaApp: 'Offline Installation & App Mode (PWA)',
+          hintPwaApp: 'Install onto your phone home screen or desktop for full offline caching and a distraction-free standalone window.',
+          pwaBadgeChecking: 'Checking offline cache...',
+          pwaBadgeStandalone: '✓ Running in Standalone App Mode',
+          pwaBadgeOfflineReady: '✓ PWA Offline Cache Ready',
+          pwaBadgeLocalFile: '✓ Standalone Local HTML Mode',
+          pwaBadgeWebReady: 'Web Mode (Online & Offline Ready)',
+          btnPwaInstallNow: '+ Install to Home Screen / Desktop',
+          btnPwaIosHow: '+ iOS Add to Home Screen Guide',
+          toastPwaInstalled: '✓ Installed Singing Bowl Sanctuary as an offline app!',
+          toastPwaIosGuide: 'On iPhone / iPad: open in Safari → tap the Share button → choose "Add to Home Screen".',
+          toastPwaUpdated: 'New offline version cached in background — reload anytime to update.'
         }
       };
 
@@ -5689,7 +5751,8 @@
         fadingOutMeditation: false,
 
         liveWavRecording: false,
-        liveWavStartTime: 0
+        liveWavStartTime: 0,
+        pwaSwState: 'checking'
       };
 
       function getEffectiveMasterGain() {
@@ -5932,10 +5995,10 @@
       }
 
       const THEME_I18N_MAP = {
-        obsidian:  { shortKey: 'themeShortObsidian',  nameKey: 'themeObsidianName' },
-        sandstone: { shortKey: 'themeShortSandstone', nameKey: 'themeSandstoneName' },
-        forest:    { shortKey: 'themeShortForest',    nameKey: 'themeForestName' },
-        moonlight: { shortKey: 'themeShortMoonlight', nameKey: 'themeMoonlightName' }
+        obsidian:  { shortKey: 'themeShortObsidian',  nameKey: 'themeObsidianName',  metaColor: '#13100e' },
+        sandstone: { shortKey: 'themeShortSandstone', nameKey: 'themeSandstoneName', metaColor: '#efeae1' },
+        forest:    { shortKey: 'themeShortForest',    nameKey: 'themeForestName',    metaColor: '#0f1512' },
+        moonlight: { shortKey: 'themeShortMoonlight', nameKey: 'themeMoonlightName', metaColor: '#0e1218' }
       };
 
       function normalizeThemeKey(raw) {
@@ -5950,6 +6013,10 @@
         document.documentElement.dataset.theme = cur;
 
         const meta = THEME_I18N_MAP[cur] || THEME_I18N_MAP.obsidian;
+        const themeMetaEl = document.getElementById('metaThemeColor');
+        if (themeMetaEl && meta.metaColor) {
+          themeMetaEl.setAttribute('content', meta.metaColor);
+        }
         const dotEl = document.getElementById('headerThemeDot');
         if (dotEl) dotEl.dataset.swatch = cur;
 
@@ -6026,6 +6093,7 @@
         updateMalletFeedbackUI(false);
         updateAppModeUI();
         updateHistoryAndAutosaveUI();
+        if (typeof updatePwaUI === 'function') updatePwaUI();
 
         if (!state.liveWavRecording) {
           document.getElementById('liveWavRecordLabel').textContent = t('liveWavIdle');
@@ -13966,7 +14034,152 @@ ${bowlSectionEn}
         }
       }
 
-      // Initialize Studio (100% Original Score Library · Physics v2.2 Engine · 4-Workspace Sanctuary UI)
+      /* =========================================================================
+       * 16. PROGRESSIVE WEB APP (PWA) INSTALL & OFFLINE SERVICE WORKER MANAGER
+       * ========================================================================= */
+      var deferredInstallPrompt = null;
+
+      function isStandalonePwa() {
+        const dm = window.matchMedia && window.matchMedia('(display-mode: standalone)').matches;
+        const iosStandalone = Boolean(window.navigator && window.navigator.standalone === true);
+        return Boolean(dm || iosStandalone);
+      }
+
+      function isIosSafariInstallable() {
+        if (isStandalonePwa()) return false;
+        const ua = (navigator && navigator.userAgent) ? navigator.userAgent : '';
+        const isIosDevice = /iphone|ipad|ipod/i.test(ua) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
+        return Boolean(isIosDevice);
+      }
+
+      function updatePwaUI() {
+        const badgeEl = document.getElementById('pwaRuntimeBadge');
+        const headerBtn = document.getElementById('pwaInstallBtn');
+        const settingsBtn = document.getElementById('settingsPwaInstallBtn');
+        const standaloneNow = isStandalonePwa();
+
+        if (badgeEl) {
+          badgeEl.removeAttribute('data-i18n');
+          badgeEl.classList.remove('ready', 'dirty');
+          if (standaloneNow) {
+            badgeEl.textContent = t('pwaBadgeStandalone');
+            badgeEl.classList.add('ready');
+          } else if (state.pwaSwState === 'cached') {
+            badgeEl.textContent = t('pwaBadgeOfflineReady');
+            badgeEl.classList.add('ready');
+          } else if (state.pwaSwState === 'localfile') {
+            badgeEl.textContent = t('pwaBadgeLocalFile');
+            badgeEl.classList.add('ready');
+          } else {
+            badgeEl.textContent = t('pwaBadgeWebReady');
+          }
+        }
+
+        const iosCanInstall = isIosSafariInstallable();
+        const showInstall = !standaloneNow && (Boolean(deferredInstallPrompt) || iosCanInstall);
+        if (headerBtn) {
+          headerBtn.style.display = showInstall ? '' : 'none';
+        }
+        if (settingsBtn) {
+          settingsBtn.style.display = showInstall ? '' : 'none';
+          settingsBtn.textContent = deferredInstallPrompt
+            ? t('btnPwaInstallNow')
+            : (iosCanInstall ? t('btnPwaIosHow') : t('btnPwaInstallNow'));
+        }
+      }
+
+      async function triggerPwaInstallFlow() {
+        if (deferredInstallPrompt) {
+          const promptEv = deferredInstallPrompt;
+          deferredInstallPrompt = null;
+          try {
+            await promptEv.prompt();
+            const res = await promptEv.userChoice;
+            if (res && res.outcome === 'accepted') {
+              showToast(t('toastPwaInstalled'), 3400);
+            }
+          } catch (err) {}
+          updatePwaUI();
+          return;
+        }
+        if (isIosSafariInstallable()) {
+          showToast(t('toastPwaIosGuide'), 5400);
+        }
+      }
+
+      function registerServiceWorkerForPwa() {
+        const proto = (window.location && window.location.protocol) || '';
+        const host = (window.location && window.location.hostname) || '';
+        if (proto === 'file:') {
+          state.pwaSwState = 'localfile';
+          updatePwaUI();
+          return;
+        }
+        const secureOrigin = proto === 'https:' || host === 'localhost' || host === '127.0.0.1';
+        if (!('serviceWorker' in navigator) || !secureOrigin) {
+          state.pwaSwState = 'unsupported';
+          updatePwaUI();
+          return;
+        }
+
+        const registerNow = async () => {
+          try {
+            const reg = await navigator.serviceWorker.register('./sw.js', { scope: './' });
+            if (reg.active) {
+              state.pwaSwState = 'cached';
+              updatePwaUI();
+            }
+            reg.addEventListener('updatefound', () => {
+              const installing = reg.installing;
+              if (!installing) return;
+              installing.addEventListener('statechange', () => {
+                if (installing.state === 'installed') {
+                  state.pwaSwState = 'cached';
+                  updatePwaUI();
+                  if (navigator.serviceWorker.controller) {
+                    showToast(t('toastPwaUpdated'), 3400);
+                  }
+                }
+              });
+            });
+            await navigator.serviceWorker.ready;
+            state.pwaSwState = 'cached';
+            updatePwaUI();
+          } catch (err) {
+            state.pwaSwState = 'unsupported';
+            updatePwaUI();
+          }
+        };
+
+        if (document.readyState === 'complete') registerNow();
+        else window.addEventListener('load', registerNow, { once: true });
+      }
+
+      const pwaHdrBtn = document.getElementById('pwaInstallBtn');
+      if (pwaHdrBtn) pwaHdrBtn.addEventListener('click', triggerPwaInstallFlow);
+      const pwaStgBtn = document.getElementById('settingsPwaInstallBtn');
+      if (pwaStgBtn) pwaStgBtn.addEventListener('click', triggerPwaInstallFlow);
+
+      window.addEventListener('beforeinstallprompt', (e) => {
+        e.preventDefault();
+        deferredInstallPrompt = e;
+        updatePwaUI();
+      });
+
+      window.addEventListener('appinstalled', () => {
+        deferredInstallPrompt = null;
+        updatePwaUI();
+        showToast(t('toastPwaInstalled'), 3400);
+      });
+
+      if (window.matchMedia) {
+        const standaloneMq = window.matchMedia('(display-mode: standalone)');
+        if (standaloneMq && typeof standaloneMq.addEventListener === 'function') {
+          standaloneMq.addEventListener('change', updatePwaUI);
+        }
+      }
+
+      // Initialize Studio (100% Original Score Library · Physics v2.2 Engine · 4-Workspace Sanctuary UI · Offline PWA)
       let lastIsMobStage = window.innerWidth <= 560;
       window.addEventListener('resize', () => {
         const nowMob = window.innerWidth <= 560;
@@ -13987,10 +14200,19 @@ ${bowlSectionEn}
       // Boot default score & seamlessly restore any uncommitted autosave working draft
       loadScoreById('builtin_fifths', true);
       tryRestoreAutosaveDraftOnBoot();
+      try {
+        const launchWs = new URLSearchParams(window.location.search).get('ws');
+        if (['listen', 'play', 'compose', 'settings'].includes(launchWs)) {
+          setStudioWorkspace(launchWs);
+        }
+      } catch (e) {}
       updateTuningRefButtonsUI();
       updateMalletFeedbackUI(false);
       updateAppModeUI();
       updateTransportButtonsUI();
+      updatePwaUI();
+      // Register Service Worker safely on HTTPS/localhost (no-op on file://)
+      registerServiceWorkerForPwa();
       requestAnimationFrame(animationLoop);
     })();
   </script>
